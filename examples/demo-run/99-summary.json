@@ -1,0 +1,124 @@
+{
+  "run_id": "20261215-1540-night-store",
+  "mode": "workflow",
+  "dry_run": true,
+  "ok": false,
+  "verdict": "revise",
+  "title": "夜班便利店的最后一单",
+  "duration_target_sec": 54,
+  "stages": [
+    {
+      "id": "G0_brief",
+      "status": "done",
+      "agent": "producer",
+      "artifact": "00-brief.json",
+      "detail": "runId=20261215-1540-night-store / 夜班便利店的最后一单 / 54s / 预算 ¥60 / dry_run=true / scene_target=3"
+    },
+    {
+      "id": "S1_script",
+      "status": "done",
+      "agent": "screenwriter",
+      "artifact": "10-script.json",
+      "detail": "3 场 / 合计 54s / 偏差 0.0%"
+    },
+    {
+      "id": "S2_storyboard",
+      "status": "done",
+      "agent": "storyboard",
+      "artifact": "20-shots.json",
+      "detail": "3 场 / 14 镜 / 合计 54s / 预估 ¥29.1"
+    },
+    {
+      "id": "S3_assets",
+      "status": "done",
+      "agent": "asset-director",
+      "artifact": "30-assets/manifest.json",
+      "detail": "14 镜：ok=0 mock=14 failed=0；实际成本 ¥0（dry_run）；未触及 ¥48 熔断线；跳过 0 镜"
+    },
+    {
+      "id": "S4_review",
+      "status": "failed",
+      "agent": "qc-reviewer",
+      "artifact": "40-review/review.json",
+      "detail": "第 4 轮 verdict=revise / story=8 visual=5 compliance=6 publish_ready=5 / issue 共 37 条（high=0 medium=17 low=20）/ blocking 7 条 / regen_shots=[S3-03,S1-01]"
+    },
+    {
+      "id": "S5_publish",
+      "status": "skipped",
+      "agent": "publisher",
+      "artifact": "50-publish/publish.json",
+      "detail": "S4 门禁未通过（G4_review=revise），发布阶段不执行；50-publish/ 为空目录"
+    }
+  ],
+  "gate": {
+    "G0_brief": "pass",
+    "G1_script": "pass",
+    "G2_storyboard": "pass",
+    "G3_assets": "pass",
+    "G4_review": "revise",
+    "G5_publish": "blocked"
+  },
+  "budget": {
+    "cap_cny": 60,
+    "spent_cny": 0,
+    "est_cny": 29.1
+  },
+  "counts": {
+    "scenes": 3,
+    "shots": 14,
+    "shots_failed": 0,
+    "shots_skipped_by_budget": 0,
+    "issues_total": 37,
+    "issues_by_severity": {
+      "high": 0,
+      "medium": 17,
+      "low": 20
+    }
+  },
+  "review": {
+    "verdict": "revise",
+    "scores": {
+      "story": 8,
+      "visual": 5,
+      "compliance": 6,
+      "publish_ready": 5
+    },
+    "rounds": 4,
+    "blocking_count": 7,
+    "regen_shots": [
+      "S3-03",
+      "S1-01"
+    ],
+    "reports": [
+      "40-review/story.md",
+      "40-review/visual.md",
+      "40-review/platform.md",
+      "40-review/summary.md"
+    ]
+  },
+  "artifacts": {
+    "brief": "C:/Users/EDY/Desktop/剧本V1/runs/20261215-1540-night-store/00-brief.json",
+    "script": "C:/Users/EDY/Desktop/剧本V1/runs/20261215-1540-night-store/10-script.json",
+    "script_md": "C:/Users/EDY/Desktop/剧本V1/runs/20261215-1540-night-store/10-script.md",
+    "storyboard": "C:/Users/EDY/Desktop/剧本V1/runs/20261215-1540-night-store/20-shots.json",
+    "storyboard_dir": "C:/Users/EDY/Desktop/剧本V1/runs/20261215-1540-night-store/20-shots",
+    "manifest": "C:/Users/EDY/Desktop/剧本V1/runs/20261215-1540-night-store/30-assets/manifest.json",
+    "commands": "C:/Users/EDY/Desktop/剧本V1/runs/20261215-1540-night-store/30-assets/commands.md",
+    "review": "C:/Users/EDY/Desktop/剧本V1/runs/20261215-1540-night-store/40-review/review.json",
+    "publish": null
+  },
+  "skipped_shots": [],
+  "known_limits": [
+    "dry_run=true：manifest 14 镜 status 全为 mock、cost_cny 全为 0，30-assets/ 只有 manifest.json、commands.md 与 shot-*.json，全 run 无任何 mp4/png，未调用任何付费 API，实际消耗 ¥0；commands.md 与 manifest.command 里的真实调用口径只是待执行命令，不能当作已出片。",
+    "S4 第 4 轮仍判 revise：scores story=8 / visual=5 / compliance=6 / publish_ready=5，三项低于契约 §4.5 的 6 分门限；issue 37 条（medium 17 / low 20，无 high），blocking 7 条。本次 run 到此收尾，需按 regen_shots=[S3-03, S1-01] 重出后重跑 S4，不能进入 S5。",
+    "剧本层与镜头层仍有硬矛盾（本轮未改文字）：10-script.json 与 10-script.md 各 3 处写「煮一串」，而 S3-04/S3-05 镜头层写死「第二只杯只有汤、没有萝卜串」，开场「全片只剩一串白萝卜」的前提在剧本层失效；两个文件里另各有 2 处「找零」——客人放下三枚一元、台词「三块了」，钱数正好，无零可找，属剧本文字事实错误。",
+    "执行层未收口：S2-01 的 manifest.command 以 duration=6 出片且全文无 ffmpeg -t 4，与镜表 4s 不一致，按命令执行会多 2s；S2-03 仍保留 Copy-Item 静默兜底（无 ffmpeg 时把 6s 原件当 3s 交付）；14 镜 manifest 均无 trim 字段。",
+    "门区美术两套布景：「塑料门帘 / plastic strip curtain」在 20-shots.json、20-shots/scene-S2.json、30-assets/manifest.json、30-assets/shot-S2-01.json 各 3 处、30-assets/commands.md 1 处（合计 13 处），与其余镜头「玻璃门 + 门铃绳」冲突，同扇门剪起来会穿帮。",
+    "合规护栏整块缺：非 40-review 文件 grep「剧情演绎 纯属虚构」= 0；品牌/店招负向词只覆盖部分镜头（S2-01 门头广角、S3-03 店门口全景为空白）；14 条 bgm_mood 无曲源授权口径。因 S5 未执行，发布侧没有落点。",
+    "发布动作未执行：G4_review=revise → S5_publish=skipped，50-publish/ 为空目录，publish.json 与 publish.md 均不存在（artifacts.publish=null），无标题三选、80 字文案、话题、封面提示词与 checklist。",
+    "时长与成本口径：分镜合计 54s 与 brief 54s 一致（偏差 0%）；budget.est_cny=29.1 为分镜预估口径，实际扣费 ¥0；manifest 是 mock 口径，不代表真实出片后逐镜时长。",
+    "无成片与抽帧证据：人物一致性、剪辑顺度、S3-04 屏内两张脸与两枚工牌是否 4s 内可读、S1-01 前 3 秒「雨中衣料全干」钩子是否成立，都只能等真实出片后人工复核；本轮所有判断均为提示词/工件级，不是画面对比结论。",
+    "S2/S3 扇出为分批并行（S2 按场景 ≤6 并发、S3 按镜头 ≤6 并发），非一次性全并行。"
+  ],
+  "finished_at": "2026-12-15T09:19:35.236Z"
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pipeline/schemas/review.schema.json",
+  "title": "40-review/review.json",
+  "description": "内容自检汇总。契约 docs/00-contract.md 第 4.5 节。有任一 severity=high 或 scores.* < 6 时必须 revise。",
+  "type": "object",
+  "required": ["verdict", "scores", "blocking", "issues", "regen_shots"],
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": ["pass", "revise"]
+    },
+    "scores": {
+      "type": "object",
+      "required": ["story", "visual", "compliance", "publish_ready"],
+      "properties": {
+        "story": { "type": "number" },
+        "visual": { "type": "number" },
+        "compliance": { "type": "number" },
+        "publish_ready": { "type": "number" }
+      }
+    },
+    "blocking": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["shot_id", "severity", "issue", "fix"],
+        "properties": {
+          "shot_id": { "type": "string" },
+          "severity": {
+            "type": "string",
+            "enum": ["high", "medium", "low"]
+          },
+          "issue": { "type": "string" },
+          "fix": { "type": "string" }
+        }
+      }
+    },
+    "regen_shots": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "reviewed_at": { "type": "string" }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pipeline/schemas/publish.schema.json",
+  "title": "50-publish/publish.json",
+  "description": "发布包。契约 docs/00-contract.md 第 4.6 节。checklist 必须全 ok 才 status=ready。",
+  "type": "object",
+  "required": [
+    "platform",
+    "title_options",
+    "description",
+    "hashtags",
+    "cover",
+    "best_time",
+    "duration_sec",
+    "checklist",
+    "status"
+  ],
+  "properties": {
+    "platform": { "type": "string" },
+    "title_options": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "description": { "type": "string" },
+    "hashtags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "cover": {
+      "type": "object",
+      "required": ["prompt", "text"],
+      "properties": {
+        "prompt": { "type": "string" },
+        "text": { "type": "string" }
+      }
+    },
+    "best_time": { "type": "string" },
+    "duration_sec": { "type": "number" },
+    "checklist": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["item", "ok"],
+        "properties": {
+          "item": { "type": "string" },
+          "ok": { "type": "boolean" }
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": ["ready", "blocked"]
+    }
+  }
+}

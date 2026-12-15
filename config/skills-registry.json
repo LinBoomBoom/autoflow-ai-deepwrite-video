@@ -1,0 +1,306 @@
+{
+  "schema": "skills-registry/1.0",
+  "generated_at": "2026-12-15T15:41:00+08:00",
+  "generator": "skill-scout (task-1)",
+  "consumer": "pipeline (S3 assets / est_cost_cny 计算)",
+  "currency": "CNY",
+  "cost_basis": "5 秒单镜；官方公开牌价折算；Beatra 积分兑换率未公开，primary/fallback 单价为估算",
+
+  "primary": {
+    "skillId": "@beatra-ai/beatra-ai-video-studio",
+    "name": "视频生成·文字生成视频与图生视频",
+    "publisher": "beatra-ai",
+    "homepage": "https://api.skillhub.cn/beatra-ai/beatra-ai-video-studio",
+    "version": "1.4.0",
+    "endpoint_or_cli": "skillhub-install:@beatra-ai/beatra-ai-video-studio",
+    "endpoint_status": "未公开 — SkillHub 无技能详情 API（/api/skills/{ns}/{slug} 返回 405），README 未随元数据下发；dry_run 阶段不调用，真实调用命令待首次接入时补",
+    "modes": ["t2v", "i2v", "first_last_frame", "ref2v", "video_extend", "video_edit"],
+    "underlying_model": "MiniMax-H3 / MiniMax-H3-Highspeed / MiniMax-H3-Lite（Beatra 账号积分结算）",
+    "pricing": {
+      "draft_720p_per_5s_cny": 2.5,
+      "final_1080p_per_5s_cny": 4.0,
+      "billing_note": "按 MiniMax 官方牌价折算（768P ¥0.50/s、2K ¥0.80/s，2026-12-15 抓取）：草稿 5s = ¥2.50，成片 5s = ¥4.00（H3 无 1080P 档，用 2K 口径代替）。若技能支持指定 MiniMax-H3-Lite，草稿可降至 ¥1.30/5s（¥0.26/s）；H3-Highspeed 为 ¥2.00/5s。Beatra 积分兑换率未公开 → 实际账单可能 +30% 或更高，首次真实调用后须回填。参考图前 5 张免费、超出 ¥0.20/张。"
+    },
+    "requires_api_key": true,
+    "modes_for_pipeline": {
+      "character_and_emotion_shots": "first_last_frame 或 ref2v",
+      "empty_shots": "t2v",
+      "long_take": "video_extend"
+    },
+    "quality_note": "MiniMax-H3 底座：最高 2K + 原生立体声；原生支持首尾帧(fl2v)与图片/视频/音频多模态参考，人物一致性在候选中最强。技能自带交付后检查（动作、主体稳定性、运镜、连续性、发布场景），可直接映射为 S4 自检项。口碑：downloads 487,097 / stars 36 / version 1.4.0；同 publisher 的 @beatra-ai/beatra downloads 2,207,330 / stars 155 作背书。",
+    "install": {
+      "gui": "打开 https://api.skillhub.cn/beatra-ai/beatra-ai-video-studio 点右上角「安装」",
+      "installed_skill_name": "视频生成·文字生成视频与图生视频"
+    }
+  },
+
+  "fallback": {
+    "skillId": "@user_87b8e34f/minimax-h3-ai-video",
+    "name": "AI视频生成·MiniMax H3",
+    "publisher": "user_87b8e34f",
+    "homepage": "https://api.skillhub.cn/user_87b8e34f/minimax-h3-ai-video",
+    "version": "0.2.9",
+    "endpoint_or_cli": "skillhub-install:@user_87b8e34f/minimax-h3-ai-video",
+    "endpoint_status": "未公开（同上）",
+    "modes": ["t2v", "i2v", "first_last_frame", "ref2v"],
+    "underlying_model": "MiniMax-H3（Beatra 账号积分结算）",
+    "pricing": {
+      "draft_720p_per_5s_cny": 2.5,
+      "final_1080p_per_5s_cny": 4.0,
+      "billing_note": "与 primary 同一底座、同一牌价：768P ¥0.50/s → ¥2.50/5s；2K ¥0.80/s → ¥4.00/5s（估算，积分兑换率未公开）。切 fallback 不改变成本模型，只换实现。"
+    },
+    "requires_api_key": true,
+    "quality_note": "与 primary 同价、同为 MiniMax-H3 底座，强在 2K 输出 + 同步原生立体声。downloads 762,345（候选最高）/ stars 36，同 user_87b8e34f 家族另发有首尾帧专项与音乐MV技能，迭代活跃。分镜/连续性检查不如 primary 明确，故排第二位，仅作无损顶替与 2K 有声升级。",
+    "install": {
+      "gui": "打开 https://api.skillhub.cn/user_87b8e34f/minimax-h3-ai-video 点右上角「安装」",
+      "installed_skill_name": "AI视频生成·MiniMax H3"
+    }
+  },
+
+  "cheap": {
+    "skillId": "@indiv-skill/video-master",
+    "name": "视频制作大师",
+    "publisher": "indiv-skill",
+    "homepage": "https://api.skillhub.cn/indiv-skill/video-master",
+    "version": "1.0.1",
+    "endpoint_or_cli": "skillhub-install:@indiv-skill/video-master",
+    "endpoint_status": "未公开（同上）",
+    "modes": ["t2v", "i2v", "first_last_frame", "video_extend", "video_edit", "multi_image_ref", "audio_sync"],
+    "underlying_model": "多模型适配层：可灵 / 即梦 / 海螺 / 通义万相 / Vidu（自备厂商 key，按官方牌价结算）",
+    "pricing": {
+      "draft_720p_per_5s_cny": 1.0,
+      "final_1080p_per_5s_cny": 2.4,
+      "billing_note": "默认路由到万相通义 wan2.2-kf2v-flash（首尾帧）：720P ¥0.20/s → ¥1.00/5s，1080P ¥0.48/s → ¥2.40/5s（阿里云百炼牌价，2026-12-15 抓取），是全候选里最便宜的可用档（480P 可到 ¥0.50/5s）。同一技能也可路由 MiniMax-H3-Lite 768P ¥1.30/5s、H3-Highspeed ¥2.00/5s。自备 key 直连厂商，理论上无 SkillHub 加价（未公开，估算）。Vidu 通道单价未取得，不纳入成本核算。"
+    },
+    "requires_api_key": false,
+    "quality_note": "唯一 requires_api_key=false 的候选，靠多模型适配层主动挑最便宜档，成本项满分。但 downloads 1,402 / stars 0 / 零评价 → 稳定性口碑极低，**只准用于空镜/转场/揭示/草稿全片，不得用于人物特写与关键情绪镜头**。万相首尾帧模式画质低于 H3 2K，且只有 kf2v 时无法纯 t2v 起镜。",
+    "usage_guard": "10 镜内失败 >2 镜或出现主体抖动 → 整片回退 primary，不重试；人物镜头一律不走此通道",
+    "install": {
+      "gui": "打开 https://api.skillhub.cn/indiv-skill/video-master 点右上角「安装」",
+      "installed_skill_name": "视频制作大师"
+    }
+  },
+
+  "selection": {
+    "date": "2026-12-15",
+    "weights": {
+      "cost": 0.35,
+      "quality_consistency": 0.25,
+      "script_storyboard_fit": 0.2,
+      "stability_reputation": 0.15,
+      "integration_cost": 0.05
+    },
+    "scores": {
+      "@beatra-ai/beatra-ai-video-studio": {
+        "cost": 7,
+        "quality_consistency": 9,
+        "script_storyboard_fit": 9,
+        "stability_reputation": 8,
+        "integration_cost": 7,
+        "weighted": 8.05,
+        "slot": "primary"
+      },
+      "@user_87b8e34f/minimax-h3-ai-video": {
+        "cost": 7,
+        "quality_consistency": 9,
+        "script_storyboard_fit": 8,
+        "stability_reputation": 9,
+        "integration_cost": 7,
+        "weighted": 8.0,
+        "slot": "fallback"
+      },
+      "@indiv-skill/video-master": {
+        "cost": 10,
+        "quality_consistency": 7,
+        "script_storyboard_fit": 8,
+        "stability_reputation": 2,
+        "integration_cost": 10,
+        "weighted": 7.65,
+        "slot": "cheap"
+      },
+      "@user_87b8e34f/first-last-frame-video": {
+        "cost": 7,
+        "quality_consistency": 8,
+        "script_storyboard_fit": 9,
+        "stability_reputation": 6,
+        "integration_cost": 7,
+        "weighted": 7.5,
+        "slot": "supplement"
+      },
+      "@beatra-ai/beatra": {
+        "cost": 5,
+        "quality_consistency": 7,
+        "script_storyboard_fit": 7,
+        "stability_reputation": 10,
+        "integration_cost": 6,
+        "weighted": 6.7,
+        "slot": "rejected"
+      },
+      "@clawhub_zhanghaonan777/seedance2-skill": {
+        "cost": 4,
+        "quality_consistency": 8,
+        "script_storyboard_fit": 9,
+        "stability_reputation": 8,
+        "integration_cost": 5,
+        "weighted": 6.65,
+        "slot": "rejected"
+      },
+      "@org-b6kzcl68/video-generation": {
+        "cost": 3,
+        "quality_consistency": 8,
+        "script_storyboard_fit": 6,
+        "stability_reputation": 4,
+        "integration_cost": 5,
+        "weighted": 5.1,
+        "slot": "rejected"
+      }
+    },
+    "reason": "成本 35% + 画质一致性 25% 两项合计 60%，因此选型锚定「单位时长最便宜且能锁人物一致性」的模型，而不是下载量最高的全能套件。MiniMax-H3 底座在 768P 是 ¥0.50/s、2K 是 ¥0.80/s，比 Seedance 2.0（720P ¥0.99/s、1080P ¥2.48/s）便宜约 2–3 倍，且原生支持首尾帧(fl2v)+多模态参考，是唯一同时满足「便宜」和「一致性」的档位，故 primary 与 fallback 都落在 H3 底座上（同价，互为无损备份）。两者差 0.05 分：primary 强在「从镜头描述/首尾帧/参考素材出发规划短视频 + 交付后检查动作/稳定性/运镜/连续性」，直接对上 S2→S3→S4；fallback 强在下载量与 2K 原生立体声。cheap 给了唯一无需 API key 的多模型路由技能（可路由到 ¥1.00/5s 的万相首尾帧），但口碑仅 2 分，只能吃空镜/转场。被否的三个：beatra 全能套件为用不到的能力付积分溢价；seedance2-skill 分镜衔接最好但贵 2–5 倍；each::sense video-generation 走 veo-3/sora-2-pro 高价档且描述夹带店铺推广。",
+    "stop_conditions": {
+      "primary_to_fallback": [
+        "单镜连续 3 次生成失败，或成功率 < 70%",
+        "同一角色在 2 个相邻镜头出现脸型/服装漂移，首尾帧 + 参考图修不回来",
+        "Beatra 积分实际折算价 > MiniMax 牌价 ×1.6（即 768P 超过 ¥4.00/5s）",
+        "接口不可用 / 积分耗尽 / 技能版本回退"
+      ],
+      "primary_to_cheap": [
+        "镜头类型为空镜、环境、转场、字幕底图（无人物特写）",
+        "且该镜 est_cost_cny 占本 run 预算 > 8%"
+      ],
+      "cheap_to_primary": [
+        "10 镜内失败 > 2 镜",
+        "出现主体抖动 / 首帧尾帧不匹配",
+        "任何人物特写镜头（默认直接不走 cheap）"
+      ],
+      "abort_ai_generation": [
+        "S4 连续 2 轮 revise 且问题集中在人物一致性",
+        "spent_cny > 0.8 * budget.cap_cny（契约 §6 硬停）"
+      ]
+    }
+  },
+
+  "cost_model": {
+    "shot_sec_default": 5,
+    "shots_per_60s": 12,
+    "draft_60s_cny_range": [12.0, 30.0],
+    "final_60s_cny_range": [23.1, 48.0],
+    "cheapest_draft_60s_cny": 12.0,
+    "cheapest_draft_note": "万相 wan2.2-kf2v-flash 720P ¥1.00/5s × 12",
+    "recommended_draft_60s_cny": 15.6,
+    "recommended_draft_note": "MiniMax-H3-Lite 768P ¥1.30/5s × 12",
+    "recommended_final_60s_cny": 48.0,
+    "recommended_final_note": "MiniMax-H3 2K ¥4.00/5s × 12",
+    "typical_mixed_run_cny": 31.6,
+    "typical_mixed_note": "草稿全片 H3-Lite ¥15.6 + 仅 4 个通过镜头出 2K ¥16.0；建议 pipeline 默认预算从 ¥30 调到 ¥60",
+    "budget_warning": "若草稿沿用默认 MiniMax-H3 768P（¥2.50/5s），60s 草稿即 ¥30，会吃满契约 §6 的 ¥30 预算，必须显式降档"
+  },
+
+  "reference_prices_cny_per_5s": {
+    "note": "2026-12-15 官方牌价折算，供 est_cost_cny 复核与备选切换时使用；720P 列为 720P/768P 档，final 列为 1080P/2K 档",
+    "MiniMax-H3": { "draft_720p": 2.5, "final_1080p": 4.0, "source": "platform.minimax.cn/docs/pricing/overview" },
+    "MiniMax-H3-Highspeed": { "draft_720p": 2.0, "final_1080p": null, "source": "platform.minimax.cn/docs/pricing/overview" },
+    "MiniMax-H3-Lite": { "draft_720p": 1.3, "final_1080p": null, "source": "platform.minimax.cn/docs/pricing/overview" },
+    "MiniMax-Hailuo-2.3-Fast": { "draft_720p": 1.13, "final_1080p": 1.93, "source": "platform.minimax.cn/docs/pricing/overview" },
+    "MiniMax-Hailuo-2.3": { "draft_720p": 1.67, "final_1080p": 2.92, "source": "platform.minimax.cn/docs/pricing/overview" },
+    "Doubao-Seedance-2.5": { "draft_720p": 7.56, "final_1080p": 18.71, "source": "docs.volcengine.com/docs/ark/model-pricing" },
+    "Doubao-Seedance-2.5-flash": { "draft_720p": 4.97, "final_1080p": null, "source": "docs.volcengine.com/docs/ark/model-pricing" },
+    "Doubao-Seedance-2.0": { "draft_720p": 4.97, "final_1080p": 12.39, "source": "docs.volcengine.com/docs/ark/model-pricing" },
+    "Doubao-Seedance-2.0-fast": { "draft_720p": 4.0, "final_1080p": null, "source": "docs.volcengine.com/docs/ark/model-pricing" },
+    "Doubao-Seedance-2.0-mini": { "draft_720p": 2.48, "final_1080p": null, "source": "docs.volcengine.com/docs/ark/model-pricing" },
+    "wan-happywan": { "draft_720p": 3.0, "final_1080p": 6.0, "source": "help.aliyun.com/zh/model-studio/billing-for-model-studio" },
+    "wan-happywan-prime": { "draft_720p": 4.5, "final_1080p": 9.0, "source": "help.aliyun.com/zh/model-studio/billing-for-model-studio" },
+    "wan2.2-kf2v-flash": { "draft_720p": 1.0, "final_1080p": 2.4, "source": "help.aliyun.com/zh/model-studio/billing-for-model-studio" },
+    "wan2.6-i2v": { "draft_720p": 3.0, "final_1080p": 5.0, "source": "help.aliyun.com/zh/model-studio/billing-for-model-studio" },
+    "kling-3.0-no-audio": { "draft_720p": 2.81, "final_1080p": 3.75, "source": "klingai.com/cn/dev/pricing (USD 0.084/0.112 per s × 6.701737)" },
+    "kling-3.0-with-audio": { "draft_720p": 4.22, "final_1080p": 5.63, "source": "klingai.com/cn/dev/pricing (USD 0.126/0.168 per s × 6.701737)" },
+    "kling-3.0-turbo": { "draft_720p": 3.75, "final_1080p": 4.69, "source": "klingai.com/cn/dev/pricing (USD 0.112/0.14 per s × 6.701737)" },
+    "vidu": { "draft_720p": null, "final_1080p": null, "source": "www.vidu.cn/pricing — JS 渲染，未取得，按未公开处理" }
+  },
+
+  "fx": {
+    "usd_cny": 6.701737,
+    "fetched_at": "2026-12-15T15:40:00+08:00",
+    "source": "https://open.er-api.com/v6/latest/USD",
+    "note": "可灵报价为 USD 牌价，折算人民币属估算，汇率 ±2% 带来同等误差"
+  },
+
+  "uncertainties": [
+    "Beatra 积分兑换率未公开：primary/fallback 单价为按 MiniMax 官方牌价反推的估算，真实账单可能 +30% 或更高，首次真实调用后必须回填实测单价",
+    "技能内部 CLI/HTTP 端点未公开：SkillHub 无详情 API（返回 405），README 未随元数据下发；pipeline dry_run 只产出命令占位",
+    "MiniMax-H3 无 1080P 档（768P / 2K），final_1080p_per_5s_cny 用 2K 口径 ¥4.00 代替；要真 1080P 请用 Hailuo-2.3-Fast ¥1.93/5s",
+    "H3-Highspeed / H3-Lite 能否在这两个技能内显式指定，未验证；若不能，草稿价即 ¥2.50/5s，60s 草稿 ¥30 会吃满预算 —— 本报告最大落地风险",
+    "Vidu 官方公开单价未取得，cheap 的 Vidu 通道成本未知，未纳入成本核算",
+    "可灵为海外 USD 牌价，国内人民币套餐/代理价可能更低，未做比价"
+  ],
+
+  "skillhub_facts": {
+    "total_skills": 22658,
+    "design_media_total": 22658,
+    "label_keys_available": ["pricing_type", "requires_api_key"],
+    "video_candidates_pricing_type": "全部为空 → 技能内部定价一律记「未公开」",
+    "detail_api": "GET /api/skills/{namespace}/{slug} → 405 Method Not Allowed，无技能详情接口",
+    "working_endpoints": [
+      "GET /api/skills?keyword=<urlencoded>&limit=20",
+      "GET /api/skills?category=design-media&limit=50&page=1",
+      "GET /api/skills?slug=<slug>"
+    ]
+  },
+
+  "sources": [
+    {
+      "url": "https://api.skillhub.cn/api/skills?slug=beatra-ai-video-studio",
+      "fetched_at": "2026-12-15T15:41:00+08:00",
+      "claim": "primary 元数据：downloads 487097、stars 36、version 1.4.0、requires_api_key true、pricing_type 空（未标价）"
+    },
+    {
+      "url": "https://api.skillhub.cn/api/skills?slug=minimax-h3-ai-video",
+      "fetched_at": "2026-12-15T15:41:00+08:00",
+      "claim": "fallback 元数据：downloads 762345、stars 36、version 0.2.9、requires_api_key true"
+    },
+    {
+      "url": "https://api.skillhub.cn/api/skills?slug=video-master",
+      "fetched_at": "2026-12-15T15:41:00+08:00",
+      "claim": "cheap 元数据：downloads 1402、stars 0、version 1.0.1、requires_api_key false（唯一无需 key 的候选）"
+    },
+    {
+      "url": "https://api.skillhub.cn/api/skills?keyword=%E8%A7%86%E9%A2%91%E7%94%9F%E6%88%90&limit=20",
+      "fetched_at": "2026-12-15T15:38:00+08:00",
+      "claim": "候选池来源：命中 14712 条，工作去重后采样 238 条技能记录（含 seedance2-skill / each::sense / beatra / first-last-frame / 音乐MV 等）"
+    },
+    {
+      "url": "https://api.skillhub.cn/api/skills?category=design-media&limit=50&page=1",
+      "fetched_at": "2026-12-15T15:39:00+08:00",
+      "claim": "design-media 分类 total=22658；该分类下视频类候选 pricing_type 全部为空"
+    },
+    {
+      "url": "https://platform.minimax.cn/docs/pricing/overview",
+      "fetched_at": "2026-12-15T15:37:00+08:00",
+      "claim": "MiniMax-H3 768P ¥0.50/秒、2K ¥0.80/秒；H3-Highspeed 768P ¥0.40/秒；H3-Lite 768P ¥0.26/秒；H3 系列均支持 文生/图生/首尾帧/参考生；Hailuo-2.3-Fast 1080P 6s ¥2.31、Hailuo-2.3 1080P 6s ¥3.50"
+    },
+    {
+      "url": "https://docs.volcengine.com/docs/ark/model-pricing?lang=zh",
+      "fetched_at": "2026-12-15T15:38:00+08:00",
+      "claim": "Doubao-Seedance-2.5 720P 5s ¥7.56 / 1080P ¥18.71；Seedance-2.0 720P ¥4.97 / 1080P ¥12.39；Seedance-2.0-mini 720P ¥2.48（页面标注最近更新 2026.12.12 20:00:57）"
+    },
+    {
+      "url": "https://help.aliyun.com/zh/model-studio/billing-for-model-studio",
+      "fetched_at": "2026-12-15T15:40:00+08:00",
+      "claim": "万相 happywan 720P ¥0.60/秒、1080P ¥1.20/秒；wan2.2-kf2v-flash（首尾帧）720P ¥0.20/秒、1080P ¥0.48/秒；happyhorse-1.1 720P ¥0.90/秒"
+    },
+    {
+      "url": "https://klingai.com/cn/dev/pricing",
+      "fetched_at": "2026-12-15T15:39:00+08:00",
+      "claim": "可灵 Kling 3.0 无原生音频 720P 0.6 Units($0.084)/s、1080P 0.8 Units($0.112)/s；带原生音频 720P 0.9 Units($0.126)/s、1080P 1.2 Units($0.168)/s；1 Unit = $0.14 牌价"
+    },
+    {
+      "url": "https://open.er-api.com/v6/latest/USD",
+      "fetched_at": "2026-12-15T15:40:00+08:00",
+      "claim": "USD/CNY = 6.701737（time_last_update_utc = Tue, 15 Dec 2026 00:02:31 +0000），用于可灵 USD 报价折算"
+    },
+    {
+      "url": "https://www.vidu.cn/pricing",
+      "fetched_at": "2026-12-15T15:41:00+08:00",
+      "claim": "Vidu 定价页为前端渲染（正文仅 'Loading pricing plans...'），未取得官方公开单价 → 按未公开处理"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "shot_id": "S2-05",
+  "status": "mock",
+  "model": "MiniMax-H3-Lite",
+  "resolution": "720p",
+  "attempts": 1,
+  "cost_cny": 0.0,
+  "output_path": "C:/Users/EDY/Desktop/剧本V1/runs/20261215-1540-night-store/30-assets/S2-05.mp4",
+  "prompt_used": "realistic cinematic film look, cold color grade, handheld micro shake, neon reflections, 9:16 vertical. cinematic medium shot, static camera, the convenience store's glass door swinging shut by itself, the gap narrowing from wide to a thin vertical line of warm white interior light against the black rainy night outside, the door chime cord hanging perfectly still, a row of water beads shaken off the glass, rain pouring off the awning edge like a curtain, frame ending almost filled with rain and glass, slight camera tremble, 9:16 vertical, shallow depth of field, realistic film look, cool teal grade. negative prompt: 文字水印, 畸形手指, 廉价滤镜, 多余肢体, 闪烁, 多余人物, 塑料质感, 过曝. no first frame required (t2v), 720p draft, 3 seconds.",
+  "command": "if (-not $env:MINIMAX_API_KEY) { throw 'missing env MINIMAX_API_KEY' }; $dir='C:/Users/EDY/Desktop/剧本V1/runs/20261215-1540-night-store/30-assets'; npx --yes skillhub@latest install \"@indiv-skill/video-master\"; npx --yes skillhub@latest run video-master --mode t2v --model \"MiniMax-H3-Lite\" --resolution 720p --duration 3 --aspect-ratio 9:16 --prompt \"realistic cinematic film look, cold color grade, handheld micro shake, neon reflections, 9:16 vertical. cinematic medium shot, static camera, the convenience store's glass door swinging shut by itself, the gap narrowing from wide to a thin vertical line of warm white interior light against the black rainy night outside, the door chime cord hanging perfectly still, a row of water beads shaken off the glass, rain pouring off the awning edge like a curtain, frame ending almost filled with rain and glass, slight camera tremble, 9:16 vertical, shallow depth of field, realistic film look, cool teal grade\" --negative-prompt \"文字水印, 畸形手指, 廉价滤镜, 多余肢体, 闪烁, 多余人物, 塑料质感, 过曝\" --output ($dir+'/S2-05.mp4'); if (-not (Test-Path ($dir+'/S2-05.mp4')) -or -not ((Get-Item ($dir+'/S2-05.mp4')).Length -gt 0)) { throw 'output file missing or 0 bytes' }",
+  "duration_sec": 3
+}

@@ -1,0 +1,120 @@
+{
+  "scene_id": "S2",
+  "shots": [
+    {
+      "shot_id": "S2-01",
+      "order": 1,
+      "duration_sec": 4,
+      "shot_size": "全景",
+      "camera": "手持轻晃，从店内向外跟移半步，末尾停住",
+      "prompt_zh": "凌晨三点零四，便利店门口雨棚正下方，冷白灯管的光从玻璃门里铺到湿亮的水泥地上。25 岁黑色短发、深蓝色便利店工装、左胸挂工牌、袖口挽到小臂的男店员阿哲，拎一只黑色垃圾袋从玻璃门里走出来，塑料门帘在雨里轻晃。他脚边的水泥地上只有一行湿脚印朝店门里延伸，没有一行朝外。雨丝在灯光里成斜线，红色霓虹在积水里碎成一片，画面下缘留出湿地面。",
+      "prompt_en": "cinematic wide shot, 3:04 AM, directly under the awning at a convenience store entrance, cold white fluorescent light spilling from the glass door onto wet glossy concrete, a 25-year-old male clerk with short black hair, dark navy store uniform, name badge on the left chest, sleeves rolled to the forearms, carrying a black trash bag out through the glass door, plastic strip curtain swaying in the rain, on the wet concrete only one line of footprints leading into the store and none leading out, rain streaks slanting through the light, red neon broken into pieces in the puddles, lower frame kept open with wet pavement, handheld micro shake then settling, 9:16 vertical, shallow depth of field, realistic film look, cold teal grade, 35mm grain",
+      "negative_prompt": "文字水印, 畸形手指, 廉价滤镜, 多余肢体, 闪烁, 多余人物, 塑料质感, 过曝, 卡通感",
+      "first_frame": {
+        "required": true,
+        "prompt": "首帧：雨棚正下方的湿水泥地占画面下半，前景一行湿脚印朝玻璃门延伸、没有任何出店的脚印，右后景玻璃门半开、冷白灯光和塑料门帘溢出，雨丝斜落，红霓虹在积水里反光。"
+      },
+      "last_frame": {
+        "required": false,
+        "prompt": ""
+      },
+      "dialogue": "阿哲：师傅？雨还没停。",
+      "sfx": "雨打雨棚、塑料袋摩擦、玻璃门合页轻响",
+      "bgm_mood": "低频悬疑氛围，雨声打底，心跳式闷鼓进入",
+      "model_hint": "primary",
+      "est_cost_cny": 2.5
+    },
+    {
+      "shot_id": "S2-02",
+      "order": 2,
+      "duration_sec": 4,
+      "shot_size": "中景",
+      "camera": "以玻璃为前景缓慢推近，焦点从水痕拉到窗内凳上",
+      "prompt_zh": "便利店玻璃窗外侧，雨水在窗面流成一条条竖线。窗内冷白灯管下，50 岁上下、灰白短发、深灰色旧夹克的男客人背对门口坐在窗边高脚凳上，肩背一动不动。他面前窄台面上的纸杯端端正正立着，杯里插着一串萝卜，木勺柄还套在纸套里没拆，杯口冒着一缕细白热气。黑色雨棚边缘压在画面上方，雨丝贴在前景流动。",
+      "prompt_en": "cinematic medium shot from outside a convenience store, shot through the rain-streaked glass window with water running down the pane in vertical lines, inside under cold white tube light a man around 50 with short grey hair and a worn dark grey jacket sits on a bar stool by the window with his back to the door, shoulders completely still, a paper cup standing perfectly upright on the narrow ledge in front of him with one radish skewer inside, the wooden spoon still sealed in its paper sleeve, a thin wisp of steam rising, black awning edge across the top of frame, rain drifting in the foreground, slow push in and rack focus from the wet glass to the stool, 9:16 vertical, shallow depth of field, realistic film look, cold teal grade",
+      "negative_prompt": "文字水印, 畸形手指, 廉价滤镜, 多余肢体, 闪烁, 多余人物, 穿帮话筒, 塑料质感, 过曝",
+      "first_frame": {
+        "required": true,
+        "prompt": "首帧：玻璃窗占满前景并有雨水竖流，窗内高脚凳上的男客人背影居中不动，窄台面纸杯端正冒细气、木勺柄仍套着纸套，冷白灯管在玻璃上留下一道反光。"
+      },
+      "last_frame": {
+        "required": false,
+        "prompt": ""
+      },
+      "dialogue": "",
+      "sfx": "雨打雨棚、冰柜低鸣、玻璃被雨点轻敲",
+      "bgm_mood": "低频悬疑氛围，持续雨底噪，弦乐单音悬着",
+      "model_hint": "primary",
+      "est_cost_cny": 2.5
+    },
+    {
+      "shot_id": "S2-03",
+      "order": 3,
+      "duration_sec": 3,
+      "shot_size": "特写",
+      "camera": "手持微晃，镜头贴着手机屏幕横移半寸",
+      "prompt_zh": "雨棚下，一只黑色手机被横举在画面前景，屏幕亮着店内监控回放：画面里窗边那把高脚凳上空无一人，窄台面上只孤零零立着一只纸杯，凳面反着冷白光，监控画面发灰、颗粒明显。手机边框挂着雨珠，屏幕冷光落在 25 岁黑色短发、深蓝工装男店员阿哲卷起的袖口和手背上。背景是虚化流动的雨丝和红绿霓虹光斑。",
+      "prompt_en": "cinematic close-up in the rain under an awning, a black phone held up horizontally in the foreground with its screen showing the store's security camera playback: the bar stool by the window is completely empty, a single paper cup standing alone on the narrow ledge, cold white light reflecting off the empty seat, the monitor image grey and grainy, raindrops on the phone frame, cold screen glow falling on the rolled-up dark navy uniform cuff and the back of the hand of a 25-year-old male clerk with short black hair, blurred rain streaks and red-green neon bokeh behind, handheld micro shake, 9:16 vertical, shallow depth of field, high contrast, realistic film look",
+      "negative_prompt": "文字水印, 畸形手指, 廉价滤镜, 多余肢体, 闪烁, 多余人物, 屏幕乱码, 塑料质感, 手机变形",
+      "first_frame": {
+        "required": true,
+        "prompt": "首帧：手机屏幕几乎占满画面，监控画面里窗边高脚凳空着、纸杯单独立在台面，手机边缘有水珠，背景雨丝与红绿霓虹虚化，冷白屏幕光打在深蓝工装袖口上。"
+      },
+      "last_frame": {
+        "required": false,
+        "prompt": ""
+      },
+      "dialogue": "",
+      "sfx": "雨声、手机扬声器沙沙电流声、雨滴砸在雨棚上",
+      "bgm_mood": "低频悬疑氛围，低频脉冲一下一下压在雨声下",
+      "model_hint": "primary",
+      "est_cost_cny": 2.5
+    },
+    {
+      "shot_id": "S2-04",
+      "order": 4,
+      "duration_sec": 4,
+      "shot_size": "近景",
+      "camera": "手持急甩回正后轻微拖影，末尾固定",
+      "prompt_zh": "25 岁黑色短发、深蓝工装、袖口挽到小臂的男店员阿哲猛地把头转过来，侧脸几乎贴上玻璃。玻璃内侧，50 岁上下、灰白短发、深灰色旧夹克的男客人正面贴着玻璃直看镜头，抬起右手把歪倒的纸杯扶正，指节停在杯沿上不动，嘴唇开合像在说话。冷白灯管的高光横在两人之间的玻璃面上，雨珠从玻璃外侧往下滚。",
+      "prompt_en": "cinematic close shot, a 25-year-old male clerk with short black hair, dark navy uniform with sleeves rolled up, snaps his head around so his cheek almost touches the glass, inside the pane a man around 50 with short grey hair and a worn dark grey jacket faces the lens dead on through the glass, he lifts his right hand and straightens the tilted paper cup, knuckles resting still on the rim, his lips parting as if speaking, cold white tube light highlight running across the glass between the two faces, raindrops rolling down the outside of the pane, handheld whip pan settling with slight motion blur, 9:16 vertical, shallow depth of field, realistic film look, cold teal grade",
+      "negative_prompt": "文字水印, 畸形手指, 廉价滤镜, 多余肢体, 闪烁, 多余人物, 面部崩坏, 塑料质感, 嘴形错乱",
+      "first_frame": {
+        "required": true,
+        "prompt": "首帧：男店员侧脸贴近玻璃、头发被雨打湿，后景玻璃内侧男客人正面直视镜头，两人之间横着一道灯管高光，雨珠贴在玻璃上。"
+      },
+      "last_frame": {
+        "required": true,
+        "prompt": "尾帧：纸杯已被扶正立在窗内窄台面上，男客人右手停在杯沿不动、嘴唇微开，玻璃反光压住画面右侧，男店员侧脸留在前景左侧。"
+      },
+      "dialogue": "客人：明天还来。",
+      "sfx": "雨声、衣袖擦过玻璃、纸杯轻磕台面",
+      "bgm_mood": "低频悬疑氛围，弦乐细丝拉到最紧",
+      "model_hint": "primary",
+      "est_cost_cny": 2.5
+    },
+    {
+      "shot_id": "S2-05",
+      "order": 5,
+      "duration_sec": 3,
+      "shot_size": "中景",
+      "camera": "固定机位，轻微震幅，门缝居中",
+      "prompt_zh": "便利店玻璃门自己缓缓合上，门缝从宽到窄，门内暖白灯光与门外黑色雨夜被压成一条竖线。门内侧的门铃绳垂着纹丝不动，玻璃上一排水珠被震落，雨棚边缘的水流成一道帘子，画面几乎只剩雨和玻璃。",
+      "prompt_en": "cinematic medium shot, static camera, the convenience store's glass door swinging shut by itself, the gap narrowing from wide to a thin vertical line of warm white interior light against the black rainy night outside, the door chime cord hanging perfectly still, a row of water beads shaken off the glass, rain pouring off the awning edge like a curtain, frame ending almost filled with rain and glass, slight camera tremble, 9:16 vertical, shallow depth of field, realistic film look, cool teal grade",
+      "negative_prompt": "文字水印, 畸形手指, 廉价滤镜, 多余肢体, 闪烁, 多余人物, 塑料质感, 过曝",
+      "first_frame": {
+        "required": false,
+        "prompt": ""
+      },
+      "last_frame": {
+        "required": false,
+        "prompt": ""
+      },
+      "dialogue": "",
+      "sfx": "雨声灌满、液压合页轻响、门铃一声没响",
+      "bgm_mood": "雨声独奏，低频渐起后收住",
+      "model_hint": "cheap",
+      "est_cost_cny": 1.0
+    }
+  ]
+}

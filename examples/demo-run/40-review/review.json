@@ -1,0 +1,253 @@
+{
+  "verdict": "revise",
+  "scores": {
+    "story": 8,
+    "visual": 5,
+    "compliance": 6,
+    "publish_ready": 5
+  },
+  "blocking": [
+    "story:S1-03 同镜 2 条 medium 均未关闭（①客人入店过渡缺失：S1-01 四处明写「他没有推门」，S1-03 却已在玻璃门内侧收银台前且切镜时 sfx「门铃一响」；②客人「右肩背包」锚点在 S1-03/S2-02/S2-04 三镜缺席）→ 命中角色 §5 B6，本维度不得 pass",
+    "视觉分数 5<6（B2）：人物一致性 1／景别与节奏 1／光线与风格 1／可生成性 1／真实性与文件 1，五项均只到 1 档",
+    "S2-01 同镜两条 medium（B6）：①塑料门帘 vs 其余镜头玻璃门+门铃绳，门区美术两套布景；②manifest.command 声明 4s 却 duration=6 且无 ffmpeg -t 4，时长不可复现",
+    "N-1（新）：10-script.json L76 / 10-script.md L71（含梗概 L3/L11）「他又煮一串」，与 S3-04/S3-05「第二只杯只有汤、没有萝卜串」正面矛盾，「全片只有一串白萝卜」的道具约束在剧本层失效",
+    "platform:publish_ready=5 < 6（契约 §4.5 scores.*<6 必须 revise）：P4 字幕/配音方案 0 分、P5 合规护栏 0 分（非评审文件「剧情演绎 纯属虚构」grep 0、品牌/商标负向 1/14、无曲源授权口径）；P3 母版口径仅 1 分的直接原因是 S2-01 命令 duration=6 无 ffmpeg 裁剪、S2-03 仍 Copy-Item 静默兜底。上一轮 3 条 platform high（S1-01 两版并存 / S3-03 38 岁短寸短袖 / S3-04 合影 38+约 60）本轮已全部关闭；上轮 review.json L18 的「compliance=5<6」是单值折算幽灵项，实测 compliance=6，应删除。",
+    "scores.visual=5 < 6",
+    "scores.publish_ready=5 < 6"
+  ],
+  "issues": [
+    {
+      "shot_id": "S1-03",
+      "severity": "medium",
+      "issue": "【B6·遗留未关闭】①客人入店过渡缺失：20-shots.json:39,44 / shot-S1-01.json:9 / manifest.json:13 / commands.md:106 四处明写门外客人「他没有推门」，下一镜 20-shots.json:87 已是「玻璃门内侧……站在收银台前」，sfx（:99）「门铃一响」，全片零镜承载进门（剧本 10-script.json:32 / 10-script.md:37 第 3 拍同样只有「门铃响，站到柜台前」）；②客人右肩背包锚点在 S1-03（:87-92）、S2-02（:159-160）、S2-04（:207-208）三镜提示词全无，shot-S1-03.json 的 prompt_used grep「背包/backpack」=0，而 S1-01 与锚点（10-script.json:86、10-script.md:15,22）都有。",
+      "fix": "①补 S1-02b 2–3s 中全景：「玻璃门被从外面推开一半，门铃绳晃了两下，约 47–50 岁、灰白短发、深灰色旧夹克、右肩背包的男人跨进内侧半步，肩头与包面干燥无雨痕」，时长从 S1-02（5s→4s）与 S1-03（5s→4s）各匀 1s，S1 仍 19s、全片仍 54s，order 与 20-shots.json 同步重算（或删 S1-01「他没有推门」+ 删 S1-03 sfx「门铃一响」，不推荐）；②S1-03/S2-02/S2-04 三镜 prompt_zh/prompt_en/first_frame 各补「右肩斜挎一只深色旧背包带，包身干燥无雨痕」/ with a dark worn backpack strap over his right shoulder, the pack completely dry；S2-02 补「背包鼓在右肩后侧」。"
+    },
+    {
+      "shot_id": "S1-04",
+      "severity": "medium",
+      "issue": "【遗留未关闭·第 2/3 轮连续未修】「找零」事实矛盾：10-script.json:3 梗概「阿哲找零时看见自己鞋边一圈水印」、:34 beats[4]「阿哲低头找零」，10-script.md:11,39 同文；而 beats[3] 是客人放下三枚一元 + 台词「三块了」，钱正好、无零可找。镜头层 S1-04 无找零动作，画面不穿帮，属剧本文字的事实错误。",
+      "fix": "4 处同改：10-script.json:3「阿哲找零时看见……」→「阿哲把三枚硬币扫进抽屉时看见……」；:34「阿哲低头找零」→「阿哲低头把三枚硬币扫进抽屉」；10-script.md:11,39 同步。S1-04 镜头（俯拍硬币 → 下摇地砖）不动，不重出。"
+    },
+    {
+      "shot_id": "S3-03",
+      "severity": "medium",
+      "issue": "【遗留未关闭】「三年前」在成片里拍不到：剧本 10-script.json:75 / 10-script.md:70 要「锈铁牌刻着三年前的日期」，20-shots.json:303 只有「锈迹斑斑、表面磨损不平、一圈浅色擦痕」，negative_prompt（:305）含「乱码文字」，commands.md:376 验收⑤明令「牌面不得出现可读文字」，50-publish/ 为空、无字卡方案 → 观众拿不到「三年」这个时间量，S3-04 的旧合影失去时间参照。",
+      "fix": "二选一（推荐①）：①S3-03 的 prompt_zh/prompt_en/first_frame 加「金属小牌下沿卡着一张被雨泡烂的悼念卡片，字迹晕开不可读，牌面中央有一圈被反复擦拭的浅色擦痕」，并在 S5 文案层固定 3 字字卡「三年前」（上 1/3 安全区、字号 ≥屏宽 1/12，与对白字幕分层）；②改剧本 beats[2] 为「白花 + 擦痕铁牌」，不再要求日期。改完随 S3-03 重出（3s）。"
+    },
+    {
+      "shot_id": "S3-01",
+      "severity": "medium",
+      "issue": "【遗留未关闭】证据镜无施动者：20-shots.json:255 写「画面无人物」，抽屉自己弹开，first_frame.required=false（:258-260），sfx 只有「收银机弹开的机械咔嗒声」，会被读成闹鬼而非阿哲的动作。",
+      "fix": "first_frame.required 改 true，首帧写「俯拍收银台，画面下缘一只湿袖口的手正按在抽屉弹键上，抽屉已弹开、金属格里码着一叠旧版一元硬币，最上面一枚挂着一层细密水气，抽屉下沿一小片水渍」，正片只做极缓下压；20-shots.json S3-01、shot-S3-01.json、manifest.prompt_used 三处同改，重出该镜（cheap，3s）。"
+    },
+    {
+      "shot_id": "S3-04",
+      "severity": "medium",
+      "issue": "【新材料】剧本「再煮一串」与镜头层「第二杯只有汤」互斥：10-script.json:3 梗概「回柜台再煮一串」、:77 beats[4]「回到柜台，他又煮一串放到对面」（10-script.md:11,71 同文）；而镜头层按「全片只有一串白萝卜」把第二只杯写成 20-shots.json:327「第二只关东煮纸杯……杯里只有汤、没有萝卜串」、:336、:351-356，commands.md:401 验收④与 :425 验收②写明「没有萝卜串」，negative 四镜含「两串白萝卜」（:329,353）。按剧本拍，第二串萝卜一进画，开场「只剩最后一串」的前提当场破。",
+      "fix": "改剧本 4 处、镜头层不动：10-script.json:3「回柜台再煮一串」→「回柜台再盛一杯热汤」；:77「他又煮一串放到对面」→「他又盛一杯热汤放到对面」；10-script.md:11,71 同步。若要保留「煮」的动作，只能写成「把锅里剩下的汤舀进第二只纸杯」，不得出现第二串萝卜。"
+    },
+    {
+      "shot_id": "S1-02",
+      "severity": "medium",
+      "issue": "【新材料】相邻两镜锅盖状态互斥：S1-01 已写「白汽从锅盖缝里涌出来」（20-shots.json:39,44，盖已离缝、正在冒汽），S1-02 首帧却写「右手抓着不锈钢锅盖提手、锅盖尚未揭开」（:68、scene-S1.json:38、manifest.json:24 的 first frame: … with the lid still closed），正文又是「双手揭开不锈钢锅盖」（:63）——上一镜已发生的掀盖被重拍一遍，i2v 首帧与文本打架（旧账「首帧与正文互斥」同源，至此升级为跨镜矛盾）。",
+      "fix": "①S1-02 首帧改「锅盖已离锅沿一条缝、白汽正往外涌，双手各抓一侧锅耳」；②正文改「双手把已经掀开一条缝的锅盖整只端开，白汽直冲镜头」；③同一串覆盖 scene-S1.json:33,38、20-shots.json:63,68、shot-S1-02.json:9、manifest.json:24、commands.md §4.2 画面行；④把「推手机两指」整句挪进 S1-01 尾段或删掉（5s 内三动作超载）。改完重出 S1-02。"
+    },
+    {
+      "shot_id": "S1-03",
+      "severity": "low",
+      "issue": "【遗留未关闭】台词落点无口型载体：20-shots.json:87 该镜只写「柜台另一端入画阿哲深蓝色工装的手臂」，:98 却有「阿哲：三块了。」；S1-04 的「伞呢？／忘了。」落在台面/地面俯拍上也无人脸。",
+      "fix": "择一：①S1-03 末句改「画面右缘入画阿哲深蓝色工装的手臂与低垂的侧脸下缘」给 3/4 侧脸；②保留手臂，dialogue 标「（画外）」，声音由 S1-04 承接。字幕/口型维度主责，本维度只记 low。"
+    },
+    {
+      "shot_id": "S2-01",
+      "severity": "low",
+      "issue": "【遗留未关闭】自创道具「塑料门帘」：20-shots.json:135,136,140、scene-S2.json:10,11,15、manifest.json:57（plastic strip curtain）、shot-S2-01.json:9-10 都有；剧本只有玻璃门 + 门铃，门铃依赖玻璃门，塑料门帘与之形成三重门具。",
+      "fix": "三处删「塑料门帘 / plastic strip curtain」，改「玻璃门半开、门内冷白灯管落在门槛上」，negative_prompt 加「塑料门帘」；随 S2 批一起改。"
+    },
+    {
+      "shot_id": "S1-03",
+      "severity": "low",
+      "issue": "【遗留未关闭】last_frame.prompt 动作主语错：「画面右缘的深蓝色工装袖子往前移了半步」（20-shots.json:96、scene-S1.json:65）——移动的是人不是袖子。",
+      "fix": "改「画面右缘的深蓝色工装袖子后面，阿哲的上半身往前倾半步，袖口随之入画一半」。"
+    },
+    {
+      "shot_id": "S3-04",
+      "severity": "low",
+      "issue": "【遗留·待真实生成复核】4s 内要读清「两张脸 + 同款长袖工装 + 两枚左胸工牌」，合影只占画面中左 60% 且屏上有灯管高光（20-shots.json:327,336、commands.md:401）；提示词已写「两张脸都看得清」，但无 mp4 无法判断。",
+      "fix": "保持提示词；真实出首/尾帧 PNG 后逐张确认两张脸与两枚工牌可辨、年龄不显老；不可辨则 duration_sec 4→5，或合影 60%→70% 并删「屏幕玻璃映出灯管高光」一句。本轮不扣分。"
+    },
+    {
+      "shot_id": "S1-01",
+      "severity": "low",
+      "issue": "【半关闭】剧本第 1 拍要「白汽直冲镜头糊满前景、锅盖刚被掀开一条缝、手臂横进画面」（10-script.json:30、10-script.md:35），S1-01 现为「白汽从锅盖缝里涌出来，擦过前景但不遮他的脸」+ 阿哲中景半身直接入画（20-shots.json:39、shot-S1-01.json:9）。四种工件已同源（上轮 M1 的层间矛盾已关闭），只剩剧本字面拍法未对齐。",
+      "fix": "二选一：①改 S1-01 回到「白汽糊满前景、首帧只给手腕与袖口」；②改剧本第 1 拍文字承认「雾气擦过前景不遮脸、人物中景入画」。推荐 ②（不动已对齐的四层工件、不重出）。"
+    },
+    {
+      "shot_id": "global",
+      "severity": "low",
+      "issue": "【新材料】人物锚串不逐字统一：10-script.json:86 与 10-script.md:15,22 写「客人：约 50 岁」，manifest.json:145 的 S3-04 锚行也是「约 50 岁」，而锚点定义与其余各镜锚串是「约 47–50 岁」。生成端不会因此换人，但「同一夜不得改动」的锚串被手抄成两版，下轮还会漂。",
+      "fix": "统一为「客人：约 47–50 岁，灰白短发，深灰色旧夹克，右肩背包」：10-script.json:86、10-script.md:15,22、manifest.json:145 三处一次替换（S3-04 正文里的「约 47-50 岁」已对，不动）。"
+    },
+    {
+      "shot_id": "S1-02",
+      "severity": "medium",
+      "issue": "【遗留未修】首帧与正文互斥：20-shots.json L68「右手抓着锅盖提手、锅盖尚未揭开」vs L63「双手揭开锅盖」；5s 内还叠「白汽糊镜」+「推手机」两动作（manifest L24、shot-S1-02.json L9 同文）",
+      "fix": "三处同改：首帧改「双手各抓一侧锅耳、锅盖边缘刚离锅沿、一缕白汽已冒出」；正文压成「揭盖→白汽糊镜」一个动作，把「推手机」整句挪进 S1-03 首帧或删；改完重出 S1-02"
+    },
+    {
+      "shot_id": "S1-04",
+      "severity": "medium",
+      "issue": "【遗留未修】5s 一镜两个景别+4 类主体（台面特写→下摇地面：纸杯/3 枚硬币/运动鞋水圈/皮鞋干地砖），全片最硬证据只分到约 2s（20-shots.json L111、commands.md L177）",
+      "fix": "回 S2 拆两镜：S1-04a 3s 俯拍台面（纸杯在右、3 枚硬币居中、最上一枚边缘发黑）+ S1-04b 2s 俯拍地面（中部偏左运动鞋边水渍、中部偏右皮鞋周围地砖干燥），合计 5s，order 与合并表同步"
+    },
+    {
+      "shot_id": "S2-01",
+      "severity": "medium",
+      "issue": "【遗留未修】门区美术两套布景：20-shots.json L135/L136/L140、manifest L57、commands.md L200 均写「塑料门帘 / plastic strip curtain」，而 S1-03/S2-05/S3-03/S3-05 只有玻璃门+门铃绳，同扇门剪起来必穿帮",
+      "fix": "删净三处「塑料门帘 / plastic strip curtain」，统一为「双层玻璃门、门内侧门框挂门铃绳」，negative_prompt 加「塑料门帘」；同步 manifest.prompt_used 后重出 S2-01"
+    },
+    {
+      "shot_id": "S2-01",
+      "severity": "medium",
+      "issue": "【遗留未修】时长三值不一致：镜表 4s（20-shots.json L132）／manifest.command duration=6 且下载即落 S2-01.mp4、无 ffmpeg -t 4（L58）／commands.md §4.5 --duration 4；按 manifest 执行会交付 6s 却仍称 4s",
+      "fix": "manifest.command 末尾补 ffmpeg -t 4 并加 Get-Command ffmpeg 硬 throw 与字节校验；该条补 trim:{from:6,to:4,ok:true}；est_cost_cny 按 6s 回填 ¥3.00"
+    },
+    {
+      "shot_id": "S2-03",
+      "severity": "medium",
+      "issue": "【遗留未修】静默兜底仍在：manifest.json L80「if(Get-Command ffmpeg){ffmpeg -t 3} else {Copy-Item $raw $out -Force}」——无 ffmpeg 时把 6s 原件当 3s 交付；S3-03/S3-04 已改硬 throw，只漏这镜",
+      "fix": "删兜底改 throw（照抄 S3-03 的 if(-not (Get-Command ffmpeg …)){throw 'ffmpeg not found: refuse to ship 6s as 3s'}），并补 trim 字段"
+    },
+    {
+      "shot_id": "S2-04",
+      "severity": "medium",
+      "issue": "【遗留未修】4s 一镜四重负载：whip pan 回正+隔玻璃双人+",
+      "fix": "待真实生成后复核（评审未给具体修法，按该条 issue 描述修正后重跑）"
+    },
+    {
+      "shot_id": "S1-03",
+      "severity": "low",
+      "issue": "【遗留未修】last_frame.prompt 动作主语写错：「深蓝色工装袖子往前移了半步」（20-shots.json L96）",
+      "fix": "改「画面右缘的深蓝色工装袖子后面，阿哲的上半身往前倾半步，袖口随之入画一半」"
+    },
+    {
+      "shot_id": "S2-01",
+      "severity": "low",
+      "issue": "【遗留未修】camera 写「从店内向外跟移半步」（20-shots.json L134），但机位实际在门外雨棚下（首帧 L140 是雨棚正下方湿水泥地）",
+      "fix": "改「机位在门外雨棚下，手持轻晃，跟随阿哲出门半步，末尾停住」"
+    },
+    {
+      "shot_id": "global",
+      "severity": "low",
+      "issue": "【遗留未修】色温口径混用：S2-01/02/04/05 写 cold teal grade（L136/L160/L208/L232），其余写 cold blue color grading/「冷蓝色调」",
+      "fix": "全片统一「冷蓝色调 / cold blue-teal grade」，一次替换"
+    },
+    {
+      "shot_id": "global",
+      "severity": "low",
+      "issue": "【部分修】manifest 口径残留：resolution 全 720p 而命令用 768P、14 条无 trim 字段、S1-02 manifest.command 仍 --mode first_last_frame 但 last_frame.required=false、分片 shot-*.json 的 output_path 仍绝对路径",
+      "fix": "以 commands.md 为唯一执行口径，manifest 补 trim、S1-02 改 --mode i2v、加 resolution_note；分片 output_path 同批改相对或声明分片只读"
+    },
+    {
+      "shot_id": "S3-05",
+      "severity": "low",
+      "issue": "【遗留未修】「玻璃门开着半扇」缺动因（S2-05 是门自己合上），sfx「门铃单响」但画面没有响的瞬间（20-shots.json L351）",
+      "fix": "首帧 prompt 补「玻璃门被从外面推开半扇，门铃绳还在晃，门口雨丝里没有人影」；或把 S2-05 末帧改成门缝停在一指宽"
+    },
+    {
+      "shot_id": "S1-04",
+      "severity": "low",
+      "issue": "【遗留未修】台词「伞呢？／忘了。」落在无人入画的台面/地面特写上（20-shots.json L122），无口型可对",
+      "fix": "按拆镜方案：「伞呢？」作 S1-04b 画外音，客人「忘了」挪进 S1-03 的 dialogue；不拆则删这两句只留 sfx"
+    },
+    {
+      "shot_id": "S3-04",
+      "severity": "low",
+      "issue": "屏里两张可辨脸+同款工装+工牌在 4s 内是否读得清，只有看帧才知道（待真实生成复核）",
+      "fix": "待真实生成复核：先单独出 S3-04 首/尾帧 PNG 确认两张脸与两枚工牌可辨、年龄不显老；不可辨则 4s→5s 或合影区 60%→70% 并删「屏幕玻璃映出灯管高光」"
+    },
+    {
+      "shot_id": "S1-01",
+      "severity": "low",
+      "issue": "【新·待复核】4s 中景内并列三主体（空纸杯/锅里最后一串/门外干衣人）+抬眼，「衣料全干」这一钩子是否一眼可辨（20-shots.json L39/L44、manifest L13/L14）",
+      "fix": "待真实生成复核：首帧出图后确认门外那人的「干」是画内可读信息（夹克/背包无雨痕），不成立则改首帧为雨幕前景+干衣人特写，或给 S1-01 加 1s 把锅/杯挪出首帧"
+    },
+    {
+      "shot_id": "global",
+      "severity": "low",
+      "issue": "【新】上轮建议的机械校验会误报：manifest.json L146（S3-04 command 注释）「属前两版（38 岁/约 60 岁锚）作废后的人工返工轮」会被 /38\\s*岁|around 60/ 全文件扫描判违规",
+      "fix": "校验只扫 prompt_used/first_frame.prompt/last_frame.prompt/prompt_zh/prompt_en 等画面字段，或把注释里的历史说明改写为「前两版旧锚作废」"
+    },
+    {
+      "shot_id": "S2-01",
+      "severity": "medium",
+      "issue": "未关闭·命令层时长：20-shots 声明 4s，manifest.json L58 命令 duration=6 后 curl -o $out $dl 直落，全文 ffmpeg 命中 0，同段注释却承诺「按 6s 出片后裁到 4s」；实跑该镜 6s，成片 56s。",
+      "fix": "照 S3-03 的硬失败写法补裁剪：if(-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)){throw 'ffmpeg not found'}; ffmpeg -y -loglevel error -i $out -t 4 -c copy $out.trim.mp4; Move-Item $out.trim.mp4 $out -Force；或确认通道支持 4s 原生档后把 duration=6 改 4 并删掉注释里的裁剪承诺，且与 commands.md §4.5 写同一套。"
+    },
+    {
+      "shot_id": "S2-03",
+      "severity": "medium",
+      "issue": "未关闭·静默兜底：manifest.json L80 仍是 if(Get-Command ffmpeg…){ffmpeg -t 3} else {Copy-Item $raw $out -Force}，本机无 ffmpeg 时把 6s 当 3s 交付；S3-03 本轮已改硬失败，此镜成唯一残留。",
+      "fix": "照抄 S3-03：无 ffmpeg 即 throw 'ffmpeg not found: refuse to ship 6s as 3s'，补 ffmpeg -t 3 -c copy + 字节校验，并在 manifest 该镜补 trim:{from:6,to:3,ok:true}，缺字段判 failed。"
+    },
+    {
+      "shot_id": "global",
+      "severity": "medium",
+      "issue": "未关闭·合规护栏整块缺：「剧情演绎 纯属虚构」在非 40-review 文件 grep 0；品牌/商标/店招负向仅 1/14（S1-01），S2-01 门头广角、S3-03 店门口全景裸奔；14 条 bgm_mood 无曲源，50-publish 仍 0 文件无 music_source 落点。",
+      "fix": "S2-01/S3-03/S3-05 的 negative_prompt 追加「品牌 logo, 商标, 店招文字, 商品包装品牌名, 真实连锁便利店招牌」并在 prompt_zh 写「无名小店、招牌无字」；发布模板固定 description 结尾「剧情演绎 纯属虚构」、title_options 禁用「真实事件/真人真事/根据真实」、增 music_source 字段。纯文本改动，不需重出画面。"
+    },
+    {
+      "shot_id": "S1-03",
+      "severity": "medium",
+      "issue": "未关闭·字幕密度：5s 排 3 条（老样子／三块了／嗯 ≈1.7s/条），且本镜只露阿哲一只袖子，「三块了」无口型载体。",
+      "fix": "S1-03 只留「老样子。」「嗯。」；「三块了。」移到 S1-04 或标（画外）；S5 字幕规范写死「单镜 ≤2 条 / 5s」。"
+    },
+    {
+      "shot_id": "S3-04",
+      "severity": "medium",
+      "issue": "未关闭·台词落点：20-shots.json L338 dialogue 仍是裸文本「坐会儿。」，画面是俯拍手与前臂、无嘴，也未标画外。",
+      "fix": "该镜 dialogue 改「（画外）坐会儿。」；S5 字幕避开右侧互动栏与底部文案条。改字段即可，不重出画面。"
+    },
+    {
+      "shot_id": "global",
+      "severity": "low",
+      "issue": "客人年龄口径两套：分镜层锚串「约 47–50 岁」，但 S1-03/S2-02/S2-04 写「50 岁上下 / around 50」，manifest 的 S3-02/S3-05 英文写 about 50 years old，与锚点「约 47–50 岁」不同串。",
+      "fix": "全片统一「约 47–50 岁」/ about 47-50 years old 一次替换，不重出。"
+    },
+    {
+      "shot_id": "global",
+      "severity": "low",
+      "issue": "同源与成本三处不等：S1-01 在 manifest 走 6s→ffmpeg -t 4、commands.md §4.1 却直接 --duration 4；S1-01 预估 ¥2.00 vs 分镜 3.0 vs manifest 注释 ¥3.00；合计 ¥29.1 / ¥25.56 / run.json ¥27.1；manifest.prompt_used 与 20-shots.prompt_en 非逐字同源（锚点一致、措辞不同）。",
+      "fix": "以 manifest.command 为唯一执行口径回写 commands.md；成本按同一张「档位×秒数」表重算并写进 run.json；prompt_used 由 20-shots 的 prompt_en + 锚串脚本拼装，禁止手抄。"
+    },
+    {
+      "shot_id": "global",
+      "severity": "low",
+      "issue": "账实不同步：run.json L27 仍「55s / ¥27.1」、L41 仍「S4_review failed / compliance=5 / regen_shots 含 S1-01,S3-02,S3-04,S3-05」；99-summary.json L96 仍断言 S3-03 是 38 岁短寸短袖、分镜未回写；40-review/summary.md L3 同——与本轮 16:52–16:59 的工件相反。",
+      "fix": "由 producer 在 S4 定稿后重写 run.json / 99-summary.json 的 review 段与 finished_at（54s、14 镜、S3-03 已改、blocking 只留 publish_ready），不手改 S4 报告。"
+    },
+    {
+      "shot_id": "global",
+      "severity": "low",
+      "issue": "发布包仍空：50-publish 0 文件（无 publish.json、标题三选、80 字文案、话题、封面 prompt/大字/安全区、checklist）；封面来源虽已唯一（S1-01 只剩一版），但无可交付封面设计。",
+      "fix": "按契约 §5 在 S4 通过后由 publisher 产出；封面建议单出 S1-04 干湿鞋并置（不剧透反转），大字 ≤10 字，预留顶部/底部压字区，出图后人工确认。属 S5 产物，本轮不计 S4 缺件分（防门禁环）。"
+    },
+    {
+      "shot_id": "global",
+      "severity": "low",
+      "issue": "待真实生成后复核（dry_run 零 mp4，仅提示词/命令级判断）：①S1-01 4s 内「雨中衣料全干、不推门的访客」是否一眼可辨（前 3s 钩子成立前提）；②S3-04 屏保合影两张脸+两枚工牌+同款长袖工装是否可读；③S2-05 门内灯色是否仍残留暖白（提示词仍写 warm white interior light）。",
+      "fix": "待真实生成后复核：抽 S1-01 首帧、S3-04 首/尾帧、S2-05 中间帧各 1 张人工确认；S2-05 暖白光属 qc-visual 光线项，本维度不重复计分。"
+    }
+  ],
+  "regen_shots": [
+    "S3-03",
+    "S1-01"
+  ],
+  "round": 4,
+  "reviewer_reports": [
+    "40-review/story.md",
+    "40-review/visual.md",
+    "40-review/platform.md"
+  ],
+  "note": "compliance 由 platform.md 实测 6（原 5 为 platform 单值折算幽灵项，已按 40-review/platform.md §1/§3 撤销）"
+}

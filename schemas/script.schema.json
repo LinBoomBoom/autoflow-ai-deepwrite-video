@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pipeline/schemas/script.schema.json",
+  "title": "10-script.json",
+  "description": "剧本结构化工件。契约 docs/00-contract.md 第 4.2 节。至少 3 场；sum(est_sec) 与 brief.duration_sec 偏差 <= 15%。",
+  "type": "object",
+  "required": ["logline", "synopsis", "genre", "tone", "characters", "scenes", "screenwriter_notes"],
+  "properties": {
+    "logline": { "type": "string" },
+    "synopsis": { "type": "string" },
+    "genre": { "type": "string" },
+    "tone": { "type": "string" },
+    "characters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "want", "need", "arc"],
+        "properties": {
+          "name": { "type": "string" },
+          "want": { "type": "string" },
+          "need": { "type": "string" },
+          "arc": { "type": "string" }
+        }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["scene_id", "location", "time", "goal", "conflict", "value_shift", "est_sec", "beats", "dialogue"],
+        "properties": {
+          "scene_id": { "type": "string" },
+          "location": { "type": "string" },
+          "time": { "type": "string" },
+          "goal": { "type": "string" },
+          "conflict": { "type": "string" },
+          "value_shift": { "type": "string" },
+          "est_sec": { "type": "number" },
+          "beats": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "dialogue": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["speaker", "line"],
+              "properties": {
+                "speaker": { "type": "string" },
+                "line": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "screenwriter_notes": { "type": "string" }
+  }
+}

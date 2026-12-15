@@ -1,0 +1,120 @@
+{
+  "scene_id": "S3",
+  "shots": [
+    {
+      "shot_id": "S3-01",
+      "order": 1,
+      "duration_sec": 3,
+      "shot_size": "特写",
+      "camera": "俯拍固定，极缓下压",
+      "prompt_zh": "深夜便利店收银台，收银机抽屉弹开，金属格子里码着一叠旧版一元硬币，硬币边缘磨圆、其中几枚发黑，最上面一枚挂着一层细密水气，抽屉下沿积着一小片水渍；背景关东煮锅冒白汽虚化，冷白灯管从上方打硬光，冷蓝色调，画面无人物",
+      "prompt_en": "cinematic top-down close-up, night convenience store checkout counter, cash drawer popped open, a neat stack of worn old one-yuan coins in a metal tray, rounded edges, a few darkened coins, fine condensation on the top coin, a small water stain along the drawer edge, oden pot steaming out of focus in the background, hard cold fluorescent light from above, cold blue color grading, shallow depth of field, realistic film texture, no people, 9:16 vertical",
+      "negative_prompt": "文字水印, 畸形手指, 廉价滤镜, 多余肢体, 闪烁, 多余人物, 过曝, 塑料质感, 乱码文字",
+      "first_frame": {
+        "required": false,
+        "prompt": ""
+      },
+      "last_frame": {
+        "required": false,
+        "prompt": ""
+      },
+      "dialogue": "",
+      "sfx": "收银机弹开的机械咔嗒声、硬币相碰轻响、冰柜低频嗡鸣",
+      "bgm_mood": "低频悬疑氛围，缓慢心跳底鼓",
+      "model_hint": "cheap",
+      "est_cost_cny": 0.6
+    },
+    {
+      "shot_id": "S3-02",
+      "order": 2,
+      "duration_sec": 4,
+      "shot_size": "中近景",
+      "camera": "手持轻微晃动，缓慢推近",
+      "prompt_zh": "便利店柜台内侧中近景，人物锚点（全片同一夜不得改动）：阿哲：25 岁，黑色短发，深蓝色长袖工装，袖口挽起，左胸工牌；客人：约 47–50 岁，灰白短发，深灰色旧夹克，右肩背包（本镜客人不在画内）。阿哲站在关东煮锅后抬起头，嘴唇开合说出这一句，视线越过柜台望向窗边；窗边高脚凳空着，凳前小台面上一只关东煮纸杯端端正正，杯里插着一串白萝卜，杯口还冒着白汽；玻璃上雨水流成竖线，冷白灯管顶光打在他侧脸，左胸工牌反出一点冷光，窗外红绿霓虹是虚斑，冷蓝色调，画面里只有阿哲一个人",
+      "prompt_en": "cinematic medium close shot inside a night convenience store, locked character anchor for the whole night: Azhe, a 25-year-old male clerk with short black hair, a dark navy long-sleeve work uniform with the cuffs rolled up and a name badge on the left chest; the customer, about 47-50 years old, short grey-white hair, a worn dark grey jacket, a backpack on his right shoulder (the customer is not in frame in this shot). Azhe stands behind the oden pot, lifts his head, his lips clearly forming the words as he speaks, his gaze crossing the counter toward the window; the high stool by the window is empty, a paper cup of oden standing squarely on the small counter in front of it with one radish skewer inside, steam still rising from the cup; vertical rain streaks run down the glass, hard cold white fluorescent top light carves his side face, the name badge catches a cold glint, red and green neon bokeh outside the window, cold blue color grading, only Azhe in frame, handheld slight shake, slow push in, realistic film texture, 9:16 vertical, shallow depth of field",
+      "negative_prompt": "文字水印, 畸形手指, 廉价滤镜, 多余肢体, 闪烁, 多余人物, 过曝, 塑料质感, 换脸, 年龄不符, 服装变化, 短袖, 无工牌, 两串白萝卜, 两份关东煮",
+      "first_frame": {
+        "required": true,
+        "prompt": "首帧：便利店柜台内侧中近景，阿哲（25 岁，黑色短发，深蓝色长袖工装，袖口挽起，左胸工牌）半身入画站在关东煮锅后，头微抬、视线越过柜台，嘴唇将要开合；前景是冒白汽的关东煮锅，背景窗边高脚凳空着，凳前纸杯里一串白萝卜还在冒气，玻璃上雨水竖痕，冷白灯管顶光打在侧脸与左胸工牌上，冷蓝色调，画面里只有阿哲一个人"
+      },
+      "last_frame": {
+        "required": false,
+        "prompt": ""
+      },
+      "dialogue": "今天不冷。",
+      "sfx": "雨点打玻璃、关东煮锅气泡、冰柜嗡鸣",
+      "bgm_mood": "低频悬疑氛围，弦乐长音",
+      "model_hint": "primary",
+      "est_cost_cny": 2.0
+    },
+    {
+      "shot_id": "S3-03",
+      "order": 3,
+      "duration_sec": 3,
+      "shot_size": "全景",
+      "camera": "从店内朝门外，手持跟随，微微后拉",
+      "prompt_zh": "便利店门口全景，人物锚点（全片同一夜不得改动）：阿哲：25 岁，黑色短发，深蓝色长袖工装，袖口挽起，左胸工牌；客人：约 47–50 岁，灰白短发，深灰色旧夹克，右肩背包（本镜客人不在画内）。阿哲推开玻璃门跨出去半步，站到雨棚边缘外沿，背对镜头仰起头，雨丝打在他肩头；前景雨棚立柱用细麻绳绑着一束褪色发黄的白花，花瓣边缘发褐、包装纸卷曲，紧挨着的金属小牌锈迹斑斑、表面磨损不平，牌面中央有一圈被反复擦拭后未生锈的浅色痕迹；湿地面上的红绿霓虹反光被雨点砸碎，冷蓝色调，画面里只有阿哲一个人",
+      "prompt_en": "cinematic wide shot at a convenience store entrance in the rain, locked character anchor for the whole night: Azhe, a 25-year-old male clerk with short black hair, a dark navy long-sleeve work uniform with the cuffs rolled up and a name badge on the left chest; the customer, about 47-50 years old, short grey-white hair, a worn dark grey jacket, a backpack on his right shoulder (the customer is not in frame in this shot). Azhe pushes the glass door open, steps out half a pace to the outer edge of the awning, stands with his back to camera and his head tilted up, rain falling on his shoulders; in the foreground a bunch of faded yellowed white flowers is tied to the canopy pillar with thin hemp string, brown petal edges and curled wrapping paper, beside it a heavily rusted small metal plate with a worn uneven surface and a pale unrusted ring in the middle where it has been wiped again and again; red and green neon reflections on the wet pavement broken by raindrops, cold blue color grading, handheld slight shake, realistic film texture, 9:16 vertical, shallow depth of field, only Azhe in frame",
+      "negative_prompt": "文字水印, 畸形手指, 廉价滤镜, 多余肢体, 闪烁, 多余人物, 过曝, 塑料质感, 乱码文字, 换脸, 年龄不符, 服装变化, 短袖, 无工牌",
+      "first_frame": {
+        "required": true,
+        "prompt": "首帧：便利店门口全景，玻璃门被推开一半，阿哲（25 岁，黑色短发，深蓝色长袖工装，袖口挽起，左胸工牌）的背影正迈出门内侧半步，肩头开始落雨；前景雨棚立柱绑着一束褪色白花与一块锈铁牌，牌面中央有一圈未生锈的浅色擦痕；湿地面霓虹反光，店内冷白灯管照亮门口台阶；画面里只有阿哲一个人"
+      },
+      "last_frame": {
+        "required": false,
+        "prompt": ""
+      },
+      "dialogue": "",
+      "sfx": "玻璃门推开的气压声、密集雨声、雨棚滴水",
+      "bgm_mood": "低频悬疑氛围，冷弦乐渐强",
+      "model_hint": "primary",
+      "est_cost_cny": 1.5
+    },
+    {
+      "shot_id": "S3-04",
+      "order": 4,
+      "duration_sec": 4,
+      "shot_size": "特写",
+      "camera": "俯拍，缓慢推近后轻抬",
+      "prompt_zh": "便利店柜台台面俯拍特写，人物锚点（全片同一夜不得改动）：阿哲：25 岁，黑色短发，深蓝色长袖工装，袖口挽起，左胸工牌；客人：约 47–50 岁，灰白短发，深灰色旧夹克，右肩背包。阿哲挽起袖口的前臂与手先入画，深蓝色长袖工装袖口和前臂上沾着雨水，指节发红，一只手把屏幕朝下扣在湿台面上的旧手机翻正，机身滑过台面拖出一道细水痕；手机翻正时屏幕已经亮着，屏保是一张发黄、带几道划痕的旧合影：左边是阿哲，25 岁，黑色短发，深蓝色长袖工装，袖口挽起，左胸工牌；右边是那位客人，约 47–50 岁，灰白短发，穿与本店同款的深蓝色长袖工装、左胸同款工牌，两人并肩站在便利店玻璃门口，两张脸都看得清（照片是同一个人的另一夜，正片当场客人穿深灰色旧夹克）；合影落在画面中左侧 60%，右侧留空；手机上方一寸处第二只关东煮纸杯冒白汽，杯里只有汤、没有萝卜串；冷白灯管硬光从正上方直下，屏幕玻璃上横着一道灯管高光，冷蓝色调，浅景深",
+      "prompt_en": "cinematic top-down close-up on a wet convenience store countertop, locked character anchor for the whole night: Azhe, a 25-year-old male clerk with short black hair, a dark navy long-sleeve work uniform with the cuffs rolled up and a name badge on his left chest; the customer, about 47-50 years old, short grey-white hair, a worn dark grey jacket, a backpack on his right shoulder. The shot opens with the clerk's rolled-up sleeve and wet forearm entering first, rain water on the dark navy cloth and on his skin, reddened knuckles; his hand turns over an old smartphone lying face down on the wet countertop and drags a thin water trail; the screen is already lit as the phone turns over and shows a yellowed scratched old photo: on the left Azhe, 25 years old, short black hair, the same dark navy long-sleeve work uniform with the cuffs rolled up and a name badge on the left chest; on the right the customer, about 47-50 years old, short grey-white hair, wearing the same dark navy long-sleeve store uniform and the same left-chest name badge, the two standing side by side at the convenience store glass entrance, both faces clearly readable (the photo is the same man on another night, while in the present scene he wears the dark grey jacket); the photo sits in the left 60% of the frame with clean space on the right; a second paper cup of oden with white steam one inch above the phone, only broth inside, no radish skewer, knuckles still resting against the phone body; hard cold fluorescent light from straight above, one fluorescent tube reflected across the screen glass, cold blue color grading, shallow depth of field, realistic film texture, 9:16 vertical",
+      "negative_prompt": "文字水印, 畸形手指, 廉价滤镜, 多余肢体, 闪烁, 多余人物, 过曝, 塑料质感, 面部扭曲, 乱码文字, 换脸, 年龄不符, 服装变化, 短袖, 无工牌, 两串白萝卜, 两份关东煮",
+      "first_frame": {
+        "required": true,
+        "prompt": "首帧：便利店柜台俯拍特写，一部旧手机屏幕朝下扣在带水渍的湿台面上，机身边缘压出一圈水痕；阿哲的前臂与手已入画——25 岁，深蓝色长袖工装，袖口挽起，本镜只入画手与前臂、左胸工牌不入画，袖口和前臂上沾着雨水，指节发红扣住机身边缘，手机还差半寸没翻过来；手机上方一寸处一只关东煮纸杯冒白汽，杯里只有汤、没有萝卜串；冷白灯管硬光从正上方直下，主体在画面中左侧 60%，右侧留互动栏安全区，冷蓝色调，9:16 竖屏"
+      },
+      "last_frame": {
+        "required": true,
+        "prompt": "末帧：手机已翻正、屏幕亮着，屏保是一张发黄、边缘有几道划痕的旧合影：左边是阿哲，25 岁，黑色短发，深蓝色长袖工装，袖口挽起，左胸工牌；右边是那位客人，约 47–50 岁，灰白短发，穿与本店同款的深蓝色长袖工装、左胸同款工牌，两人并肩站在便利店玻璃门口，两张脸都看得清；合影在画面中左侧 60%，屏幕玻璃上映出一道冷白灯管高光；旁边一只关东煮纸杯还冒白汽，指节仍搭在机身边上；镜头微微上抬，收入阿哲的下巴与低垂的视线，冷蓝色调，9:16 竖屏"
+      },
+      "dialogue": "坐会儿。",
+      "sfx": "手机壳蹭过湿台面、关东煮锅冒泡、雨声隔着玻璃",
+      "bgm_mood": "低频悬疑氛围，单音钢琴进入",
+      "model_hint": "primary",
+      "est_cost_cny": 2.0
+    },
+    {
+      "shot_id": "S3-05",
+      "order": 5,
+      "duration_sec": 3,
+      "shot_size": "中近景",
+      "camera": "固定机位，轻微手持晃动",
+      "prompt_zh": "便利店柜台内侧中近景，人物锚点（全片同一夜不得改动）：阿哲：25 岁，黑色短发，深蓝色长袖工装，袖口挽起，左胸工牌；客人：约 47–50 岁，灰白短发，深灰色旧夹克，右肩背包（本镜客人不在画内）。阿哲侧身站在柜台后，没有回头，视线落在对面的空位上，嘴唇开合说出这一句，一只手把第二只冒白汽的关东煮纸杯沿台面推向对面空位，杯里只有汤、没有萝卜串，纸杯滑过台面留下一道细水痕；玻璃门开着半扇，门口没有人，只有雨丝和湿地面的霓虹反光，门框上方的门铃还在轻轻晃动；关东煮锅盖被推得留了一条缝，白汽从缝里直往上冒，冷白灯管顶光，冷蓝色调，画面里只有阿哲一个人",
+      "prompt_en": "cinematic medium close shot inside a night convenience store, locked character anchor for the whole night: Azhe, a 25-year-old male clerk with short black hair, a dark navy long-sleeve work uniform with the cuffs rolled up and a name badge on the left chest; the customer, about 47-50 years old, short grey-white hair, a worn dark grey jacket, a backpack on his right shoulder (the customer is not in frame in this shot). Azhe stands sideways behind the counter without turning his head, his gaze on the empty seat opposite, his lips clearly forming the words as he speaks; his right hand slides a second steaming paper cup of oden along the countertop toward the empty seat, the cup holds only broth and steam, no radish skewer, a thin water trail left behind the cup; the glass door is half open, nobody in the doorway, only rain streaks and red and green neon reflections on the wet ground, the doorbell cord above the door frame still swaying; the oden pot lid is left ajar with white steam rising straight up through the gap; hard cold white fluorescent top light, cold blue color grading, handheld slight shake, realistic film texture, 9:16 vertical, shallow depth of field, only Azhe in frame",
+      "negative_prompt": "文字水印, 畸形手指, 廉价滤镜, 多余肢体, 闪烁, 多余人物, 过曝, 塑料质感, 换脸, 年龄不符, 服装变化, 短袖, 无工牌, 两串白萝卜, 两份关东煮",
+      "first_frame": {
+        "required": true,
+        "prompt": "首帧：便利店柜台内侧中近景，阿哲（25 岁，黑色短发，深蓝色长袖工装，袖口挽起，左胸工牌）侧身站立、视线落在对面的空位上，嘴唇将要开合；第二只关东煮纸杯已端到台面中线、只冒白汽没有萝卜串，玻璃门开着半扇、门口空着只有雨丝，门铃在门框上方轻晃，冷白灯管顶光打在侧脸与左胸工牌上，冷蓝色调，画面里只有阿哲一个人"
+      },
+      "last_frame": {
+        "required": false,
+        "prompt": ""
+      },
+      "dialogue": "趁热。",
+      "sfx": "门铃单响、雨声、纸杯摩擦台面、锅盖轻响",
+      "bgm_mood": "低频悬疑转温暖，单音钢琴与低音提琴",
+      "model_hint": "primary",
+      "est_cost_cny": 1.5
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pipeline/schemas/run.schema.json",
+  "title": "run.json",
+  "description": "运行状态机。契约 docs/00-contract.md 第 4.7 节。阶段 id 固定：G0_brief, S1_script, S2_storyboard, S3_assets, S4_review, S5_publish。",
+  "type": "object",
+  "required": ["run_id", "mode", "dry_run", "stages", "budget", "gate"],
+  "properties": {
+    "run_id": { "type": "string" },
+    "mode": {
+      "type": "string",
+      "enum": ["workflow", "team"]
+    },
+    "dry_run": { "type": "boolean" },
+    "started_at": { "type": "string" },
+    "finished_at": { "type": "string" },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "status"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "G0_brief",
+              "S1_script",
+              "S2_storyboard",
+              "S3_assets",
+              "S4_review",
+              "S5_publish"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "running", "done", "failed", "skipped"]
+          },
+          "agent": { "type": "string" },
+          "artifact": { "type": "string" },
+          "detail": { "type": "string" }
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "required": ["cap_cny", "spent_cny"],
+      "properties": {
+        "cap_cny": { "type": "number" },
+        "spent_cny": { "type": "number" },
+        "est_cny": { "type": "number" }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "required": ["G4_review"],
+      "properties": {
+        "G0_brief": { "type": "string" },
+        "G1_script": { "type": "string" },
+        "G2_storyboard": { "type": "string" },
+        "G3_assets": { "type": "string" },
+        "G4_review": { "type": "string" },
+        "G5_publish": { "type": "string" }
+      }
+    }
+  }
+}

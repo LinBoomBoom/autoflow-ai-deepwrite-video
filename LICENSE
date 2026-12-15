@@ -1,0 +1,45 @@
+MIT License
+
+Copyright (c) 2026 LinBoomBoom / DeepWhite
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+上游参考与致谢（不属于上述许可授权范围，仅作来源说明）
+
+1. 剧本创作方法论参考：
+   - 「山音超级编剧大师」（作者：@山音）：中文全流程、八步创作法、视听化写作、
+     潜台词与双轨节奏、分步骤自检与剧本医生机制。
+   - 「screenwriter」skill：麦基 / 坎贝尔 / 亚里士多德结构审计、场景价值转变、
+     因果性审计、精准修改与「一个版本」原则。
+   本项目在其方法论基础上做中文整合与工程化封装，剧本引擎说明见
+   references/screenwriting/ 下的文档。
+
+2. 视频生成能力来自第三方技能与模型厂商（按需自行安装与付费）：
+   - @beatra-ai/beatra-ai-video-studio（底层 MiniMax-H3）
+   - @user_87b8e34f/minimax-h3-ai-video
+   - @indiv-skill/video-master（可路由至通义万相 wan2.2-kf2v-flash 等）
+   各技能与模型的许可、定价、可用性由各自提供方决定，本项目仅给出选型与单价参考
+   （config/skills-registry.json，抓取日期 2026-12-15），不构成任何担保。
+
+3. 视频生产流水线、工件契约、门禁体系、角色提示词与 demo 实测数据为本项目原创，
+   由 DeepWhite 整合与维护。
+
+作者：DeepWhite 修改

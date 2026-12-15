@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pipeline/schemas/brief.schema.json",
+  "title": "00-brief.json",
+  "description": "一次 run 的输入 brief。契约 docs/00-contract.md 第 4.1 节。",
+  "type": "object",
+  "required": [
+    "runId",
+    "title",
+    "topic",
+    "duration_sec",
+    "aspect",
+    "platform",
+    "language",
+    "budget_cny",
+    "dry_run"
+  ],
+  "properties": {
+    "runId": { "type": "string" },
+    "title": { "type": "string" },
+    "topic": { "type": "string" },
+    "logline_hint": { "type": "string" },
+    "duration_sec": { "type": "number" },
+    "aspect": { "type": "string" },
+    "platform": { "type": "string" },
+    "language": { "type": "string" },
+    "style": { "type": "string" },
+    "audience": { "type": "string" },
+    "budget_cny": { "type": "number" },
+    "dry_run": { "type": "boolean" },
+    "allow_regenerate": { "type": "integer" }
+  }
+}

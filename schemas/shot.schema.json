@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pipeline/schemas/shot.schema.json",
+  "title": "20-shots/scene-<sceneId>.json",
+  "description": "按场景的分镜文件。契约 docs/00-contract.md 第 4.3 节。单镜 duration_sec <= 8；每场景镜头数 >= 2；prompt_zh 不含心理描写。",
+  "type": "object",
+  "required": ["scene_id", "shots"],
+  "properties": {
+    "scene_id": { "type": "string" },
+    "scene_notes": { "type": "string" },
+    "shots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "shot_id",
+          "order",
+          "duration_sec",
+          "shot_size",
+          "camera",
+          "prompt_zh",
+          "prompt_en",
+          "negative_prompt",
+          "first_frame",
+          "dialogue",
+          "sfx",
+          "bgm_mood",
+          "model_hint",
+          "est_cost_cny"
+        ],
+        "properties": {
+          "shot_id": { "type": "string" },
+          "order": { "type": "integer" },
+          "duration_sec": { "type": "number" },
+          "shot_size": { "type": "string" },
+          "camera": { "type": "string" },
+          "prompt_zh": { "type": "string" },
+          "prompt_en": { "type": "string" },
+          "negative_prompt": { "type": "string" },
+          "first_frame": {
+            "type": "object",
+            "required": ["required", "prompt"],
+            "properties": {
+              "required": { "type": "boolean" },
+              "prompt": { "type": "string" }
+            }
+          },
+          "last_frame": {
+            "type": "object",
+            "properties": {
+              "required": { "type": "boolean" },
+              "prompt": { "type": "string" }
+            }
+          },
+          "dialogue": { "type": "string" },
+          "sfx": { "type": "string" },
+          "bgm_mood": { "type": "string" },
+          "model_hint": { "type": "string" },
+          "est_cost_cny": { "type": "number" }
+        }
+      }
+    }
+  }
+}

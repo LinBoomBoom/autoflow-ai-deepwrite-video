@@ -1,0 +1,64 @@
+{
+  "run_id": "20261215-1540-night-store",
+  "mode": "workflow",
+  "dry_run": true,
+  "started_at": "2026-12-15T07:56:41.687Z",
+  "finished_at": "2026-12-15T09:19:33.234Z",
+  "stages": [
+    {
+      "id": "G0_brief",
+      "status": "done",
+      "agent": "producer",
+      "artifact": "00-brief.json",
+      "detail": "runId=20261215-1540-night-store / 夜班便利店的最后一单 / 54s / 预算 ¥60 / dry_run=true / scene_target=3"
+    },
+    {
+      "id": "S1_script",
+      "status": "done",
+      "agent": "screenwriter",
+      "artifact": "10-script.json",
+      "detail": "3 场 / 合计 54s / 偏差 0.0%"
+    },
+    {
+      "id": "S2_storyboard",
+      "status": "done",
+      "agent": "storyboard",
+      "artifact": "20-shots.json",
+      "detail": "3 场 / 14 镜 / 合计 54s / 预估 ¥29.1"
+    },
+    {
+      "id": "S3_assets",
+      "status": "done",
+      "agent": "asset-director",
+      "artifact": "30-assets/manifest.json",
+      "detail": "14 镜：ok=0 mock=14 failed=0；实际成本 ¥0（dry_run）；未触及 ¥48 熔断线；跳过 0 镜"
+    },
+    {
+      "id": "S4_review",
+      "status": "failed",
+      "agent": "qc-reviewer",
+      "artifact": "40-review/review.json",
+      "detail": "第 4 轮 verdict=revise / story=8 visual=5 compliance=6 publish_ready=5 / issue 37 条（high=0 medium=17 low=20）/ blocking 7 条 / regen_shots=[S3-03,S1-01]"
+    },
+    {
+      "id": "S5_publish",
+      "status": "skipped",
+      "agent": "publisher",
+      "artifact": "50-publish/publish.json",
+      "detail": "S4 门禁未通过（G4_review=revise），发布阶段不执行；50-publish/ 为空目录"
+    }
+  ],
+  "budget": {
+    "cap_cny": 60,
+    "spent_cny": 0,
+    "est_cny": 29.1
+  },
+  "gate": {
+    "G0_brief": "pass",
+    "G1_script": "pass",
+    "G2_storyboard": "pass",
+    "G3_assets": "pass",
+    "G4_review": "revise",
+    "G5_publish": "blocked"
+  }
+}

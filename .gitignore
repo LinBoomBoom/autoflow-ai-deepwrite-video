@@ -1,0 +1,30 @@
+# 运行产物：每次 run 的工件目录，不入库
+runs/
+
+# 依赖与构建
+node_modules/
+dist/
+build/
+
+# 日志与环境变量（密钥只走环境变量，绝不入库）
+*.log
+.env
+.env.*
+
+# 系统杂物
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# 临时/编辑器
+*.tmp
+*.bak
+.vscode/
+.idea/
+
+# examples/ 必须进仓库：真实 demo 工件是可信度证明，禁止忽略
+#（含 examples 下可能嵌套的 runs/ 目录，故一并反向放行）
+!examples/
+!examples/**
+!examples/**/runs/
+!examples/**/runs/**

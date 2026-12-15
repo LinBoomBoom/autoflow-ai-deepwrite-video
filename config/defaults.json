@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "updated": "2026-12-15",
+  "description": "pipeline 默认参数：预算/分辨率/并行度/重试/门禁阈值。workflow 脚本与 node 工具链共用；契约见 docs/00-contract.md。",
+  "model_policy": {
+    "primary": "primary",
+    "cheap": "cheap",
+    "rule": "人物/情绪/反转镜头用 primary；空镜、转场、环境建立镜头用 cheap。模型 ID 以 config/skills-registry.json 为准。"
+  },
+  "resolution": {
+    "draft": "720p",
+    "final": "1080p",
+    "rule": "先全片 720p 草稿过 S4 自检，再只对通过镜头补 1080p 成片。"
+  },
+  "parallel": {
+    "storyboard": 6,
+    "assets": 6,
+    "review": 3
+  },
+  "budget_cny": 60,
+  "budget_stop_ratio": 0.8,
+  "retries": 2,
+  "thresholds": {
+    "story": 6,
+    "visual": 6,
+    "compliance": 6,
+    "publish_ready": 6,
+    "max_shot_sec": 8,
+    "min_scenes": 3,
+    "min_shots_per_scene": 2,
+    "duration_tolerance": 0.15,
+    "publish_title_max": 20,
+    "max_review_rounds": 2
+  },
+  "pricing_fallback": {
+    "draft_720p_per_5s_cny": 0.8,
+    "final_1080p_per_5s_cny": 2.0,
+    "note": "registry 的 pricing 缺失时按此兜底；pipeline 不自行猜测真实计费。"
+  },
+  "paths": {
+    "runs": "runs",
+    "briefs": "briefs",
+    "schemas": "schemas",
+    "scripts": "scripts",
+    "registry": "config/skills-registry.json",
+    "roles": "roles",
+    "contract": "references/contract.md",
+    "design": "references/pipeline.md",
+    "runbook": "references/team-runbook.md"
+  },
+  "timeouts_min": {
+    "script": 8,
+    "storyboard_per_scene": 6,
+    "asset_per_shot": 5,
+    "review": 6,
+    "publish": 5,
+    "note": "建议单个子 Agent 的软超时（分钟）；workflow 内由 agent 自身控制，超时的做法是让该子 Agent 直接落盘已完成部分并按 schema 返回。"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pipeline/schemas/manifest.schema.json",
+  "title": "30-assets/manifest.json",
+  "description": "素材 manifest。契约 docs/00-contract.md 第 4.4 节。status 只能是 ok | mock | failed；dry_run 全为 mock 且 cost_cny = 0。",
+  "type": "object",
+  "required": ["run_id", "dry_run", "shots", "total_cost_cny"],
+  "properties": {
+    "run_id": { "type": "string" },
+    "dry_run": { "type": "boolean" },
+    "generated_at": { "type": "string" },
+    "shots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "shot_id",
+          "status",
+          "model",
+          "resolution",
+          "attempts",
+          "cost_cny",
+          "output_path",
+          "prompt_used",
+          "command"
+        ],
+        "properties": {
+          "shot_id": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["ok", "mock", "failed"]
+          },
+          "model": { "type": "string" },
+          "resolution": { "type": "string" },
+          "attempts": { "type": "integer" },
+          "cost_cny": { "type": "number" },
+          "output_path": { "type": "string" },
+          "prompt_used": { "type": "string" },
+          "command": { "type": "string" },
+          "duration_sec": { "type": "number" },
+          "error": { "type": "string" }
+        }
+      }
+    },
+    "total_cost_cny": { "type": "number" }
+  }
+}
