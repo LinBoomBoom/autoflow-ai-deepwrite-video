@@ -87,10 +87,15 @@ jobs:
             echo "出现 schema 不符，属回归"; exit 1
           fi
 
-      - name: 工作台服务冒烟（API / Range / 防穿越 / 队列写入）
+      - name: 工作台服务冒烟（真实批次可写 / 示例只读 / Range / 防穿越）
         run: |
           set -eux
-          node scripts/workbench.mjs --root . --port 7799 &
+          # 真实批次根：只有 runs/，默认不扫 examples/
+          rm -rf .ci-project
+          mkdir -p .ci-project/runs
+          cp -r examples/demo-run .ci-project/runs/demo-run
+
+          node scripts/workbench.mjs --root .ci-project --port 7799 &
           SRV=$!
           trap "kill $SRV 2>/dev/null || true" EXIT
           for i in $(seq 1 40); do
@@ -99,15 +104,34 @@ jobs:
           done
           curl -fsS "http://127.0.0.1:7799/api/health" | grep -q '"ok": true'
           curl -fsS "http://127.0.0.1:7799/api/runs" | grep -q 'demo-run'
+          # 默认不得出现 examples 来源
+          ! curl -fsS "http://127.0.0.1:7799/api/runs" | grep -q '"source": "examples"'
+
           code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Range: bytes=0-49' "http://127.0.0.1:7799/files/demo-run/30-assets/commands.md")
           test "$code" = "206"
           code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:7799/files/demo-run/..%2f..%2fpackage.json")
           test "$code" = "403" -o "$code" = "404"
+
           resp=$(curl -fsS -X POST "http://127.0.0.1:7799/api/runs/demo-run/feedback" -H 'Content-Type: application/json' \
             --data '{"target":{"scope":"shot","shot_id":"S2-01"},"message":"CI 冒烟：门区统一为玻璃门","created_by":"human"}')
           echo "$resp" | grep -q 'human_suggestion'
           id=$(echo "$resp" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).action.id))')
           test -n "$id"
+
+          # 示例批次：--include-examples 可见，但只读（写接口必须 409）
+          node scripts/workbench.mjs --root . --port 7800 --include-examples &
+          SRV2=$!
+          trap "kill $SRV $SRV2 2>/dev/null || true; rm -rf .ci-project" EXIT
+          for i in $(seq 1 40); do
+            if curl -fsS "http://127.0.0.1:7800/api/health" >/dev/null 2>&1; then break; fi
+            sleep 0.5
+          done
+          curl -fsS "http://127.0.0.1:7800/api/runs" | grep -q 'demo-run'
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:7800/api/runs/demo-run/feedback" \
+            -H 'Content-Type: application/json' \
+            --data '{"target":{"scope":"shot"},"message":"示例批次不应可写","created_by":"human"}')
+          test "$code" = "409"
+          rm -rf .ci-project
 
       - name: 技能 frontmatter 与包内路径
         run: |

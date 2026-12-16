@@ -218,6 +218,8 @@ node "<assetRoot>\scripts\actions.mjs" done     <actionId> --run <runId> --note 
 
 失败用 `actions.mjs fail <actionId> --run <runId> --note "..."` 回写。**安全边界**：工作台只写 `60-workbench/` 与 `versions/`，**不直接改** `10-script` / `20-shots` / `30-assets`——真正的修改仍由 Agent 的 repair 流程执行（可审计），发布仍人工。
 
+**界面与数据口径**：工作台全中文（状态/门禁/维度/字段都用中文显示）；所有进度与数字实时读 `runs/<runId>/` 工件，字段缺失显示「—」，**不缓存成功态、不造样例、不用默认值兜底**；`examples/` 样例批次默认不扫描（`--include-examples` 才可见）且只读。
+
 ## 10. 包内目录地图
 
 ```text

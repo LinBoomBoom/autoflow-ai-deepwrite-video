@@ -19,17 +19,19 @@
 
 ![工作台](docs/workbench.png)
 
-| 分镜预览（视频位 / dry_run 占位 / 提建议） | 优化建议（AI 提案 → 人工通过/驳回） |
+| 分镜预览（视频位 / 试运行占位 / 提建议） | 优化建议（AI 提案 → 人工通过/驳回） |
 |---|---|
 | ![分镜预览](docs/workbench-shots.png) | ![优化建议](docs/workbench-proposals.png) |
+
+| 自检与问题清单（全中文评分/阻断项） |
+|---|
+| ![自检](docs/workbench-review.png) |
 
 零依赖本地 Web 工作台：`node "<assetRoot>\scripts\workbench.mjs" --root . --port 7777 --open`，在 DSH **browser 侧栏** / **WorkBuddy 内置浏览器**打开 `http://127.0.0.1:7777`——看 6 阶段进度与 gate、镜头卡与视频预览、自检四分数、发布包（**3 秒轮询**自动刷新）。
 
 ### DSH 原生面板（左侧栏「工作台」图标）
 
-仓库带一个可选的 DSH 插件 `dsh-plugin/autoflow-workbench`：装好后 **DSH 左侧栏出现「工作台」图标**，点开就是主面板里的工作台 UI（内嵌 iframe，无需浏览器切窗）；插件启动时会自动拉起本地服务。
-
-![DSH 原生工作台面板](docs/dsh-native.png)
+仓库带一个可选的 DSH 插件 `dsh-plugin/autoflow-workbench`：装好后 **DSH 左侧栏出现「工作台」图标**，点开就是主面板里的工作台 UI（内嵌 iframe，无需浏览器切窗）；插件启动时会自动拉起本地服务。面板内嵌的就是上面这套全中文界面。
 
 ```powershell
 # 1) 装插件（本仓库 clone 到本地后，路径换成你的实际路径）
@@ -44,6 +46,8 @@ node "<dsh>\lib\bin.js" plugin --profile web add "file:<repo>\dsh-plugin\autoflo
 两条二次优化链路（**AI 不能自己改片，提案必须人工复核**）：① **人工建议**——分镜卡「提建议」→ `human_suggestion` 入队 → Agent `actions.mjs list → claim → snapshot → 定向 repair → done`；② **AI 自主检查**——「让 AI 检查本轮」→ Agent 写 3–8 条 proposals → 人在「优化建议」逐条**通过/驳回** → 通过项入队执行 → 回写 `applied`。
 
 安全：工作台只写 `60-workbench/` 与 `versions/`，不改 `10-script` / `20-shots` / `30-assets`，不自动发布；只监听 `127.0.0.1`、无鉴权，别做端口转发。
+
+**数据真实性**：界面全中文；所有进度、门禁、分数、镜头、成本、队列都实时读磁盘工件（3 秒刷新），字段缺失显示「—」而不是补 0；`examples/` 样例批次默认不扫描，显式加 `--include-examples` 才可见且**只读**（写接口 409），不会被当成真实进度。
 
 ## 架构
 

@@ -2319,3 +2319,36 @@ pre {
     margin-left: auto;
   }
 }
+
+/* ---------------------------------------------------------------- 只读示例批次 / 空数据提示（本轮新增） */
+
+.readonly-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid color-mix(in srgb, var(--warn) 38%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--warn) 8%, transparent);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--warn);
+}
+
+.readonly-banner > span:last-child {
+  color: var(--text-dim);
+}
+
+.run-item-readonly {
+  opacity: 0.94;
+}
+
+.budget-bar-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+  min-height: 28px;
+  padding: 6px 10px;
+  border-style: dashed;
+}

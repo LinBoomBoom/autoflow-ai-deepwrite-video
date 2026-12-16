@@ -19,8 +19,8 @@
 
       <div class="topbar-center">
         <label class="run-picker">
-          <span class="run-picker-label">RUN</span>
-          <select id="run-select" aria-label="选择 run"></select>
+          <span class="run-picker-label">批次</span>
+          <select id="run-select" aria-label="选择批次"></select>
         </label>
         <div id="topbar-badges" class="topbar-badges"></div>
       </div>
@@ -36,18 +36,19 @@
       <aside class="sidebar">
         <section class="side-block">
           <div class="side-head">
-            <h2>RUN 列表</h2>
+            <h2>批次列表</h2>
             <span id="run-count" class="muted"></span>
           </div>
           <ul id="run-list" class="run-list"></ul>
           <div id="run-list-empty" class="side-empty hidden">
-            还没有 run。<br />先跑 <code>node scripts/scaffold-run.mjs</code> 生成 run，或把已有 run 放进
-            <code>&lt;root&gt;/runs/</code>。
+            还没有批次。<br />工作台默认只扫描 <code>&lt;root&gt;/runs/*</code>；先跑
+            <code>node scripts/scaffold-run.mjs</code> 生成批次，或用 <code>--include-examples</code>
+            查看只读示例批次。
           </div>
         </section>
 
         <section class="side-block">
-          <div class="side-head"><h2>阶段步进器</h2><span class="muted">G0 → S5</span></div>
+          <div class="side-head"><h2>阶段步进器</h2><span class="muted">需求 → 发布</span></div>
           <ol id="stage-stepper" class="stepper"></ol>
           <div id="gate-list" class="gate-list"></div>
         </section>
@@ -70,7 +71,7 @@
           <span id="view-source" class="view-source"></span>
         </nav>
         <div id="tab-content" class="tab-content" role="tabpanel">
-          <div class="loading-card">正在读取 run 工件…</div>
+          <div class="loading-card">正在读取批次工件…</div>
         </div>
       </main>
     </div>

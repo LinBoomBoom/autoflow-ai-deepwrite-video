@@ -84,6 +84,21 @@ export function formatLocal(ms) {
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())} ${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
 }
 
+/** 数值或 null（缺失就是 null，不用 0 兜底）。 */
+export function numberOrNull(value) {
+  const n = Number(value);
+  return value === null || value === undefined || value === '' || !Number.isFinite(n) ? null : n;
+}
+
+/** 第一个有效数值，都没有则 null。 */
+export function firstNumber(...values) {
+  for (const value of values) {
+    const n = numberOrNull(value);
+    if (n !== null) return n;
+  }
+  return null;
+}
+
 export function isDir(p) {
   try {
     return fs.statSync(p).isDirectory();
@@ -166,8 +181,8 @@ export function workbenchDir(runDir) {
 
 export function loadQueue(runDir) {
   const doc = readJsonOrNull(path.join(workbenchDir(runDir), 'queue.json'));
-  if (doc && Array.isArray(doc.actions)) return { updated_at: typeof doc.updated_at === 'string' ? doc.updated_at : null, actions: doc.actions };
-  return { updated_at: null, actions: [] };
+  if (doc && Array.isArray(doc.actions)) return { exists: true, updated_at: typeof doc.updated_at === 'string' ? doc.updated_at : null, actions: doc.actions };
+  return { exists: false, updated_at: null, actions: [] };
 }
 
 export async function saveQueue(runDir, queue) {
@@ -178,8 +193,8 @@ export async function saveQueue(runDir, queue) {
 
 export function loadProposals(runDir) {
   const doc = readJsonOrNull(path.join(workbenchDir(runDir), 'proposals.json'));
-  if (doc && Array.isArray(doc.items)) return { updated_at: typeof doc.updated_at === 'string' ? doc.updated_at : null, items: doc.items };
-  return { updated_at: null, items: [] };
+  if (doc && Array.isArray(doc.items)) return { exists: true, updated_at: typeof doc.updated_at === 'string' ? doc.updated_at : null, items: doc.items };
+  return { exists: false, updated_at: null, items: [] };
 }
 
 export async function saveProposals(runDir, proposals) {
@@ -371,22 +386,23 @@ function runMtimeMs(runDir) {
  *   4) 以上都为空时，再扫一层 root/* 子目录（便于 --root examples 直接看 demo）。
  * 返回按最近更新倒序的 [{id, dir, source, mtime}]。
  */
-export function discoverRuns(root) {
+export function discoverRuns(root, includeExamples = false) {
   const entries = [];
   const seen = new Set();
   const addDir = (dir, source) => {
     if (!isDir(dir)) return;
-    if (!fs.existsSync(path.join(dir, 'run.json')) && !fs.existsSync(path.join(dir, '00-brief.json')) && !fs.existsSync(path.join(dir, '99-summary.json'))) return;
+    // 只按 run.json 存在性识别批次；目录名仅作为批次 id 展示。
+    if (!fs.existsSync(path.join(dir, 'run.json'))) return;
     const id = path.basename(dir);
     if (!RUN_ID_RE.test(id) || seen.has(id)) return;
     seen.add(id);
-    entries.push({ id, dir, source, mtime: runMtimeMs(dir) });
+    entries.push({ id, dir, source, readonly: source === 'examples', mtime: runMtimeMs(dir) });
   };
 
-  for (const [sub, source] of [
-    ['runs', 'runs'],
-    ['examples', 'examples'],
-  ]) {
+  // runs/ 永远优先：先扫 runs/，examples/ 里同名批次会被 seen 去重。
+  const scopes = [['runs', 'runs']];
+  if (includeExamples) scopes.push(['examples', 'examples']);
+  for (const [sub, source] of scopes) {
     const base = path.join(root, sub);
     let dirents = [];
     try {
@@ -398,27 +414,16 @@ export function discoverRuns(root) {
       if (dirent.isDirectory()) addDir(path.join(base, dirent.name), source);
     }
   }
+  // root 自身就是批次目录时也收录（真实、可写）。
   addDir(root, 'root');
-
-  if (entries.length === 0) {
-    let dirents = [];
-    try {
-      dirents = fs.readdirSync(root, { withFileTypes: true });
-    } catch {
-      dirents = [];
-    }
-    for (const dirent of dirents) {
-      if (dirent.isDirectory()) addDir(path.join(root, dirent.name), 'root');
-    }
-  }
 
   entries.sort((a, b) => b.mtime - a.mtime || a.id.localeCompare(b.id));
   return entries;
 }
 
-export function findRun(root, runId) {
+export function findRun(root, runId, includeExamples = false) {
   if (!RUN_ID_RE.test(String(runId ?? ''))) return null;
-  return discoverRuns(root).find((entry) => entry.id === runId) ?? null;
+  return discoverRuns(root, includeExamples).find((entry) => entry.id === runId) ?? null;
 }
 
 function statusMap(stages) {
@@ -451,34 +456,34 @@ export function buildRunSummary(entry, root) {
 
   const scenes = Array.isArray(merged.scenes) ? merged.scenes : [];
   const shotList = Array.isArray(merged.shots) ? merged.shots : [];
-  const scenesCount = Number.isFinite(Number(merged.scene_count)) ? Number(merged.scene_count) : Array.isArray(script.scenes) ? script.scenes.length : scenes.length || null;
-  const shotsCount = Number.isFinite(Number(merged.shot_count)) ? Number(merged.shot_count) : shotList.length || (Array.isArray(manifest.shots) ? manifest.shots.length : null);
+  const scenesCount = numberOrNull(merged.scene_count) ?? numberOrNull(Array.isArray(script.scenes) ? script.scenes.length : null);
+  const shotsCount = numberOrNull(merged.shot_count) ?? (shotList.length > 0 ? shotList.length : null);
 
-  const budget = run.budget && typeof run.budget === 'object'
+  const budgetSource = run.budget && typeof run.budget === 'object'
     ? run.budget
     : summary99.budget && typeof summary99.budget === 'object'
       ? summary99.budget
-      : { cap_cny: Number(brief.budget_cny ?? 0), spent_cny: Number(manifest.total_cost_cny ?? 0), est_cny: Number(merged.total_est_cost_cny ?? 0) };
+      : { cap_cny: brief.budget_cny, spent_cny: manifest.total_cost_cny, est_cny: merged.total_est_cost_cny };
+  const budget = {
+    cap_cny: numberOrNull(budgetSource.cap_cny),
+    spent_cny: numberOrNull(budgetSource.spent_cny),
+    est_cny: numberOrNull(budgetSource.est_cny),
+  };
 
-  const duration = Number.isFinite(Number(brief.duration_sec))
-    ? Number(brief.duration_sec)
-    : Number.isFinite(Number(merged.total_duration_sec))
-      ? Number(merged.total_duration_sec)
-      : Number.isFinite(Number(summary99.duration_target_sec))
-        ? Number(summary99.duration_target_sec)
-        : Number.isFinite(Number(publish?.duration_sec))
-          ? Number(publish.duration_sec)
-          : null;
+  const duration = firstNumber(brief.duration_sec, merged.total_duration_sec, summary99.duration_target_sec, publish && publish.duration_sec);
 
   const issues = Array.isArray(review.issues) ? review.issues : [];
-  const pending = queue.actions.filter((action) => action?.status === 'pending').length;
-  const claimed = queue.actions.filter((action) => action?.status === 'claimed').length;
+  const reviewExists = Object.keys(review).length > 0;
+  const manifestExists = Object.keys(manifest).length > 0;
+  const pending = queue.exists ? queue.actions.filter((action) => action?.status === 'pending').length : null;
+  const claimed = queue.exists ? queue.actions.filter((action) => action?.status === 'claimed').length : null;
 
   return {
     id: entry.id,
     run_id: typeof run.run_id === 'string' ? run.run_id : typeof brief.runId === 'string' ? brief.runId : entry.id,
     title: typeof brief.title === 'string' ? brief.title : typeof summary99.title === 'string' ? summary99.title : entry.id,
     source: entry.source,
+    readonly: entry.readonly === true,
     dir: entry.dir,
     rel_dir: path.relative(root, entry.dir).split(path.sep).join('/') || '.',
     verdict,
@@ -488,7 +493,7 @@ export function buildRunSummary(entry, root) {
     shots: shotsCount,
     scenes: scenesCount,
     stages_done: stages.filter((stage) => stage?.status === 'done').length,
-    stages_total: STAGE_IDS.length,
+    stages_total: stages.length,
     stages: stages.map((stage) => ({ id: stage?.id, status: stage?.status ?? 'pending', agent: stage?.agent ?? null, detail: stage?.detail ?? null })),
     gate,
     mode: typeof run.mode === 'string' ? run.mode : null,
@@ -498,19 +503,19 @@ export function buildRunSummary(entry, root) {
       est_cny: Number(budget.est_cny ?? 0),
     },
     counts: {
-      issues: issues.length,
-      issues_high: issues.filter((issue) => issue?.severity === 'high').length,
+      issues: reviewExists ? issues.length : null,
+      issues_high: reviewExists ? issues.filter((issue) => issue?.severity === 'high').length : null,
       scenes: scenesCount,
       shots: shotsCount,
-      shots_failed: Array.isArray(manifest.shots) ? manifest.shots.filter((shot) => shot?.status === 'failed').length : 0,
-      regen_shots: Array.isArray(review.regen_shots) ? review.regen_shots.length : 0,
+      shots_failed: manifestExists && Array.isArray(manifest.shots) ? manifest.shots.filter((shot) => shot?.status === 'failed').length : null,
+      regen_shots: reviewExists && Array.isArray(review.regen_shots) ? review.regen_shots.length : null,
     },
     workbench: {
       pending,
       claimed,
-      actions: queue.actions.length,
-      proposals_proposed: proposals.items.filter((item) => item?.status === 'proposed').length,
-      proposals_total: proposals.items.length,
+      actions: queue.exists ? queue.actions.length : null,
+      proposals_proposed: proposals.exists ? proposals.items.filter((item) => item?.status === 'proposed').length : null,
+      proposals_total: proposals.exists ? proposals.items.length : null,
     },
     has_publish: Boolean(publish),
     has_review: Object.keys(review).length > 0,
@@ -643,6 +648,7 @@ export function buildRunView(entry, context = {}) {
     run_id: summary.run_id,
     title: summary.title,
     source: entry.source,
+    readonly: entry.readonly === true,
     dir,
     rel_dir: summary.rel_dir,
     brief,
@@ -1132,7 +1138,7 @@ async function handleRequest(req, res, ctx) {
     }
 
     if (pathname === '/api/health') {
-      const runs = discoverRuns(ctx.root);
+      const runs = discoverRuns(ctx.root, ctx.includeExamples);
       let lastEventAt = null;
       for (const entry of runs) {
         const events = loadHistory(entry.dir, 1);
@@ -1159,7 +1165,7 @@ async function handleRequest(req, res, ctx) {
     }
 
     if (pathname === '/api/runs') {
-      const runs = discoverRuns(ctx.root).map((entry) => buildRunSummary(entry, ctx.root));
+      const runs = discoverRuns(ctx.root, ctx.includeExamples).map((entry) => buildRunSummary(entry, ctx.root));
       sendJson(res, 200, {
         ok: true,
         root: ctx.root,
@@ -1174,9 +1180,9 @@ async function handleRequest(req, res, ctx) {
     if (runMatch) {
       const runId = decodeURIComponent(runMatch[1]);
       const rest = runMatch[2] ?? '';
-      const entry = findRun(ctx.root, runId);
+      const entry = findRun(ctx.root, runId, ctx.includeExamples);
       if (!entry) {
-        sendJson(res, 404, { ok: false, error: `run 不存在：${runId}（只扫描 <root>/runs/* 与 <root>/examples/*）` });
+        sendJson(res, 404, { ok: false, error: `批次不存在：${runId}（默认只扫描 <root>/runs/*；示例批次需 --include-examples）` });
         return;
       }
       if (rest === '' || rest === '/') {
@@ -1210,9 +1216,13 @@ async function handleRequest(req, res, ctx) {
     }
     const runId = decodeURIComponent(runMatch[1]);
     const rest = runMatch[2];
-    const entry = findRun(ctx.root, runId);
+    const entry = findRun(ctx.root, runId, ctx.includeExamples);
     if (!entry) {
-      sendJson(res, 404, { ok: false, error: `run 不存在：${runId}` });
+      sendJson(res, 404, { ok: false, error: `批次不存在：${runId}` });
+      return;
+    }
+    if (entry.readonly === true) {
+      sendJson(res, 409, { ok: false, error: '示例批次只读：请先用 scripts/scaffold-run.mjs 生成真实批次再写入' });
       return;
     }
 
@@ -1293,9 +1303,9 @@ function serveRunFile(req, res, ctx, pathname, method) {
     return;
   }
 
-  const entry = findRun(ctx.root, runId);
+  const entry = findRun(ctx.root, runId, ctx.includeExamples);
   if (!entry) {
-    sendJson(res, 404, { ok: false, error: `run 不存在：${runId}` });
+    sendJson(res, 404, { ok: false, error: `批次不存在：${runId}` });
     return;
   }
   const target = path.resolve(entry.dir, rel);
@@ -1325,7 +1335,7 @@ function serveRunFile(req, res, ctx, pathname, method) {
  * ========================================================== */
 
 export function parseCliArgs(argv) {
-  const options = { root: process.cwd(), port: DEFAULT_PORT, open: false, help: false, unknown: [] };
+  const options = { root: process.cwd(), port: DEFAULT_PORT, open: false, includeExamples: false, help: false, unknown: [] };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = String(argv[i]);
     const next = () => (i + 1 < argv.length ? argv[++i] : undefined);
@@ -1334,6 +1344,7 @@ export function parseCliArgs(argv) {
     else if (arg === '--port') options.port = Number(next());
     else if (arg.startsWith('--port=')) options.port = Number(arg.slice('--port='.length));
     else if (arg === '--open') options.open = true;
+    else if (arg === '--include-examples') options.includeExamples = true;
     else if (arg === '--help' || arg === '-h') options.help = true;
     else options.unknown.push(arg);
   }
@@ -1344,9 +1355,10 @@ function usage() {
   return [
     '用法：node scripts/workbench.mjs [--root <项目根>] [--port <端口>] [--open]',
     '',
-    '  --root   项目根目录（默认 cwd；扫描 <root>/runs/* 与 <root>/examples/*）',
+    '  --root   项目根目录（默认 cwd；默认只扫描 <root>/runs/*，加 --include-examples 才扫 <root>/examples/*）',
     '  --port   监听端口（默认 7777，仅 127.0.0.1；0 = 随机可用端口）',
     '  --open   启动后用系统默认浏览器打开工作台',
+    '  --include-examples  额外扫描 <root>/examples/* 作为只读示例批次（默认只扫 <root>/runs/*）',
     '  --help   显示本帮助',
     '',
     '示例：node scripts/workbench.mjs --root . --port 7777 --open',
@@ -1384,6 +1396,7 @@ export function createWorkbenchServer(options) {
   const ctx = {
     root,
     port: options.port ?? DEFAULT_PORT,
+    includeExamples: options.includeExamples === true,
     started_at: nowIso(),
     startedAtMs: Date.now(),
     uptimeLimitMs: 24 * 60 * 60 * 1000,
@@ -1424,7 +1437,7 @@ async function main() {
     console.warn(`⚠️  ${root} 下没有 runs/ 或 examples/，接口会返回空列表（仍可启动 UI 查看引导）。`);
   }
 
-  const { server, ctx } = createWorkbenchServer({ root, port: options.port });
+  const { server, ctx } = createWorkbenchServer({ root, port: options.port, includeExamples: options.includeExamples });
   server.on('error', (err) => {
     if (err?.code === 'EADDRINUSE') {
       console.error(`❌ 端口 ${options.port} 已被占用（可能已有一个工作台在跑）。`);
@@ -1438,7 +1451,7 @@ async function main() {
   server.listen(options.port, '127.0.0.1', async () => {
     ctx.port = server.address().port;
     const url = `http://127.0.0.1:${ctx.port}/`;
-    const runs = discoverRuns(root);
+    const runs = discoverRuns(root, options.includeExamples);
     try {
       await writeSessionForManagedRuns(runs, ctx.port);
     } catch (err) {
@@ -1450,7 +1463,7 @@ async function main() {
     console.log(`  🎬 autoflow-ai-deepwrite-video · 本地工作台 v${SERVER_VERSION}`);
     console.log(`  地址：${url}`);
     console.log(`  根目录：${root}`);
-    console.log(`  run：${runs.length} 个（runs/ ${fromRuns}，examples/ ${fromExamples}）`);
+    console.log(`  批次：${runs.length} 个（真实 runs/ ${fromRuns}，示例 examples/ ${fromExamples}）${options.includeExamples ? '' : ' ｜ 示例批次未扫描（--include-examples 可开启）'}`);
     console.log(`  轮询：3s ｜ 队列：<runId>/60-workbench/queue.json`);
     console.log(`  停止：Ctrl+C`);
     console.log('');

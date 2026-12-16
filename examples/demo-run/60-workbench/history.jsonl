@@ -1,8 +1,0 @@
-{"ts": "2026-12-16T09:12:00+08:00", "event": "action_created", "run_id": "demo-run", "action_id": "act-20261216-0912-001", "kind": "human_suggestion", "actor": "human", "detail": "镜头 S2-03：S2-03 还是静默兜底，缺 ffmpeg 时会把 6s 当 3s 交付，改成硬失败"}
-{"ts": "2026-12-16T09:15:00+08:00", "event": "action_created", "run_id": "demo-run", "action_id": "act-20261216-0915-001", "kind": "human_suggestion", "actor": "human", "detail": "镜头 S3-04：剧本「再煮一串」与镜头层「第二杯只有汤」互斥，二选一同源"}
-{"ts": "2026-12-16T09:20:00+08:00", "event": "action_created", "run_id": "demo-run", "action_id": "act-20261216-0920-001", "kind": "ai_review_request", "actor": "human", "detail": "请求 AI 检查本轮：整个 run"}
-{"ts": "2026-12-16T09:25:00+08:00", "event": "proposal_created", "run_id": "demo-run", "proposal_id": "prop-0001", "actor": "ai", "detail": "S2-01 · 门区布景统一为玻璃门+门铃绳，并把 S2-01 的 4s 口径钉死"}
-{"ts": "2026-12-16T09:26:00+08:00", "event": "proposal_created", "run_id": "demo-run", "proposal_id": "prop-0002", "actor": "ai", "detail": "S1-03 · 客人右肩背包锚点补齐：S1-03 / S2-02 / S2-04 三镜缺席"}
-{"ts": "2026-12-16T09:31:00+08:00", "event": "proposal_approved", "run_id": "demo-run", "proposal_id": "prop-0001", "actor": "human", "detail": "门区布景统一为玻璃门+门铃绳，并把 S2-01 的 4s 口径钉死 · 同意，先修 S2-01 再重跑 S4"}
-{"ts": "2026-12-16T09:31:30+08:00", "event": "action_created", "run_id": "demo-run", "action_id": "act-20261216-0931-001", "kind": "proposal_decision", "actor": "human", "detail": "提案决策入队：门区布景统一为玻璃门+门铃绳，并把 S2-01 的 4s 口径钉死"}
-{"ts": "2026-12-16T09:33:00+08:00", "event": "action_claimed", "run_id": "demo-run", "action_id": "act-20261216-0931-001", "kind": "proposal_decision", "actor": "repair2", "status": "claimed", "detail": "镜头 S2-01 · repair2 领取"}

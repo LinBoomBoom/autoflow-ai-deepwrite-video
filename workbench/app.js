@@ -1,20 +1,23 @@
 /* =============================================================================
  * workbench/app.js — autoflow-ai-deepwrite-video 本地工作台前端
  * 原生 JS，零依赖、零构建；DOM 全部按 workbench/index.html 的 id/class 填充。
- * 协议：references/workbench.md（API §4、UI §7）
- * 数据来源：GET /api/runs、/api/runs/:id、/api/health；写操作直接 POST 并刷新。
- * 刷新策略：3 秒轮询当前 run（用户正在编辑表单时跳过内容重绘，不覆盖输入）。
+ *
+ * 整改要点（本轮）：
+ *   1) 界面全中文：状态/维度/字段一律中文展示；原始英文枚举值只放进 title 提示。
+ *   2) 无假数据、无硬编码：不写死批次 id、不内置示例兜底；阶段与门禁全部从
+ *      run.json.stages / run.json.gate 动态派生；数字全部来自接口，缺失显示「—」。
+ *   3) 示例批次只读：view.readonly / source=examples 时隐藏一切写操作。
  * ========================================================================== */
 (() => {
   'use strict';
 
-  /* ---------------------------------------------------------------- 常量 */
-
   const POLL_MS = 3000;
   const LIST_POLL_MS = 15000;
   const TABS = ['overview', 'shots', 'review', 'proposals', 'publish', 'log'];
-  const STAGE_ORDER = ['G0_brief', 'S1_script', 'S2_storyboard', 'S3_assets', 'S4_review', 'S5_publish'];
-  const STAGE_LABEL = {
+
+  /* ---------------------------------------------------------------- 中文词表（原始值只进 title） */
+
+  const STAGE_LABELS = {
     G0_brief: 'G0 需求',
     S1_script: 'S1 剧本',
     S2_storyboard: 'S2 分镜',
@@ -22,44 +25,126 @@
     S4_review: 'S4 自检',
     S5_publish: 'S5 发布',
   };
-  const GATE_LABEL = {
-    G0_brief: 'G0 需求',
-    G1_script: 'G1 剧本',
-    G2_storyboard: 'G2 分镜',
-    G3_assets: 'G3 出片',
-    G4_review: 'G4 自检',
-    G5_publish: 'G5 发布',
+  const GATE_LABELS = {
+    G0_brief: 'G0 需求门禁',
+    G1_script: 'G1 剧本门禁',
+    G2_storyboard: 'G2 分镜门禁',
+    G3_assets: 'G3 出片门禁',
+    G4_review: 'G4 自检门禁',
+    G5_publish: 'G5 发布门禁',
   };
-  const SEVERITIES = ['high', 'medium', 'low'];
-  const SEVERITY_LABEL = { high: '高', medium: '中', low: '低' };
+  const STAGE_STATUS = {
+    done: '已完成',
+    failed: '失败',
+    skipped: '已跳过',
+    pending: '待执行',
+    running: '执行中',
+  };
+  const GATE_VALUE = {
+    pass: '通过',
+    revise: '需修改',
+    blocked: '阻断',
+    fail: '失败',
+    pending: '待判定',
+  };
+  const VERDICT = { pass: '通过', revise: '需修改' };
+  const SHOT_STATUS = { ok: '已生成', mock: '模拟（未出片）', failed: '失败' };
+  const SEVERITY = { high: '高', medium: '中', low: '低' };
+  const SCORE_LABELS = { story: '故事', visual: '画面', compliance: '合规', publish_ready: '可发布' };
+  const MODE_LABELS = { workflow: '工作流编排', team: '团队编排' };
+  const MODEL_HINT = { primary: '主模型', cheap: '低成本模型' };
+  const PROPOSAL_STATUS = { proposed: '待复核', approved: '已通过', rejected: '已驳回', applied: '已应用' };
+  const PROPOSAL_ACTION = {
+    regen_shot: '重出镜头',
+    rewrite_script: '改写剧本',
+    fix_prompt: '修正提示词',
+    reorder_shots: '调整镜头顺序',
+    publish_fix: '修发布包',
+  };
   const ACTION_STATUS = {
-    pending: { text: '待执行', tone: 'warn' },
-    claimed: { text: '执行中', tone: 'info' },
-    done: { text: '已完成', tone: 'ok' },
-    failed: { text: '失败', tone: 'err' },
-    rejected: { text: '已驳回', tone: 'muted' },
+    pending: '待执行',
+    claimed: '执行中',
+    done: '已完成',
+    failed: '失败',
+    rejected: '已驳回',
   };
-  const KIND_LABEL = {
+  const ACTION_KIND = {
     human_suggestion: '人工建议',
     ai_review_request: 'AI 检查请求',
     proposal_decision: '提案决策',
     regen_request: '重出请求',
     publish_request: '发布请求',
   };
-  const PROPOSAL_STATUS = {
-    proposed: { text: '待复核', tone: 'warn' },
-    approved: { text: '已通过', tone: 'info' },
-    rejected: { text: '已驳回', tone: 'muted' },
-    applied: { text: '已应用', tone: 'ok' },
+  const EVENT_LABELS = {
+    action_created: '创建任务',
+    action_claimed: '领取任务',
+    action_done: '完成任务',
+    action_failed: '任务失败',
+    proposal_created: '新建建议',
+    proposal_approved: '通过建议',
+    proposal_rejected: '驳回建议',
+    snapshot_created: '工件快照',
   };
-  const PROPOSAL_ACTION = {
-    regen_shot: '重出镜头',
-    rewrite_script: '改剧本',
-    fix_prompt: '修提示词',
-    reorder_shots: '调镜头顺序',
-    publish_fix: '修发布包',
+  const PUBLISH_STATUS = { ready: '已就绪', blocked: '阻断' };
+  const REVIEW_MODE = { 'prompt-level-review': '提示词级审查', 'frame-level-review': '帧级审查' };
+  const SOURCE_LABEL = { runs: '真实批次', examples: '示例批次（只读）', root: '真实批次' };
+  const PLATFORM_LABELS = {
+    douyin: '抖音',
+    kuaishou: '快手',
+    bilibili: '哔哩哔哩',
+    xiaohongshu: '小红书',
+    wechat: '微信视频号',
+    shipinhao: '视频号',
+    youtube: '油管',
   };
-  const TONE_CLASS = { ok: 'badge-ok', warn: 'badge-warn', err: 'badge-err', info: 'badge-info', muted: 'badge-muted' };
+  const LANGUAGE_LABELS = { zh: '中文', en: '英文', ja: '日文', ko: '韩文' };
+  /** 工件正文里夹带的英文枚举词：显示时翻成中文，原文放 title 提示。 */
+  const PROSE_ENUM = [
+    [/\bpublish_ready\b/gi, '可发布'],
+    [/\bregen_shots\b/gi, '需重出镜头'],
+    [/\bblocking\b/gi, '阻断项'],
+    [/\brun\b(?![.\w-])/gi, '批次'],
+    [/\bdry_run\b/gi, '试运行'],
+    [/\bcompliance\b/gi, '合规'],
+    [/\bvisual\b/gi, '画面'],
+    [/\bstory\b/gi, '故事'],
+    [/\bverdict\b/gi, '结论'],
+    [/\bscores\./gi, '评分·'],
+    [/\bgate\b/gi, '门禁'],
+    [/\bmode\b/gi, '编排'],
+    [/\bworkflow\b/gi, '工作流'],
+    [/\bteam\b/gi, '团队'],
+    [/\bhigh\b/gi, '高'],
+    [/\bmedium\b/gi, '中'],
+    [/\blow\b/gi, '低'],
+    [/\brevise\b/gi, '需修改'],
+    [/\bblocked\b/gi, '阻断'],
+    [/\bpass\b/gi, '通过'],
+    [/\bfailed\b/gi, '失败'],
+    [/\bskipped\b/gi, '已跳过'],
+    [/\bpending\b/gi, '待执行'],
+    [/\bmock\b/gi, '模拟'],
+    [/\bclaimed\b/gi, '执行中'],
+    [/\bdone\b/gi, '已完成'],
+  ];
+
+  /** 只翻译枚举词；文件名、id、路径、代码原样保留。 */
+  function proseZh(text) {
+    let out = String(text ?? '');
+    for (const [pattern, replacement] of PROSE_ENUM) out = out.replace(pattern, replacement);
+    return out;
+  }
+
+  function platformZh(value) {
+    if (value === null || value === undefined || value === '') return '—';
+    return PLATFORM_LABELS[String(value)] || String(value);
+  }
+
+  function languageZh(value) {
+    if (value === null || value === undefined || value === '') return '—';
+    return LANGUAGE_LABELS[String(value)] || String(value);
+  }
+
   const EXPECTED_FILES = [
     '00-brief.json',
     'run.json',
@@ -73,6 +158,34 @@
     '99-summary.json',
     '60-workbench/queue.json',
   ];
+
+  function zh(map, value, fallbackTitle = true) {
+    if (value === null || value === undefined || value === '') return '—';
+    const key = String(value);
+    if (map[key]) return map[key];
+    return fallbackTitle ? key : '—';
+  }
+
+  function rawTitle(map, value) {
+    if (value === null || value === undefined || value === '') return '';
+    return map[String(value)] ? `原始值：${value}` : '';
+  }
+
+  function isNum(value) {
+    return value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value));
+  }
+
+  function numZh(value, suffix = '') {
+    return isNum(value) ? `${Number(value)}${suffix}` : '—';
+  }
+
+  function cnyZh(value) {
+    return isNum(value) ? `¥${Number(value).toFixed(2)}` : '—';
+  }
+
+  function textZh(value, fallback = '—') {
+    return value === null || value === undefined || value === '' ? fallback : String(value);
+  }
 
   /* ---------------------------------------------------------------- 状态 */
 
@@ -102,7 +215,7 @@
   let viewToken = 0;
   let healthTick = 0;
 
-  /* ---------------------------------------------------------------- 小工具 */
+  /* ---------------------------------------------------------------- DOM 小工具 */
 
   const $ = (selector, root = document) => root.querySelector(selector);
 
@@ -120,7 +233,6 @@
       if (value === null || value === undefined || value === false) continue;
       if (key === 'class') node.className = value;
       else if (key === 'text') node.textContent = String(value);
-      else if (key === 'html') node.innerHTML = value;
       else if (key === 'dataset') Object.assign(node.dataset, value);
       else if (key === 'attrs') {
         for (const [attr, attrValue] of Object.entries(value)) {
@@ -141,18 +253,7 @@
     return node;
   }
 
-  function badge(text, tone = 'muted', extraClass = '') {
-    return el('span', { class: `badge ${TONE_CLASS[tone] || TONE_CLASS.muted} ${extraClass}`.trim(), text });
-  }
-
   const pad2 = (n) => String(n).padStart(2, '0');
-  const fmtNum = (value, fallback = '—') => (Number.isFinite(Number(value)) ? String(Number(value)) : fallback);
-  const fmtCny = (value) => `¥${(Number(value) || 0).toFixed(2)}`;
-  const fmtSec = (value) => (Number.isFinite(Number(value)) ? `${Number(value)}s` : '—');
-  const clip = (value, max = 120) => {
-    const text = String(value ?? '');
-    return text.length > max ? `${text.slice(0, max)}…` : text;
-  };
 
   function fmtClock(date = new Date()) {
     return `${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
@@ -172,9 +273,22 @@
     return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())} ${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
   }
 
-  function shortPath(value) {
-    const text = String(value ?? '');
-    return text.length > 46 ? `…${text.slice(-46)}` : text;
+  const TONE_CLASS = { ok: 'badge-ok', warn: 'badge-warn', err: 'badge-err', info: 'badge-info', muted: 'badge-muted' };
+
+  function badge(text, tone = 'muted', title = '') {
+    const node = el('span', { class: `badge ${TONE_CLASS[tone] || TONE_CLASS.muted}`.trim(), text });
+    if (title) node.title = title;
+    return node;
+  }
+
+  function statusTone(value) {
+    if (value === null || value === undefined) return 'muted';
+    const key = String(value);
+    if (['pass', 'done', 'ok', 'ready', 'approved', 'applied'].includes(key)) return 'ok';
+    if (['revise', 'pending', 'proposed', 'mock', 'claimed', 'blocked', 'high', 'medium'].includes(key)) return 'warn';
+    if (['failed', 'fail', 'rejected'].includes(key)) return 'err';
+    if (['skipped', 'running', 'low'].includes(key)) return 'muted';
+    return 'muted';
   }
 
   /* ---------------------------------------------------------------- API */
@@ -196,9 +310,7 @@
       } catch {
         data = null;
       }
-      if (!response.ok) {
-        throw new Error((data && data.error) || `HTTP ${response.status} ${response.statusText}`);
-      }
+      if (!response.ok) throw new Error((data && data.error) || `请求失败（状态码 ${response.status}）`);
       if (data && data.ok === false) throw new Error(data.error || '接口返回异常');
       return data ?? {};
     } finally {
@@ -206,12 +318,12 @@
     }
   }
 
-  /* ---------------------------------------------------------------- toast */
+  /* ---------------------------------------------------------------- toast / 复制 */
 
   function toast(message, tone = 'info', ms = 4200) {
     const box = $('#toast-container');
     if (!box) return;
-    const node = el('div', { class: `toast toast-${tone}`, role: 'status' });
+    const node = el('div', { class: `toast toast-${tone}`, attrs: { role: 'status' } });
     node.appendChild(el('span', { class: 'toast-dot', attrs: { 'aria-hidden': 'true' } }));
     node.appendChild(el('div', { class: 'toast-msg', text: message }));
     box.appendChild(node);
@@ -245,14 +357,17 @@
     }
   }
 
-  /* ---------------------------------------------------------------- 路径/命令 */
+  /* ---------------------------------------------------------------- 批次只读/路径 */
+
+  function isReadonly() {
+    const view = state.view;
+    if (!view) return false;
+    return view.readonly === true || view.source === 'examples';
+  }
 
   function fileUrl(relPath) {
     if (!state.currentId) return '#';
-    const encoded = String(relPath)
-      .split('/')
-      .map((segment) => encodeURIComponent(segment))
-      .join('/');
+    const encoded = String(relPath).split('/').map((segment) => encodeURIComponent(segment)).join('/');
     return `/files/${encodeURIComponent(state.currentId)}/${encoded}`;
   }
 
@@ -261,16 +376,19 @@
   }
 
   function actionsCommand(rest) {
+    if (isReadonly()) return '';
     const root = String(assetRoot()).replace(/\//g, '\\');
     return `node "${root}\\scripts\\actions.mjs" ${rest}`;
   }
 
-  function humanRunId() {
-    if (!state.view) return state.currentId || '';
-    return state.view.run_id || state.view.id || state.currentId || '';
+  function batchDirName() {
+    return state.currentId || '';
   }
 
-  /* ---------------------------------------------------------------- 编辑态/URL */
+  function batchNo() {
+    if (!state.view) return state.currentId || '—';
+    return textZh(state.view.run_id || state.view.id);
+  }
 
   function isEditingField() {
     const active = document.activeElement;
@@ -292,16 +410,14 @@
     try {
       history.replaceState(null, '', url);
     } catch {
-      /* file:// 等环境忽略 */
+      /* 忽略 */
     }
   }
 
   function updateTitle() {
     const title = state.view && state.view.title;
-    const runId = humanRunId();
-    const dirId = state.currentId;
-    const dirSuffix = dirId && dirId !== runId ? ` (${dirId})` : '';
-    document.title = title && runId ? `${title} · ${runId}${dirSuffix} · 本地工作台` : '本地工作台 · autoflow-ai-deepwrite-video';
+    const id = batchNo();
+    document.title = title && id !== '—' ? `${title} · ${id} · 本地工作台` : '本地工作台 · autoflow-ai-deepwrite-video';
   }
 
   /* ---------------------------------------------------------------- 数据加载 */
@@ -312,10 +428,8 @@
       state.runs = Array.isArray(data.runs) ? data.runs : [];
       state.runsLoaded = true;
       state.runsError = null;
-
       renderRunSelect();
       renderRunList();
-
       const available = new Set(state.runs.map((run) => run.id));
       if (!state.currentId || !available.has(state.currentId)) {
         const wanted = [preferredRun, state.currentId, state.runs[0] && state.runs[0].id].find((id) => id && available.has(id));
@@ -330,7 +444,7 @@
       renderRunList();
       renderFooter();
       if (!state.currentId) renderNoRun();
-      if (!silent) toast(`读取 run 列表失败：${error.message}`, 'err');
+      if (!silent) toast(`读取批次列表失败：${error.message}`, 'err');
     }
   }
 
@@ -373,7 +487,7 @@
         const fallback = state.runs.find((run) => run.id !== state.currentId);
         state.fallbackTried = true;
         if (fallback) {
-          toast(`run ${state.currentId} 读取失败，已切到 ${fallback.id}`, 'warn');
+          toast(`批次 ${state.currentId} 读取失败，已切到 ${fallback.id}`, 'warn');
           await selectRun(fallback.id, { initial: true });
           return;
         }
@@ -412,70 +526,58 @@
   function renderRunSelect() {
     const select = $('#run-select');
     if (!select) return;
-    const previous = select.value;
     clear(select);
     if (state.runs.length === 0) {
-      select.appendChild(el('option', { value: '', text: state.runsLoaded ? '（没有可用 run）' : '读取中…', disabled: true }));
+      select.appendChild(el('option', { value: '', text: state.runsLoaded ? '（没有可用批次）' : '读取中…', disabled: true }));
       select.value = '';
       return;
     }
     for (const run of state.runs) {
-      const pending = run.workbench && run.workbench.pending ? run.workbench.pending : 0;
-      const label = `${run.title || run.id} · ${run.id}${pending ? `（${pending} 待办）` : ''}`;
-      select.appendChild(el('option', { value: run.id, text: label }));
+      const pending = isNum(run.workbench && run.workbench.pending) ? Number(run.workbench.pending) : null;
+      const pendingText = pending !== null && pending > 0 ? `（${pending} 个待执行任务）` : '';
+      const sourceText = SOURCE_LABEL[run.source] || '';
+      select.appendChild(el('option', { value: run.id, text: `${textZh(run.title, run.id)} · ${run.id}${pendingText}${sourceText ? ` · ${sourceText}` : ''}` }));
     }
     select.value = state.currentId && state.runs.some((run) => run.id === state.currentId) ? state.currentId : state.runs[0].id;
+  }
+
+  function metricItem(label, value, title = '') {
+    const node = el('div', { class: 'metric' }, el('span', { class: 'metric-label', text: label }), el('span', { class: 'metric-value', text: value }));
+    if (title) node.title = title;
+    return node;
   }
 
   function renderTopbar() {
     const view = state.view;
     const badges = clear($('#topbar-badges'));
     const metrics = clear($('#topbar-metrics'));
-
     if (!view) {
       badges.appendChild(badge('读取中…', 'muted'));
       return;
     }
-    const summary = view.run && view.run.gate ? view.run.gate : {};
-    const verdict = (view.review && view.review.verdict) || summary.G4_review || (view.summary && view.summary.verdict) || null;
+    const gates = (view.run && view.run.gate) || (view.summary && view.summary.gate) || {};
+    const verdict = (view.review && view.review.verdict) || gates.G4_review || (view.summary && view.summary.verdict) || null;
     const ok = view.summary && typeof view.summary.ok === 'boolean' ? view.summary.ok : verdict === 'pass';
-    const dryRun = view.brief && typeof view.brief.dry_run === 'boolean' ? view.brief.dry_run : view.run && view.run.dry_run;
-    const highIssues = view.review && Array.isArray(view.review.issues) ? view.review.issues.filter((issue) => issue && issue.severity === 'high').length : 0;
+    const dryRun = view.brief && typeof view.brief.dry_run === 'boolean' ? view.brief.dry_run : (view.run && typeof view.run.dry_run === 'boolean' ? view.run.dry_run : null);
+    const highIssues = view.review && Array.isArray(view.review.issues) ? view.review.issues.filter((issue) => issue && issue.severity === 'high').length : null;
+    const readonly = isReadonly();
 
-    badges.appendChild(verdict ? badge(verdict === 'pass' ? '✓ PASS' : `! ${verdict.toUpperCase()}`, verdict === 'pass' ? 'ok' : 'warn') : badge('未自检', 'muted'));
-    badges.appendChild(ok ? badge('ok=true', 'ok') : badge('ok=false', 'warn'));
-    if (typeof dryRun === 'boolean') badges.appendChild(badge(dryRun ? 'dry_run' : '真实出片', dryRun ? 'info' : 'err'));
-    if (view.source) badges.appendChild(badge(view.source === 'examples' ? '示例 run' : '运行 run', 'muted'));
-    if (highIssues > 0) badges.appendChild(badge(`high ${highIssues}`, 'err'));
+    badges.appendChild(badge(`自检结论：${zh(VERDICT, verdict)}`, statusTone(verdict), rawTitle(VERDICT, verdict)));
+    badges.appendChild(badge(ok ? '总结论：通过' : '总结论：未通过', ok ? 'ok' : 'warn'));
+    if (typeof dryRun === 'boolean') badges.appendChild(badge(dryRun ? '试运行：是（未真实出片）' : '试运行：否', dryRun ? 'info' : 'warn', 'dry_run'));
+    badges.appendChild(badge(`数据来源：${SOURCE_LABEL[view.source] || '未知'}`, readonly ? 'warn' : 'ok'));
+    if (isNum(highIssues) && highIssues > 0) badges.appendChild(badge(`高危问题 ${highIssues} 条`, 'err'));
 
     const brief = view.brief || {};
-    const budget = (view.run && view.run.budget) || (view.summary && view.summary.budget) || { cap_cny: brief.budget_cny, spent_cny: 0, est_cny: 0 };
-    const cap = Number(budget.cap_cny || brief.budget_cny || 0);
-    const spent = Number(budget.spent_cny || 0);
-    const est = Number(budget.est_cny || 0);
-    const ratio = cap > 0 ? Math.min(100, Math.round((Number(budget.spent_cny || est) / cap) * 100)) : 0;
-
-    metrics.appendChild(metricItem('时长', fmtSec(brief.duration_sec ?? (view.shots && view.shots.merged && view.shots.merged.total_duration_sec))));
-    metrics.appendChild(metricItem('镜头', fmtNum(view.shots && view.shots.list ? view.shots.list.length : null)));
-    metrics.appendChild(
-      el('div', { class: 'metric metric-budget' },
-        el('span', { class: 'metric-label', text: '预算' }),
-        el('span', { class: 'metric-value', text: `${fmtCny(spent)} / ${fmtCny(cap)}` }),
-        el('span', { class: 'budget-mini', attrs: { title: `预估 ${fmtCny(est)}，上限 ${fmtCny(cap)}` } },
-          el('span', { class: 'budget-mini-fill' + (ratio >= 80 ? ' is-hot' : ''), attrs: { style: `width:${ratio}%` } }),
-        ),
-      ),
-    );
+    const budget = (view.run && view.run.budget) || (view.summary && view.summary.budget) || {};
+    const shots = view.shots && Array.isArray(view.shots.list) ? view.shots.list.length : null;
+    metrics.appendChild(metricItem('时长', numZh(brief.duration_sec, 's')));
+    metrics.appendChild(metricItem('镜头', numZh(shots)));
+    metrics.appendChild(metricItem('预算', `${cnyZh(budget.spent_cny)} / ${cnyZh(budget.cap_cny)}`));
+    metrics.appendChild(metricItem('读取时间', state.lastRefresh ? fmtClock(state.lastRefresh) : '—'));
 
     const refresh = $('#refresh-time');
-    if (refresh) refresh.textContent = state.lastRefresh ? `刷新 ${fmtClock(state.lastRefresh)}` : '—';
-  }
-
-  function metricItem(label, value) {
-    return el('div', { class: 'metric' },
-      el('span', { class: 'metric-label', text: label }),
-      el('span', { class: 'metric-value', text: value }),
-    );
+    if (refresh) refresh.textContent = state.lastRefresh ? `上次读取 ${fmtClock(state.lastRefresh)}` : '—';
   }
 
   /* ---------------------------------------------------------------- 渲染：左栏 */
@@ -496,27 +598,29 @@
     if (empty) empty.classList.toggle('hidden', state.runs.length > 0);
 
     for (const run of state.runs) {
-      const pending = run.workbench ? run.workbench.pending : 0;
-      const claimed = run.workbench ? run.workbench.claimed : 0;
+      const pending = isNum(run.workbench && run.workbench.pending) ? Number(run.workbench.pending) : null;
+      const claimed = isNum(run.workbench && run.workbench.claimed) ? Number(run.workbench.claimed) : null;
+      const readonly = run.readonly === true || run.source === 'examples';
       const item = el('li', {
-        class: `run-item${run.id === state.currentId ? ' active' : ''}`,
+        class: `run-item${run.id === state.currentId ? ' active' : ''}${readonly ? ' run-item-readonly' : ''}`,
         dataset: { runId: run.id },
-        attrs: { title: `${run.title || run.id}\n${run.rel_dir || ''}`, tabindex: '0', role: 'button' },
+        attrs: { title: `${textZh(run.title, run.id)}\n${textZh(run.rel_dir, '')}`, tabindex: '0', role: 'button' },
       },
         el('span', { class: `run-dot dot-${runTone(run)}`, attrs: { 'aria-hidden': 'true' } }),
         el('div', { class: 'run-item-main' },
-          el('div', { class: 'run-item-title', text: run.title || run.id }),
+          el('div', { class: 'run-item-title', text: textZh(run.title, run.id) }),
           el('div', { class: 'run-item-meta' },
             el('span', { text: run.id }),
             el('span', { text: '·' }),
-            el('span', { text: `${fmtNum(run.shots)} 镜` }),
+            el('span', { text: run.shots === null || run.shots === undefined ? '镜头 —' : `镜头 ${run.shots}` }),
             el('span', { text: '·' }),
-            el('span', { text: fmtSec(run.duration_sec) }),
+            el('span', { text: run.duration_sec === null || run.duration_sec === undefined ? '时长 —' : `${run.duration_sec}s` }),
           ),
         ),
         el('div', { class: 'run-item-side' },
-          pending > 0 ? badge(String(pending), 'warn', 'run-pending') : null,
-          claimed > 0 ? badge(`${claimed}…`, 'info', 'run-pending') : null,
+          readonly ? badge('只读', 'muted') : null,
+          pending !== null && pending > 0 ? badge(`${pending} 待执行`, 'warn', 'pending') : null,
+          claimed !== null && claimed > 0 ? badge(`${claimed} 执行中`, 'info', 'claimed') : null,
         ),
       );
       list.appendChild(item);
@@ -533,42 +637,56 @@
     }
   }
 
+  function currentStages() {
+    const view = state.view;
+    if (!view) return [];
+    const stages = (view.run && Array.isArray(view.run.stages) && view.run.stages) || (view.summary && Array.isArray(view.summary.stages) && view.summary.stages) || [];
+    return stages.filter((stage) => stage && typeof stage.id === 'string');
+  }
+
+  function currentGates() {
+    const view = state.view;
+    if (!view) return [];
+    const gate = (view.run && typeof view.run.gate === 'object' && view.run.gate) || (view.summary && typeof view.summary.gate === 'object' && view.summary.gate) || {};
+    const stageOrder = new Map(currentStages().map((stage, index) => [stage.id, index]));
+    return Object.keys(gate)
+      .map((key, index) => ({ key, index, value: gate[key] }))
+      .sort((a, b) => (stageOrder.has(a.key) ? stageOrder.get(a.key) : 1000 + a.index) - (stageOrder.has(b.key) ? stageOrder.get(b.key) : 1000 + b.index));
+  }
+
   function renderStepper() {
     const list = clear($('#stage-stepper'));
-    const view = state.view;
-    const stages = (view && ((view.run && view.run.stages) || (view.summary && view.summary.stages))) || [];
-    const byId = new Map(stages.map((stage) => [stage && stage.id, stage || {}]));
-    for (const id of STAGE_ORDER) {
-      const stage = byId.get(id) || { status: 'pending' };
-      const status = String(stage.status || 'pending');
-      list.appendChild(
-        el('li', { class: `step step-${status}`, dataset: { stage: id } },
-          el('span', { class: 'step-dot', attrs: { 'aria-hidden': 'true' } }),
-          el('span', { class: 'step-label', text: STAGE_LABEL[id] || id }),
-          el('span', { class: 'step-status', text: status, attrs: { title: stage.detail || '' } }),
-        ),
-      );
+    const stages = currentStages();
+    if (stages.length === 0) {
+      list.appendChild(el('li', { class: 'step step-pending', text: '暂无阶段数据（run.json 缺失）' }));
+    } else {
+      for (const stage of stages) {
+        const status = String(stage.status || 'pending');
+        list.appendChild(
+          el('li', { class: `step step-${status}`, dataset: { stage: String(stage.id) }, attrs: { title: textZh(stage.detail, '') } },
+            el('span', { class: 'step-dot', attrs: { 'aria-hidden': 'true' } }),
+            el('span', { class: 'step-label', text: STAGE_LABELS[stage.id] || stage.id }),
+            el('span', { class: 'step-status', text: zh(STAGE_STATUS, status) }),
+          ),
+        );
+      }
     }
     renderGateList();
   }
 
   function renderGateList() {
     const box = clear($('#gate-list'));
-    const view = state.view;
-    if (!view) return;
-    const gate = (view.run && view.run.gate) || (view.summary && view.summary.gate) || {};
-    const keys = Object.keys(GATE_LABEL).filter((key) => Object.prototype.hasOwnProperty.call(gate, key));
-    if (keys.length === 0) {
-      box.appendChild(el('div', { class: 'muted small', text: '暂无 gate 记录（run.json 未写入）' }));
+    if (!state.view) return;
+    const gates = currentGates();
+    if (gates.length === 0) {
+      box.appendChild(el('div', { class: 'muted small', text: '暂无门禁记录（run.json 未写入）' }));
       return;
     }
-    for (const key of keys) {
-      const value = String(gate[key]);
-      const tone = value === 'pass' ? 'ok' : value === 'revise' || value === 'blocked' ? 'warn' : value === 'fail' ? 'err' : 'muted';
+    for (const gate of gates) {
       box.appendChild(
-        el('div', { class: 'gate-row', dataset: { gate: key } },
-          el('span', { class: 'gate-label', text: GATE_LABEL[key] }),
-          badge(value, tone),
+        el('div', { class: 'gate-row', dataset: { gate: gate.key }, attrs: { title: `原始值：${gate.value}` } },
+          el('span', { class: 'gate-label', text: GATE_LABELS[gate.key] || gate.key }),
+          badge(zh(GATE_VALUE, gate.value), statusTone(gate.value)),
         ),
       );
     }
@@ -578,7 +696,11 @@
     const box = clear($('#queue-mini'));
     const view = state.view;
     if (!view) {
-      box.appendChild(el('div', { class: 'muted small', text: '等待 run 数据…' }));
+      box.appendChild(el('div', { class: 'muted small', text: '等待批次数据…' }));
+      return;
+    }
+    if (isReadonly()) {
+      box.appendChild(el('div', { class: 'queue-empty muted small', text: '示例批次只读：不提供任务队列与写操作。' }));
       return;
     }
     const actions = (view.workbench && view.workbench.queue && Array.isArray(view.workbench.queue.actions)) ? view.workbench.queue.actions : [];
@@ -587,55 +709,41 @@
       pending: actions.filter((action) => action.status === 'pending').length,
       claimed: actions.filter((action) => action.status === 'claimed').length,
       done: actions.filter((action) => action.status === 'done').length,
-      failed: actions.filter((action) => action.status === 'failed').length,
       proposed: proposals.filter((item) => item.status === 'proposed').length,
     };
 
-    box.appendChild(
-      el('div', { class: 'queue-counts' },
-        queueCount(counts.pending, '待执行', 'warn'),
-        queueCount(counts.claimed, '执行中', 'info'),
-        queueCount(counts.done, '已完成', 'ok'),
-      ),
-    );
-    box.appendChild(
-      el('div', { class: 'queue-proposals' },
-        el('span', { class: 'muted small', text: '优化建议待复核' }),
-        badge(String(counts.proposed), counts.proposed > 0 ? 'warn' : 'muted'),
-        el('button', { class: 'link-btn', attrs: { type: 'button' }, text: '去处理 →', onclick: () => switchTab('proposals') }),
-      ),
-    );
+    box.appendChild(el('div', { class: 'queue-counts' },
+      el('div', { class: 'queue-count queue-count-warn' }, el('b', { text: String(counts.pending) }), el('span', { text: '待执行' })),
+      el('div', { class: 'queue-count queue-count-info' }, el('b', { text: String(counts.claimed) }), el('span', { text: '执行中' })),
+      el('div', { class: 'queue-count queue-count-ok' }, el('b', { text: String(counts.done) }), el('span', { text: '已完成' })),
+    ));
+    box.appendChild(el('div', { class: 'queue-proposals' },
+      el('span', { class: 'muted small', text: '待复核优化建议' }),
+      badge(String(counts.proposed), counts.proposed > 0 ? 'warn' : 'muted'),
+      el('button', { class: 'link-btn', attrs: { type: 'button' }, text: '去处理 →', onclick: () => switchTab('proposals') }),
+    ));
 
     const active = actions.filter((action) => action.status === 'pending' || action.status === 'claimed').slice(0, 3);
     if (active.length === 0) {
-      box.appendChild(el('div', { class: 'queue-empty muted small', text: '队列为空。在分镜卡「提建议」或自检页「让 AI 检查本轮」。' }));
+      box.appendChild(el('div', { class: 'queue-empty muted small', text: '队列为空。可在分镜卡「提建议」或自检页「让 AI 检查本轮」。' }));
       return;
     }
     const list = el('ul', { class: 'queue-list' });
     for (const action of active) {
-      list.appendChild(
-        el('li', { class: 'queue-item', attrs: { title: action.message || '' }, onclick: () => switchTab('log') },
-          el('span', { class: `queue-dot dot-${action.status === 'claimed' ? 'info' : 'warn'}`, attrs: { 'aria-hidden': 'true' } }),
-          el('span', { class: 'queue-text', text: `${KIND_LABEL[action.kind] || action.kind} · ${targetLabel(action.target)}` }),
-        ),
-      );
+      list.appendChild(el('li', { class: 'queue-item', attrs: { title: textZh(action.message, '') }, onclick: () => switchTab('log') },
+        el('span', { class: `queue-dot dot-${action.status === 'claimed' ? 'info' : 'warn'}`, attrs: { 'aria-hidden': 'true' } }),
+        el('span', { class: 'queue-text', text: `${zh(ACTION_KIND, action.kind)} · ${targetZh(action.target)}` }),
+      ));
     }
     box.appendChild(list);
   }
 
-  function queueCount(value, label, tone) {
-    return el('div', { class: `queue-count queue-count-${tone}` },
-      el('b', { text: String(value) }),
-      el('span', { text: label }),
-    );
-  }
-
-  function targetLabel(target) {
-    if (!target || typeof target !== 'object') return '整个 run';
+  function targetZh(target) {
+    if (!target || typeof target !== 'object') return '整个批次';
     if (target.shot_id) return `镜头 ${target.shot_id}`;
     if (target.scene_id) return `场景 ${target.scene_id}`;
-    if (target.stage) return `阶段 ${target.stage}`;
-    return '整个 run';
+    if (target.stage) return `阶段 ${STAGE_LABELS[target.stage] || target.stage}`;
+    return '整个批次';
   }
 
   /* ---------------------------------------------------------------- 渲染：底部/Tab 状态 */
@@ -653,7 +761,8 @@
     } else if (state.health) {
       const h = state.health;
       if (health) {
-        health.textContent = `服务 v${h.version} · ${h.runs} 个 run · 根目录 ${shortPath(h.root)} · 最后事件 ${h.last_event_at ? fmtTime(h.last_event_at) : '—'}`;
+        health.textContent = `服务版本 ${h.version} · 批次 ${isNum(h.runs) ? h.runs : '—'} 个 · 根目录 ${textZh(h.root)} · 最后事件 ${fmtTime(h.last_event_at)}`;
+        health.title = '';
       }
       if (dot) {
         dot.className = 'conn-dot conn-on';
@@ -663,7 +772,7 @@
       if (health) health.textContent = '连接中…';
       if (dot) dot.className = 'conn-dot';
     }
-    if (poll) poll.textContent = '轮询 3s';
+    if (poll) poll.textContent = `轮询 ${POLL_MS / 1000}s`;
   }
 
   function renderTabs() {
@@ -674,7 +783,7 @@
     }
     const source = $('#view-source');
     if (source && state.view) {
-      source.textContent = `数据源 ${state.view.rel_dir || state.currentId} · ${state.view.source || ''}`;
+      source.textContent = `数据来源：${SOURCE_LABEL[state.view.source] || '未知'} · ${textZh(state.view.rel_dir, '')}`;
     }
   }
 
@@ -701,13 +810,14 @@
       return;
     }
     if (state.viewError && !state.view) {
-      box.appendChild(errorCard('读取 run 失败', state.viewError, () => loadView({ initial: true })));
+      box.appendChild(errorCard('读取批次失败', state.viewError, () => loadView({ initial: true })));
       return;
     }
     if (!state.view) {
-      box.appendChild(el('div', { class: 'loading-card', text: '正在读取 run 工件…' }));
+      box.appendChild(el('div', { class: 'loading-card', text: '正在读取批次工件…' }));
       return;
     }
+    if (isReadonly()) box.appendChild(readonlyBanner());
     const renderers = {
       overview: renderOverview,
       shots: renderShots,
@@ -716,23 +826,28 @@
       publish: renderPublish,
       log: renderLog,
     };
-    const renderer = renderers[state.tab] || renderOverview;
     try {
-      box.appendChild(renderer());
+      box.appendChild((renderers[state.tab] || renderOverview)());
     } catch (error) {
       box.appendChild(errorCard('页面渲染失败', error && error.message ? error.message : String(error)));
     }
   }
 
-  function renderNoRun() {
-    const card = el('div', { class: 'empty empty-lg' },
-      el('div', { class: 'empty-icon', text: '🎬' }),
-      el('h2', { class: 'empty-title', text: '还没有可用的 run' }),
-      el('p', { class: 'empty-hint', text: '工作台扫描 <root>/runs/* 与 <root>/examples/*。先用脚手架生成一个 run，或把已有 run 目录放进 runs/：' }),
-      el('pre', { class: 'empty-code', text: 'node scripts/scaffold-run.mjs --brief briefs/demo-001.brief.json --out runs/20261216-demo\nnode scripts/workbench.mjs --root . --port 7777' }),
-      el('p', { class: 'empty-hint muted', text: '本仓库自带演示数据：examples/demo-run（用 --root . 启动即可看到）。' }),
+  function readonlyBanner() {
+    return el('div', { class: 'readonly-banner' },
+      badge('示例批次', 'warn'),
+      el('span', { text: '只读：示例数据仅用于查看，提建议 / AI 检查 / 通过驳回 / 复制指令等写操作已禁用。' }),
     );
-    return card;
+  }
+
+  function renderNoRun() {
+    return el('div', { class: 'empty empty-lg' },
+      el('div', { class: 'empty-icon', text: '🎬' }),
+      el('h2', { class: 'empty-title', text: '还没有可用批次' }),
+      el('p', { class: 'empty-hint', text: '工作台默认只扫描 <项目根>/runs/*，以 run.json 存在性识别批次。先用脚手架生成一个真实批次：' }),
+      el('pre', { class: 'empty-code', text: 'node scripts/scaffold-run.mjs --brief briefs/demo-001.brief.json --out runs/<批次目录>\nnode scripts/workbench.mjs --root <项目根> --port 7777' }),
+      el('p', { class: 'empty-hint muted', text: '如需查看只读示例批次，请启动时加 --include-examples（示例批次不可写入）。' }),
+    );
   }
 
   function errorCard(title, message, retry) {
@@ -742,12 +857,12 @@
       el('p', { class: 'empty-hint', text: message || '未知错误' }),
       el('div', { class: 'empty-actions' },
         el('button', { class: 'primary-btn', attrs: { type: 'button' }, text: '重试', onclick: retry || (() => loadView({ initial: true })) }),
-        el('button', { class: 'ghost-btn', attrs: { type: 'button' }, text: '刷新 run 列表', onclick: () => refreshRuns() }),
+        el('button', { class: 'ghost-btn', attrs: { type: 'button' }, text: '刷新批次列表', onclick: () => refreshRuns() }),
       ),
     );
   }
 
-  /* ---------------------------------------------------------------- 渲染：公共块 */
+  /* ---------------------------------------------------------------- 公共块 */
 
   function panel(title, { tools = [], className = '' } = {}, ...body) {
     const head = el('header', { class: 'panel-head' }, el('h3', { class: 'panel-title', text: title }));
@@ -759,10 +874,13 @@
     const dl = el('dl', { class: 'kv' });
     for (const row of rows) {
       if (!row) continue;
-      dl.appendChild(el('div', { class: 'kv-row' },
+      const value = row[1];
+      const rowNode = el('div', { class: 'kv-row' },
         el('dt', { class: 'kv-k', text: row[0] }),
-        el('dd', { class: 'kv-v', text: row[1] === undefined || row[1] === null || row[1] === '' ? '—' : String(row[1]) }),
-      ));
+        el('dd', { class: 'kv-v', text: value === null || value === undefined || value === '' ? '—' : String(value) }),
+      );
+      if (row[2]) rowNode.title = String(row[2]);
+      dl.appendChild(rowNode);
     }
     return dl;
   }
@@ -770,12 +888,9 @@
   function dataTable(headers, rows, { className = '' } = {}) {
     const wrap = el('div', { class: 'table-wrap' });
     const table = el('table', { class: `table ${className}`.trim() });
-    const thead = el('thead', {}, el('tr', {}, headers.map((header) => el('th', { text: header }))));
+    table.appendChild(el('thead', {}, el('tr', {}, headers.map((header) => el('th', { text: header })))));
     const tbody = el('tbody');
-    for (const row of rows) {
-      tbody.appendChild(el('tr', {}, row.map((cell) => el('td', {}, cell instanceof Node ? cell : String(cell ?? '—')))));
-    }
-    table.appendChild(thead);
+    for (const row of rows) tbody.appendChild(el('tr', {}, row.map((cell) => el('td', {}, cell instanceof Node ? cell : String(cell ?? '—')))));
     table.appendChild(tbody);
     wrap.appendChild(table);
     return wrap;
@@ -785,15 +900,9 @@
     const row = el('div', { class: 'chips', attrs: { role: 'group' } });
     for (const option of options) {
       const isActive = option.value === activeValue;
-      const count = counts && counts[option.value];
-      const label = count === undefined ? option.label : `${option.label}${count !== null && count !== undefined ? ` ${count}` : ''}`;
-      row.appendChild(el('button', {
-        class: `chip${isActive ? ' active' : ''}`,
-        attrs: { type: 'button' },
-        dataset: { value: option.value },
-        text: label,
-        onclick: () => onPick(option.value),
-      }));
+      const count = counts ? counts[option.value] : undefined;
+      const label = count === undefined || count === null ? option.label : `${option.label} ${count}`;
+      row.appendChild(el('button', { class: `chip${isActive ? ' active' : ''}`, attrs: { type: 'button' }, dataset: { value: option.value }, text: label, onclick: () => onPick(option.value) }));
     }
     return row;
   }
@@ -811,9 +920,8 @@
     return new Set(((state.view && state.view.files) || []).map((file) => file.path));
   }
 
-  function fileLink(rel, label, exists = null) {
-    const ok = exists === null ? fileExistsSet().has(rel) : exists;
-    if (!ok) return el('span', { class: 'file-missing', text: `${label}（缺）` });
+  function fileLink(rel, label) {
+    if (!fileExistsSet().has(rel)) return el('span', { class: 'file-missing', text: `${label}（缺失）` });
     return el('a', { class: 'link-btn', href: fileUrl(rel), target: '_blank', rel: 'noopener', text: label });
   }
 
@@ -830,27 +938,27 @@
 
     wrap.appendChild(heroCard(brief, run, summary, merged));
 
-    const topGrid = el('div', { class: 'card-grid two' });
-    topGrid.appendChild(panel('输入 brief', {}, kvRows([
+    const grid = el('div', { class: 'card-grid two' });
+    grid.appendChild(panel('输入需求', {}, kvRows([
       ['标题', brief.title],
-      ['runId', brief.runId || view.run_id],
+      ['批次号', brief.runId || view.run_id],
       ['选题', brief.topic],
-      ['画幅 / 平台', `${brief.aspect || '—'} / ${brief.platform || '—'}`],
-      ['语言 / 受众', `${brief.language || '—'} / ${brief.audience || '—'}`],
-      ['目标时长', fmtSec(brief.duration_sec)],
-      ['预算', fmtCny(brief.budget_cny)],
-      ['dry_run', typeof brief.dry_run === 'boolean' ? String(brief.dry_run) : '—'],
+      ['画幅 / 平台', brief.aspect || brief.platform ? `${textZh(brief.aspect)} / ${platformZh(brief.platform)}` : '—', brief.platform ? `原始值：${brief.platform}` : ''],
+      ['语言 / 受众', brief.language || brief.audience ? `${languageZh(brief.language)} / ${textZh(brief.audience)}` : '—', brief.language ? `原始值：${brief.language}` : ''],
+      ['目标时长', isNum(brief.duration_sec) ? `${brief.duration_sec}s` : '—'],
+      ['预算', cnyZh(brief.budget_cny)],
+      ['试运行', typeof brief.dry_run === 'boolean' ? (brief.dry_run ? '是（未真实出片）' : '否') : '—'],
       ['风格', brief.style],
       ['一句话灵感', brief.logline_hint],
     ])));
-    topGrid.appendChild(panel('剧本概要', {}, [
-      el('p', { class: 'logline', text: script.logline || '（10-script.json 缺失：剧本尚未产出）' }),
+    grid.appendChild(panel('剧本概要', {}, [
+      el('p', { class: 'logline', text: textZh(script.logline, '（剧本尚未产出）') }),
       script.synopsis ? el('p', { class: 'synopsis', text: script.synopsis }) : null,
       el('div', { class: 'chips' },
         script.genre ? badge(script.genre, 'info') : null,
         script.tone ? badge(script.tone, 'muted') : null,
-        run.mode ? badge(`mode: ${run.mode}`, 'muted') : null,
-        merged ? badge(`${fmtNum(merged.scene_count)} 场 / ${fmtNum(merged.shot_count)} 镜`, 'muted') : null,
+        run.mode ? badge(`编排：${zh(MODE_LABELS, run.mode)}`, 'muted', `原始值：${run.mode}`) : null,
+        merged ? badge(`${numZh(merged.scene_count)} 场 / ${numZh(merged.shot_count)} 镜`, 'muted') : null,
       ),
       el('div', { class: 'panel-links' },
         fileLink('10-script.json', '10-script.json'),
@@ -858,27 +966,24 @@
         fileLink('20-shots.json', '20-shots.json'),
       ),
     ]));
-    wrap.appendChild(topGrid);
+    wrap.appendChild(grid);
 
-    wrap.appendChild(panel(`人物（${Array.isArray(script.characters) ? script.characters.length : 0}）`, {},
-      Array.isArray(script.characters) && script.characters.length > 0
-        ? el('div', { class: 'char-grid' }, script.characters.map((character) => el('article', { class: 'char-card' },
-          el('h4', { class: 'char-name', text: character.name || '未命名' }),
-          kvRows([
-            ['want', character.want],
-            ['need', character.need],
-            ['arc', character.arc],
-          ]),
+    const characters = Array.isArray(script.characters) ? script.characters : [];
+    wrap.appendChild(panel(`人物（${characters.length}）`, {},
+      characters.length > 0
+        ? el('div', { class: 'char-grid' }, characters.map((character) => el('article', { class: 'char-card' },
+          el('h4', { class: 'char-name', text: textZh(character.name, '未命名') }),
+          kvRows([['想要', character.want], ['需要', character.need], ['转变', character.arc]]),
         )))
-        : emptyState('还没有人物', '10-script.json 的 characters 为空或文件缺失。'),
+        : emptyState('还没有人物', '10-script.json 缺失或 characters 为空。'),
     ));
 
     wrap.appendChild(renderScenesPanel(script.scenes));
 
-    const bottomGrid = el('div', { class: 'card-grid two' });
-    bottomGrid.appendChild(renderBudgetPanel(run, summary, brief, view.manifest));
-    bottomGrid.appendChild(renderGatePanel(run, summary));
-    wrap.appendChild(bottomGrid);
+    const bottom = el('div', { class: 'card-grid two' });
+    bottom.appendChild(renderBudgetPanel(run, summary, brief, view.manifest));
+    bottom.appendChild(renderStagePanel(run, summary));
+    wrap.appendChild(bottom);
 
     wrap.appendChild(renderArtifactsPanel());
     wrap.appendChild(renderSummaryPanel(summary));
@@ -886,32 +991,34 @@
   }
 
   function heroCard(brief, run, summary, merged) {
-    const gates = run.gate || summary.gate || {};
-    const verdict = (state.view.review && state.view.review.verdict) || gates.G4_review || summary.verdict || null;
-    const totalDuration = brief.duration_sec ?? (merged && merged.total_duration_sec);
-    const shotCount = (merged && merged.shot_count)
-      || (state.view.shots && Array.isArray(state.view.shots.list) ? state.view.shots.list.length : null);
-    const sceneCount = (merged && merged.scene_count)
-      || (state.view.shots && Array.isArray(state.view.shots.scenes) ? state.view.shots.scenes.length : null);
+    const readonly = isReadonly();
+    const verdict = (state.view.review && state.view.review.verdict) || (run.gate && run.gate.G4_review) || summary.verdict || null;
+    const ok = typeof summary.ok === 'boolean' ? summary.ok : verdict === 'pass';
+    const shotCount = merged && isNum(merged.shot_count) ? merged.shot_count : null;
+    const sceneCount = merged && isNum(merged.scene_count) ? merged.scene_count : null;
+    const duration = isNum(brief.duration_sec) ? brief.duration_sec : (merged && merged.total_duration_sec);
     const actions = el('div', { class: 'hero-actions' },
-      el('button', { class: 'primary-btn', attrs: { type: 'button' }, text: '给 Agent 提建议', onclick: () => openSuggestion({ scope: 'run' }) }),
-      el('button', { class: 'ghost-btn', attrs: { type: 'button' }, text: '重新拉取', onclick: () => { loadView(); refreshRuns({ silent: true }); toast('正在刷新…', 'info', 1500); } }),
+      readonly
+        ? badge('示例批次 · 只读', 'warn')
+        : el('button', { class: 'primary-btn', attrs: { type: 'button' }, text: '给 智能体 提建议', onclick: () => openSuggestion({ scope: 'run' }) }),
+      el('button', { class: 'ghost-btn', attrs: { type: 'button' }, text: '重新读取', onclick: () => { loadView(); refreshRuns({ silent: true }); toast('正在刷新…', 'info', 1500); } }),
     );
     return el('section', { class: 'hero' },
       el('div', { class: 'hero-main' },
-        el('div', { class: 'hero-kicker', text: `${state.view.source === 'examples' ? '示例 run' : '运行 run'} · ${state.view.rel_dir || ''}` }),
-        el('h1', { class: 'hero-title', text: brief.title || state.view.title || state.view.id }),
+        el('div', { class: 'hero-kicker', text: `${SOURCE_LABEL[state.view.source] || '未知来源'} · ${textZh(state.view.rel_dir, '')}` }),
+        el('h1', { class: 'hero-title', text: textZh(brief.title, textZh(state.view.title, state.view.id)) }),
         el('div', { class: 'hero-badges' },
-          verdict ? badge(verdict === 'pass' ? '✓ 自检通过' : `! 自检 ${verdict}`, verdict === 'pass' ? 'ok' : 'warn') : badge('未自检', 'muted'),
-          typeof brief.dry_run === 'boolean' ? badge(brief.dry_run ? 'dry_run（mock 素材）' : '真实出片', brief.dry_run ? 'info' : 'err') : null,
-          badge(`${fmtSec(totalDuration)} · ${fmtNum(sceneCount)} 场 / ${fmtNum(shotCount)} 镜`, 'muted'),
+          badge(`自检结论：${zh(VERDICT, verdict)}`, statusTone(verdict), rawTitle(VERDICT, verdict)),
+          badge(ok ? '总结论：通过' : '总结论：未通过', ok ? 'ok' : 'warn'),
+          typeof brief.dry_run === 'boolean' ? badge(brief.dry_run ? '试运行：是（未真实出片）' : '试运行：否', brief.dry_run ? 'info' : 'warn', 'dry_run') : null,
+          badge(`${isNum(duration) ? `${duration}s` : '时长 —'} · ${numZh(sceneCount)} 场 / ${numZh(shotCount)} 镜`, 'muted'),
         ),
         el('div', { class: 'hero-meta' },
-          el('span', { text: `runId ${humanRunId()}` }),
+          el('span', { text: `批次号 ${batchNo()}` }),
           el('span', { text: '·' }),
-          el('span', { text: `更新 ${state.view.updated_at || '—'}` }),
+          el('span', { text: `更新 ${textZh(state.view.updated_at)}` }),
           el('span', { text: '·' }),
-          el('span', { text: `${Array.isArray(state.view.files) ? state.view.files.length : 0} 个文件` }),
+          el('span', { text: `${Array.isArray(state.view.files) ? state.view.files.length : '—'} 个文件` }),
         ),
       ),
       actions,
@@ -920,76 +1027,74 @@
 
   function renderScenesPanel(scenes) {
     const list = Array.isArray(scenes) ? scenes : [];
-    if (list.length === 0) return panel('场次', {}, emptyState('还没有场次', '10-script.json 的 scenes 为空或文件缺失。'));
+    if (list.length === 0) return panel('场次', {}, emptyState('还没有场次', '10-script.json 缺失或 scenes 为空。'));
     return panel(`场次（${list.length}）`, { className: 'panel-wide' },
-      dataTable(
-        ['#', '场景', '地点', '时间', '目标', '冲突', '价值转变', '预估', '节拍'],
+      dataTable(['序号', '场次', '地点', '时间', '目标', '冲突', '价值转变', '预估时长', '节拍'],
         list.map((scene, index) => [
           String(index + 1),
-          scene.scene_id || '—',
-          scene.location || '—',
-          scene.time || '—',
-          scene.goal || '—',
-          scene.conflict || '—',
-          scene.value_shift || '—',
-          fmtSec(scene.est_sec),
+          textZh(scene.scene_id),
+          textZh(scene.location),
+          textZh(scene.time),
+          textZh(scene.goal),
+          textZh(scene.conflict),
+          textZh(scene.value_shift),
+          isNum(scene.est_sec) ? `${scene.est_sec}s` : '—',
           Array.isArray(scene.beats) ? scene.beats.join(' / ') : '—',
         ]),
-        { className: 'table-scenes' },
-      ),
+        { className: 'table-scenes' }),
     );
   }
 
   function renderBudgetPanel(run, summary, brief, manifest) {
-    const budget = run.budget || summary.budget || {};
-    const cap = Number(budget.cap_cny ?? brief.budget_cny ?? 0);
-    const spent = Number(budget.spent_cny ?? 0);
-    const est = Number(budget.est_cny ?? 0);
-    const base = spent > 0 ? spent : est;
-    const ratio = cap > 0 ? Math.min(100, Math.round((base / cap) * 100)) : 0;
-    const stopLine = cap * 0.8;
-    const over = base > stopLine;
+    const budget = (run && run.budget) || (summary && summary.budget) || {};
+    const cap = isNum(budget.cap_cny) ? Number(budget.cap_cny) : null;
+    const spent = isNum(budget.spent_cny) ? Number(budget.spent_cny) : null;
+    const est = isNum(budget.est_cny) ? Number(budget.est_cny) : null;
+    const base = spent !== null ? spent : est;
+    const ratio = cap !== null && cap > 0 && base !== null ? Math.min(100, Math.round((base / cap) * 100)) : null;
+    const stopLine = cap !== null ? cap * 0.8 : null;
+    const over = base !== null && stopLine !== null && base > stopLine;
+    const bar = ratio === null
+      ? el('div', { class: 'budget-bar budget-bar-empty' }, el('div', { class: 'muted small', text: '预算数据缺失，无法估算占用比例' }))
+      : el('div', { class: 'budget-bar' },
+        el('div', { class: 'budget-fill' + (ratio >= 80 ? ' is-hot' : ''), attrs: { style: `width:${ratio}%` } }),
+        el('div', { class: 'budget-stop', attrs: { style: 'left:80%', title: '80% 熔断线' } }),
+      );
     return panel('预算与成本', {}, [
       el('div', { class: 'budget-line' },
         el('div', { class: 'budget-line-main' },
-          el('span', { class: 'budget-big', text: fmtCny(spent) }),
-          el('span', { class: 'muted', text: `/ 上限 ${fmtCny(cap)}` }),
+          el('span', { class: 'budget-big', text: cnyZh(spent) }),
+          el('span', { class: 'muted', text: ` / 预算上限 ${cnyZh(cap)}` }),
         ),
-        badge(over ? `超熔断线 ${fmtCny(stopLine)}` : `熔断线 ${fmtCny(stopLine)}`, over ? 'warn' : 'ok'),
+        stopLine === null ? badge('熔断线 —', 'muted') : badge(over ? `已超熔断线 ${cnyZh(stopLine)}` : `熔断线 ${cnyZh(stopLine)}`, over ? 'warn' : 'ok'),
       ),
-      el('div', { class: 'budget-bar' },
-        el('div', { class: 'budget-fill' + (ratio >= 80 ? ' is-hot' : ''), attrs: { style: `width:${ratio}%` } }),
-        el('div', { class: 'budget-stop', attrs: { style: 'left:80%', title: '80% 熔断线' } }),
-      ),
+      bar,
       kvRows([
-        ['实际消耗', fmtCny(spent)],
-        ['预估成本', fmtCny(est)],
-        ['dry_run', brief.dry_run ? '是（不真实扣费）' : '否'],
-        ['素材合计', manifest ? fmtCny(manifest.total_cost_cny) : '—'],
+        ['实际消耗', cnyZh(spent)],
+        ['预估成本', cnyZh(est)],
+        ['试运行', typeof brief.dry_run === 'boolean' ? (brief.dry_run ? '是（不真实扣费）' : '否') : '—'],
+        ['素材成本', manifest ? cnyZh(manifest.total_cost_cny) : '—'],
       ]),
-      el('p', { class: 'hint', text: '规则：预估/实际超过预算 80% 时 S3 停止新生成；dry_run 下只告警不熔断（实际成本 0）。' }),
+      el('p', { class: 'hint', text: '规则：预估或实际消耗超过预算 80% 时停止新生成；试运行只告警不熔断。' }),
     ]);
   }
 
-  function renderGatePanel(run, summary) {
-    const gate = run.gate || summary.gate || {};
-    const stages = run.stages || summary.stages || [];
-    const rows = Object.keys(GATE_LABEL).map((key) => {
-      const value = gate[key] ?? 'pending';
-      const tone = value === 'pass' ? 'ok' : value === 'revise' || value === 'blocked' ? 'warn' : value === 'fail' ? 'err' : 'muted';
-      return [GATE_LABEL[key], badge(String(value), tone)];
-    });
-    return panel('门禁与阶段', {}, [
-      el('div', { class: 'gate-table' }, rows.map((row) => el('div', { class: 'gate-table-row' }, el('span', { text: row[0] }), row[1]))),
-      stages.length > 0
-        ? el('div', { class: 'stage-detail' }, stages.map((stage) => el('div', { class: 'stage-detail-row' },
-          el('span', { class: `step-dot dot-${stage.status === 'done' ? 'ok' : stage.status === 'failed' ? 'err' : stage.status === 'skipped' ? 'muted' : 'warn'}`, attrs: { 'aria-hidden': 'true' } }),
-          el('span', { class: 'stage-detail-name', text: STAGE_LABEL[stage.id] || stage.id }),
-          badge(String(stage.status || 'pending'), stage.status === 'done' ? 'ok' : stage.status === 'failed' ? 'err' : 'muted'),
-          el('span', { class: 'stage-detail-note muted', text: stage.detail || stage.agent || '' }),
-        )))
-        : null,
-    ]);
+  function renderStagePanel(run, summary) {
+    const stages = currentStages();
+    return panel('阶段与门禁', {}, stages.length === 0
+      ? emptyState('还没有阶段记录', 'run.json 缺失或 stages 为空。')
+      : [
+        el('div', { class: 'stage-detail' }, stages.map((stage) => el('div', { class: 'stage-detail-row', attrs: { title: textZh(stage.detail, '') } },
+          el('span', { class: `step-dot dot-${statusTone(stage.status) === 'ok' ? 'ok' : statusTone(stage.status) === 'err' ? 'err' : statusTone(stage.status) === 'warn' ? 'warn' : 'muted'}`, attrs: { 'aria-hidden': 'true' } }),
+          el('span', { class: 'stage-detail-name', text: STAGE_LABELS[stage.id] || stage.id }),
+          badge(zh(STAGE_STATUS, stage.status), statusTone(stage.status)),
+          el('span', { class: 'stage-detail-note muted', text: textZh(stage.artifact, '') }),
+        ))),
+        el('div', { class: 'gate-table' }, currentGates().map((gate) => el('div', { class: 'gate-table-row', attrs: { title: `原始值：${gate.value}` } },
+          el('span', { text: GATE_LABELS[gate.key] || gate.key }),
+          badge(zh(GATE_VALUE, gate.value), statusTone(gate.value)),
+        ))),
+      ]);
   }
 
   function renderArtifactsPanel() {
@@ -1005,18 +1110,23 @@
     if (!summary || Object.keys(summary).length === 0) return el('div');
     const counts = summary.counts || {};
     const limits = Array.isArray(summary.known_limits) ? summary.known_limits : [];
+    const okText = typeof summary.ok === 'boolean' ? (summary.ok ? '通过' : '未通过') : '—';
     return panel('终态摘要（99-summary.json）', {}, [
       el('div', { class: 'chips' },
-        badge(`ok=${summary.ok}`, summary.ok ? 'ok' : 'warn'),
-        badge(`verdict=${summary.verdict || '—'}`, summary.verdict === 'pass' ? 'ok' : 'warn'),
-        badge(`场景 ${fmtNum(counts.scenes)}`, 'muted'),
-        badge(`镜头 ${fmtNum(counts.shots)}`, 'muted'),
-        badge(`失败 ${fmtNum(counts.shots_failed)}`, Number(counts.shots_failed) > 0 ? 'err' : 'muted'),
+        badge(`总结论：${okText}`, summary.ok === true ? 'ok' : summary.ok === false ? 'warn' : 'muted'),
+        badge(`自检结论：${zh(VERDICT, summary.verdict)}`, statusTone(summary.verdict), rawTitle(VERDICT, summary.verdict)),
+        badge(`场景 ${numZh(counts.scenes)}`, 'muted'),
+        badge(`镜头 ${numZh(counts.shots)}`, 'muted'),
+        badge(`失败镜头 ${numZh(counts.shots_failed)}`, isNum(counts.shots_failed) && counts.shots_failed > 0 ? 'err' : 'muted'),
       ),
       limits.length > 0
         ? el('details', { class: 'details' },
           el('summary', { text: `已知限制（${limits.length}）` }),
-          el('ul', { class: 'bullets' }, limits.map((limit) => el('li', { text: limit }))),
+          el('ul', { class: 'bullets' }, limits.map((limit) => {
+            const node = el('li', { text: proseZh(limit) });
+            node.title = String(limit);
+            return node;
+          })),
         )
         : null,
     ]);
@@ -1024,31 +1134,39 @@
 
   /* ---------------------------------------------------------------- Tab：分镜预览 */
 
+  function shotList() {
+    const view = state.view;
+    return (view.shots && Array.isArray(view.shots.list)) ? view.shots.list : [];
+  }
+
+  function manifestMap() {
+    const manifest = state.view.manifest;
+    return new Map(((manifest && manifest.shots) || []).map((shot) => [shot.shot_id, shot]));
+  }
+
   function renderShots() {
     const view = state.view;
-    const shots = (view.shots && Array.isArray(view.shots.list)) ? view.shots.list : [];
-    const manifest = view.manifest || null;
-    const manifestMap = new Map(((manifest && manifest.shots) || []).map((shot) => [shot.shot_id, shot]));
+    const shots = shotList();
+    const byId = manifestMap();
     const videos = view.videos || {};
-    const dryRun = Boolean((view.brief && view.brief.dry_run) || (manifest && manifest.dry_run));
-
+    const dryRun = Boolean(view.brief && view.brief.dry_run);
     const wrap = el('div', { class: 'tab-body' });
-    const scenes = [...new Set(shots.map((shot) => shot.scene_id).filter(Boolean))].sort();
-    const statuses = ['ok', 'mock', 'failed'];
 
+    const scenes = [...new Set(shots.map((shot) => shot.scene_id).filter(Boolean))].sort();
+    const statuses = [...new Set(shots.map((shot) => (byId.get(shot.shot_id) || {}).status).filter(Boolean))];
     const sceneCounts = { all: shots.length };
     for (const scene of scenes) sceneCounts[scene] = shots.filter((shot) => shot.scene_id === scene).length;
     const statusCounts = { all: shots.length };
-    for (const status of statuses) statusCounts[status] = shots.filter((shot) => (manifestMap.get(shot.shot_id) || {}).status === status).length;
+    for (const status of statuses) statusCounts[status] = shots.filter((shot) => (byId.get(shot.shot_id) || {}).status === status).length;
 
     const filtered = shots.filter((shot) => {
-      const status = (manifestMap.get(shot.shot_id) || {}).status;
+      const status = (byId.get(shot.shot_id) || {}).status;
       if (state.sceneFilter !== 'all' && shot.scene_id !== state.sceneFilter) return false;
       if (state.shotStatus !== 'all' && status !== state.shotStatus) return false;
       return true;
     });
 
-    const toolbar = el('div', { class: 'toolbar' },
+    wrap.appendChild(el('div', { class: 'toolbar' },
       el('div', { class: 'toolbar-group' },
         el('span', { class: 'toolbar-label', text: '场景' }),
         chips([{ value: 'all', label: '全部' }, ...scenes.map((scene) => ({ value: scene, label: scene }))], state.sceneFilter, (value) => {
@@ -1058,99 +1176,91 @@
       ),
       el('div', { class: 'toolbar-group' },
         el('span', { class: 'toolbar-label', text: '状态' }),
-        chips([{ value: 'all', label: '全部' }, ...statuses.map((status) => ({ value: status, label: status }))], state.shotStatus, (value) => {
+        chips([{ value: 'all', label: '全部' }, ...statuses.map((status) => ({ value: status, label: zh(SHOT_STATUS, status) }))], state.shotStatus, (value) => {
           state.shotStatus = value;
           renderContent();
         }, statusCounts),
       ),
       el('div', { class: 'toolbar-info' },
         el('span', { class: 'muted', text: `${filtered.length} / ${shots.length} 镜` }),
-        dryRun ? badge('dry_run：无真实 mp4，显示占位与生成命令', 'info') : null,
+        dryRun ? badge('试运行：无真实视频，展示占位与生成命令', 'info') : null,
       ),
-    );
-    wrap.appendChild(toolbar);
+    ));
 
     if (shots.length === 0) {
-      wrap.appendChild(emptyState('还没有分镜', '20-shots.json 缺失或为空。先跑 S2 分镜阶段，或在 runs/<runId>/20-shots/ 放 scene-*.json。', [
-        el('button', { class: 'primary-btn', attrs: { type: 'button' }, text: '给 Agent 提建议', onclick: () => openSuggestion({ scope: 'run' }) }),
+      wrap.appendChild(emptyState('还没有分镜', '20-shots.json 缺失或为空。先跑 S2 分镜阶段，或在 20-shots/ 放分镜文件。', isReadonly() ? [] : [
+        el('button', { class: 'primary-btn', attrs: { type: 'button' }, text: '给 智能体 提建议', onclick: () => openSuggestion({ scope: 'run' }) }),
       ]));
       return wrap;
     }
 
     const grid = el('div', { class: 'shot-grid' });
-    for (const shot of filtered) {
-      grid.appendChild(renderShotCard(shot, manifestMap.get(shot.shot_id), videos[shot.shot_id], dryRun));
-    }
+    for (const shot of filtered) grid.appendChild(renderShotCard(shot, byId.get(shot.shot_id), videos[shot.shot_id], dryRun));
     wrap.appendChild(grid);
     return wrap;
   }
 
   function renderShotCard(shot, manifestShot, videoUrl, dryRun) {
+    const readonly = isReadonly();
     const status = (manifestShot && manifestShot.status) || null;
-    const statusTone = status === 'ok' ? 'ok' : status === 'mock' ? 'info' : status === 'failed' ? 'err' : 'muted';
     const cost = manifestShot ? manifestShot.cost_cny : shot.est_cost_cny;
-    const commandHint = manifestShot && manifestShot.command_hint;
+    const commandHint = manifestShot && typeof manifestShot.command_hint === 'string' ? manifestShot.command_hint : null;
     const outputPath = (manifestShot && manifestShot.output_path) || '';
 
     const media = videoUrl
       ? el('video', { class: 'shot-video', attrs: { controls: true, preload: 'metadata', playsinline: true, src: videoUrl } })
       : el('div', { class: 'shot-placeholder' },
         el('div', { class: 'shot-placeholder-icon', text: '🎬' }),
-        el('div', { class: 'shot-placeholder-title', text: dryRun ? 'dry_run 占位 · 未生成 mp4' : '尚未生成视频' }),
-        el('div', { class: 'shot-placeholder-path', text: outputPath ? clip(outputPath, 58) : 'output_path 缺失' }),
+        el('div', { class: 'shot-placeholder-title', text: dryRun ? '试运行占位 · 未生成视频文件' : '尚未生成视频' }),
+        el('div', { class: 'shot-placeholder-path', text: outputPath ? String(outputPath) : '输出路径缺失' }),
         commandHint
           ? el('details', { class: 'shot-cmd' },
             el('summary', { text: '生成命令' }),
             el('pre', { class: 'code-block', text: commandHint }),
-            el('button', {
-              class: 'link-btn',
-              attrs: { type: 'button' },
-              text: '复制命令',
-              onclick: (event) => {
-                event.stopPropagation();
-                copyText(commandHint, `已复制 ${shot.shot_id} 的生成命令`);
-              },
-            }),
+            el('button', { class: 'link-btn', attrs: { type: 'button' }, text: '复制命令', onclick: (event) => {
+              event.stopPropagation();
+              copyText(commandHint, `已复制 ${shot.shot_id} 的生成命令`);
+            } }),
           )
-          : el('div', { class: 'muted small', text: 'manifest.command 缺失' }),
+          : el('div', { class: 'muted small', text: '生成命令缺失' }),
       );
 
     const metaBits = [];
-    if (shot.camera) metaBits.push(`运镜 ${shot.camera}`);
+    if (shot.camera) metaBits.push(`运镜：${shot.camera}`);
     if (shot.dialogue) metaBits.push(`台词：${shot.dialogue}`);
     if (shot.sfx) metaBits.push(`音效：${shot.sfx}`);
-    if (shot.bgm_mood) metaBits.push(`BGM：${shot.bgm_mood}`);
+    if (shot.bgm_mood) metaBits.push(`配乐：${shot.bgm_mood}`);
     if (shot.first_frame && shot.first_frame.required) metaBits.push('首帧必填');
 
     return el('article', { class: 'shot-card', dataset: { shotId: shot.shot_id } },
       el('header', { class: 'shot-head' },
         el('div', { class: 'shot-head-main' },
-          el('span', { class: 'shot-id', text: shot.shot_id || '—' }),
+          el('span', { class: 'shot-id', text: textZh(shot.shot_id) }),
           shot.scene_id ? badge(shot.scene_id, 'muted') : null,
-          status ? badge(status, statusTone) : badge('待补齐', 'muted'),
+          status ? badge(zh(SHOT_STATUS, status), statusTone(status), `原始值：${status}`) : badge('待补齐', 'muted'),
         ),
         el('div', { class: 'shot-head-meta' },
-          el('span', { text: fmtSec(shot.duration_sec) }),
+          el('span', { text: isNum(shot.duration_sec) ? `${shot.duration_sec}s` : '时长 —' }),
           el('span', { text: '·' }),
-          el('span', { text: shot.shot_size || '—' }),
+          el('span', { text: textZh(shot.shot_size) }),
           el('span', { text: '·' }),
-          el('span', { text: shot.model_hint || '—' }),
+          el('span', { text: zh(MODEL_HINT, shot.model_hint), attrs: { title: shot.model_hint ? `原始值：${shot.model_hint}` : '' } }),
         ),
       ),
       media,
       el('div', { class: 'shot-body' },
-        el('p', { class: 'shot-prompt', text: shot.prompt_zh || '（prompt_zh 缺失）', attrs: { title: shot.prompt_zh || '' } }),
+        el('p', { class: 'shot-prompt', text: textZh(shot.prompt_zh, '（画面提示词缺失）'), attrs: { title: textZh(shot.prompt_zh, '') } }),
         el('div', { class: 'shot-meta', text: metaBits.join('  ｜  ') || '—' }),
         shot.prompt_en ? el('details', { class: 'shot-en' }, el('summary', { text: '英文提示词' }), el('pre', { class: 'code-block', text: shot.prompt_en })) : null,
       ),
       el('footer', { class: 'shot-foot' },
         el('div', { class: 'shot-cost' },
           el('span', { class: 'muted', text: '成本' }),
-          el('b', { text: fmtCny(cost) }),
+          el('b', { text: cnyZh(cost) }),
           manifestShot && manifestShot.model ? el('span', { class: 'muted small', text: manifestShot.model }) : null,
         ),
         el('div', { class: 'shot-actions' },
-          el('button', { class: 'ghost-btn small-btn', attrs: { type: 'button' }, text: '提建议', onclick: () => openSuggestion({ scope: 'shot', shot_id: shot.shot_id }) }),
+          readonly ? null : el('button', { class: 'ghost-btn small-btn', attrs: { type: 'button' }, text: '提建议', onclick: () => openSuggestion({ scope: 'shot', shot_id: shot.shot_id }) }),
           shot.scene_id ? el('a', { class: 'link-btn', href: fileUrl(`20-shots/scene-${shot.scene_id}.json`), target: '_blank', rel: 'noopener', text: '分镜文件' }) : null,
         ),
       ),
@@ -1164,86 +1274,76 @@
     const review = view.review || {};
     const wrap = el('div', { class: 'tab-body' });
     if (!review || Object.keys(review).length === 0) {
-      wrap.appendChild(emptyState('还没有自检结果', '40-review/review.json 缺失：先跑 S4 内容自检，再回来看四分数与 issues。', [
+      wrap.appendChild(emptyState('还没有自检结果', '40-review/review.json 缺失：先跑 S4 内容自检。', isReadonly() ? [] : [
         el('button', { class: 'primary-btn', attrs: { type: 'button' }, text: '让 AI 检查本轮', onclick: (event) => requestAiReview(event.currentTarget) }),
       ]));
       return wrap;
     }
 
     const scores = review.scores || {};
-    const verdict = review.verdict || '—';
+    const verdict = review.verdict || null;
     const issues = Array.isArray(review.issues) ? review.issues : [];
     const regen = Array.isArray(review.regen_shots) ? review.regen_shots : [];
     const blocking = Array.isArray(review.blocking) ? review.blocking : [];
     const severityCounts = { all: issues.length };
-    for (const severity of SEVERITIES) severityCounts[severity] = issues.filter((issue) => issue && issue.severity === severity).length;
+    for (const severity of Object.keys(SEVERITY)) severityCounts[severity] = issues.filter((issue) => issue && issue.severity === severity).length;
+    const presentSeverities = Object.keys(SEVERITY).filter((severity) => severityCounts[severity] > 0);
     const filteredIssues = state.severity === 'all' ? issues : issues.filter((issue) => issue && issue.severity === state.severity);
 
-    const head = el('div', { class: 'review-head' },
+    wrap.appendChild(el('div', { class: 'review-head' },
       el('div', { class: 'review-head-main' },
-        badge(verdict === 'pass' ? '✓ PASS' : `! ${String(verdict).toUpperCase()}`, verdict === 'pass' ? 'ok' : 'warn'),
-        el('span', { class: 'muted', text: `第 ${review.review_round || '—'} 轮 · ${review.mode || '—'} · ${review.reviewed_at ? fmtTimeFull(review.reviewed_at) : '未记录时间'}` }),
+        badge(`自检结论：${zh(VERDICT, verdict)}`, statusTone(verdict), rawTitle(VERDICT, verdict)),
+        el('span', { class: 'muted', text: `第 ${numZh(review.review_round)} 轮 · ${zh(REVIEW_MODE, review.mode)} · 评审时间 ${fmtTimeFull(review.reviewed_at)}` }),
       ),
       el('div', { class: 'review-head-actions' },
-        el('button', {
-          class: 'primary-btn',
-          attrs: { type: 'button' },
-          text: '让 AI 检查本轮',
-          onclick: (event) => requestAiReview(event.currentTarget),
-        }),
+        isReadonly() ? badge('示例批次 · 只读', 'warn') : el('button', { class: 'primary-btn', attrs: { type: 'button' }, text: '让 AI 检查本轮', onclick: (event) => requestAiReview(event.currentTarget) }),
         fileLink('40-review/summary.md', '汇总报告'),
       ),
-    );
-    wrap.appendChild(head);
+    ));
 
     const scoreGrid = el('div', { class: 'score-grid' });
-    for (const key of ['story', 'visual', 'compliance', 'publish_ready']) {
-      const value = Number(scores[key]);
-      const has = Number.isFinite(value);
-      const pct = has ? Math.max(0, Math.min(100, (value / 10) * 100)) : 0;
-      const low = !has || value < 6;
-      const label = { story: '故事 story', visual: '画面 visual', compliance: '合规 compliance', publish_ready: '可发布 publish_ready' }[key];
+    for (const key of Object.keys(SCORE_LABELS)) {
+      const value = isNum(scores[key]) ? Number(scores[key]) : null;
+      const pct = value === null ? 0 : Math.max(0, Math.min(100, (value / 10) * 100));
+      const low = value === null || value < 6;
       scoreGrid.appendChild(el('div', { class: `score-card${low ? ' score-low' : ''}` },
         el('div', { class: 'score-head' },
-          el('span', { class: 'score-name', text: label }),
-          el('span', { class: 'score-num', text: has ? `${value}` : '—' }),
-          badge(low ? '< 6 不过门' : '≥ 6 通过', low ? 'err' : 'ok'),
+          el('span', { class: 'score-name', text: SCORE_LABELS[key], attrs: { title: `字段名：${key}` } }),
+          el('span', { class: 'score-num', text: value === null ? '—' : String(value) }),
+          badge(value === null ? '未评分' : low ? '低于 6 分' : '不低于 6 分', value === null ? 'muted' : low ? 'err' : 'ok'),
         ),
         el('div', { class: 'score-track' }, el('div', { class: 'score-fill', attrs: { style: `width:${pct}%` } })),
-        el('div', { class: 'score-foot muted small', text: has ? `${value} / 10` : '未评分' }),
+        el('div', { class: 'score-foot muted small', text: value === null ? '—' : `${value} / 10` }),
       ));
     }
     wrap.appendChild(scoreGrid);
 
     if (blocking.length > 0) {
-      wrap.appendChild(panel(`blocking（${blocking.length}）`, {},
-        el('ol', { class: 'bullets blocking-list' }, blocking.map((item) => el('li', { text: item }))),
-      ));
+      wrap.appendChild(panel(`阻断项（${blocking.length}）`, {}, el('ol', { class: 'bullets blocking-list' }, blocking.map((item) => {
+        const node = el('li', { text: proseZh(item) });
+        node.title = `原文：${String(item)}`;
+        return node;
+      }))));
     }
-
     if (regen.length > 0) {
-      wrap.appendChild(panel('regen_shots（需回灌 S3 重出）', {},
-        el('div', { class: 'chips' }, regen.map((shotId) => badge(shotId, 'warn'))),
-      ));
+      wrap.appendChild(panel('需重出镜头', {}, el('div', { class: 'chips' }, regen.map((shotId) => badge(shotId, 'warn')))));
     }
 
-    wrap.appendChild(panel(`issues（${filteredIssues.length} / ${issues.length}）`, {
+    wrap.appendChild(panel(`问题清单（${filteredIssues.length} / ${issues.length}）`, {
       tools: [
-        chips([{ value: 'all', label: '全部' }, ...SEVERITIES.map((severity) => ({ value: severity, label: SEVERITY_LABEL[severity] }))], state.severity, (value) => {
+        chips([{ value: 'all', label: '全部' }, ...presentSeverities.map((severity) => ({ value: severity, label: zh(SEVERITY, severity) }))], state.severity, (value) => {
           state.severity = value;
           renderContent();
         }, severityCounts),
       ],
-    },
-    filteredIssues.length > 0
+    }, filteredIssues.length > 0
       ? el('div', { class: 'issue-list' }, filteredIssues.map((issue) => renderIssue(issue)))
-      : emptyState('该 severity 下没有问题', '换一个过滤条件看看。'),
-    ));
+      : emptyState('该级别下没有问题', '换一个筛选条件看看。')));
 
     wrap.appendChild(el('div', { class: 'panel-links' },
-      fileLink('40-review/story.md', 'story.md'),
-      fileLink('40-review/visual.md', 'visual.md'),
-      fileLink('40-review/platform.md', 'platform.md'),
+      fileLink('40-review/story.md', '故事报告'),
+      fileLink('40-review/visual.md', '画面报告'),
+      fileLink('40-review/platform.md', '平台报告'),
       fileLink('40-review/review.json', 'review.json'),
     ));
     return wrap;
@@ -1251,25 +1351,25 @@
 
   function renderIssue(issue) {
     const severity = issue && issue.severity ? issue.severity : 'low';
-    const tone = severity === 'high' ? 'err' : severity === 'medium' ? 'warn' : 'muted';
     return el('article', { class: `issue-row issue-${severity}` },
       el('header', { class: 'issue-head' },
-        badge(severity, tone),
-        el('span', { class: 'issue-shot', text: issue && issue.shot_id ? issue.shot_id : 'global' }),
-        el('span', { class: 'issue-text', text: (issue && issue.issue) || '（无描述）', attrs: { title: (issue && issue.issue) || '' } }),
+        badge(zh(SEVERITY, severity), statusTone(severity), `原始值：${severity}`),
+        el('span', { class: 'issue-shot', text: textZh(issue && issue.shot_id, '全局') }),
+        el('span', { class: 'issue-text', text: proseZh(textZh(issue && issue.issue, '（无描述）')), attrs: { title: textZh(issue && issue.issue, '') } }),
       ),
-      issue && issue.fix ? el('div', { class: 'issue-fix' }, el('span', { class: 'muted', text: '改法：' }), el('span', { text: issue.fix })) : null,
+      issue && issue.fix ? el('div', { class: 'issue-fix', attrs: { title: String(issue.fix) } }, el('span', { class: 'muted', text: '改法：' }), el('span', { text: proseZh(issue.fix) })) : null,
     );
   }
 
   async function requestAiReview(button) {
+    if (isReadonly()) {
+      toast('示例批次只读，不能发起 AI 检查', 'warn');
+      return;
+    }
     if (!state.currentId) return;
     await runWrite(button, '提交中…', async () => {
-      const data = await api(`/api/runs/${encodeURIComponent(state.currentId)}/ai-review`, {
-        method: 'POST',
-        body: { target: { scope: 'run' } },
-      });
-      toast(`已入队：${data.action ? data.action.id : 'AI 检查请求'}（Agent 用 actions.mjs list 领取）`, 'ok', 6000);
+      const data = await api(`/api/runs/${encodeURIComponent(state.currentId)}/ai-review`, { method: 'POST', body: { target: { scope: 'run' } } });
+      toast(`已入队：${data.action ? data.action.id : 'AI 检查请求'}（智能体 用 actions.mjs list 领取）`, 'ok', 6000);
     });
   }
 
@@ -1278,9 +1378,7 @@
   function renderProposals() {
     const view = state.view;
     const wrap = el('div', { class: 'tab-body' });
-    const proposals = (view.workbench && view.workbench.proposals && Array.isArray(view.workbench.proposals.items))
-      ? view.workbench.proposals.items
-      : [];
+    const proposals = (view.workbench && view.workbench.proposals && Array.isArray(view.workbench.proposals.items)) ? view.workbench.proposals.items : [];
     const counts = { all: proposals.length, proposed: 0, approved: 0, rejected: 0, applied: 0 };
     for (const item of proposals) if (Object.prototype.hasOwnProperty.call(counts, item.status)) counts[item.status] += 1;
     const filtered = state.proposalFilter === 'all' ? proposals : proposals.filter((item) => item.status === state.proposalFilter);
@@ -1288,31 +1386,19 @@
     wrap.appendChild(el('div', { class: 'toolbar' },
       el('div', { class: 'toolbar-group' },
         el('span', { class: 'toolbar-label', text: '状态' }),
-        chips(
-          [{ value: 'all', label: '全部' }, { value: 'proposed', label: '待复核' }, { value: 'approved', label: '已通过' }, { value: 'rejected', label: '已驳回' }, { value: 'applied', label: '已应用' }],
-          state.proposalFilter,
-          (value) => {
-            state.proposalFilter = value;
-            renderContent();
-          },
-          counts,
-        ),
+        chips([{ value: 'all', label: '全部' }, { value: 'proposed', label: '待复核' }, { value: 'approved', label: '已通过' }, { value: 'rejected', label: '已驳回' }, { value: 'applied', label: '已应用' }], state.proposalFilter, (value) => {
+          state.proposalFilter = value;
+          renderContent();
+        }, counts),
       ),
       el('div', { class: 'toolbar-info' },
-        view.workbench && view.workbench.proposals && view.workbench.proposals.updated_at
-          ? el('span', { class: 'muted', text: `更新 ${fmtTime(view.workbench.proposals.updated_at)}` })
-          : null,
-        el('button', {
-          class: 'ghost-btn small-btn',
-          attrs: { type: 'button' },
-          text: '让 AI 检查本轮',
-          onclick: (event) => requestAiReview(event.currentTarget),
-        }),
+        view.workbench && view.workbench.proposals && view.workbench.proposals.updated_at ? el('span', { class: 'muted', text: `更新 ${fmtTime(view.workbench.proposals.updated_at)}` }) : null,
+        isReadonly() ? badge('示例批次 · 只读', 'warn') : el('button', { class: 'ghost-btn small-btn', attrs: { type: 'button' }, text: '让 AI 检查本轮', onclick: (event) => requestAiReview(event.currentTarget) }),
       ),
     ));
 
     if (proposals.length === 0) {
-      wrap.appendChild(emptyState('还没有优化提案', '点「让 AI 检查本轮」后，Agent 会读 review.json + manifest.json 产出提案；也可用 actions.mjs propose 直接写入。', [
+      wrap.appendChild(emptyState('还没有优化建议', isReadonly() ? '示例批次只读，不提供优化建议队列。' : '点「让 AI 检查本轮」后，智能体 会读自检报告产出建议；也可用 actions.mjs propose 直接写入。', isReadonly() ? [] : [
         el('button', { class: 'primary-btn', attrs: { type: 'button' }, text: '让 AI 检查本轮', onclick: (event) => requestAiReview(event.currentTarget) }),
       ]));
       return wrap;
@@ -1321,23 +1407,23 @@
     const grid = el('div', { class: 'proposal-grid' });
     for (const item of filtered) grid.appendChild(renderProposalCard(item));
     wrap.appendChild(grid);
-    if (filtered.length === 0) wrap.appendChild(emptyState('该状态下没有提案', '换一个过滤条件看看。'));
+    if (filtered.length === 0) wrap.appendChild(emptyState('该状态下没有建议', '换一个筛选条件看看。'));
     return wrap;
   }
 
   function renderProposalCard(item) {
-    const status = PROPOSAL_STATUS[item.status] || PROPOSAL_STATUS.proposed;
+    const statusText = zh(PROPOSAL_STATUS, item.status);
     const riskTone = item.risk === 'high' ? 'err' : item.risk === 'medium' ? 'warn' : 'muted';
+    const riskText = { high: '高', medium: '中', low: '低' }[item.risk] || '—';
     const patch = item.patch && typeof item.patch === 'object' ? item.patch : {};
     const patchLines = [];
-
     if (Array.isArray(patch.prompt_replace)) {
       for (const replacement of patch.prompt_replace) {
         if (!replacement || typeof replacement !== 'object') continue;
         patchLines.push(el('div', { class: 'patch-line' },
-          el('span', { class: 'patch-from', text: replacement.from || '' }),
+          el('span', { class: 'patch-from', text: textZh(replacement.from, '') }),
           el('span', { class: 'patch-arrow', text: '→' }),
-          el('span', { class: 'patch-to', text: replacement.to || '' }),
+          el('span', { class: 'patch-to', text: textZh(replacement.to, '') }),
         ));
       }
     }
@@ -1349,46 +1435,40 @@
       el('header', { class: 'proposal-head' },
         el('div', { class: 'proposal-head-main' },
           el('span', { class: 'proposal-id', text: item.id }),
-          badge(status.text, status.tone),
-          item.shot_id ? badge(item.shot_id, 'muted') : badge(item.scope || 'run', 'muted'),
-          badge(PROPOSAL_ACTION[item.action] || item.action || '—', 'info'),
-          badge(`风险 ${item.risk || '—'}`, riskTone),
+          badge(statusText, statusTone(item.status), `原始值：${item.status}`),
+          item.shot_id ? badge(item.shot_id, 'muted') : badge('整个批次', 'muted'),
+          badge(zh(PROPOSAL_ACTION, item.action), 'info', `原始值：${item.action}`),
+          badge(`风险 ${riskText}`, riskTone, `原始值：${item.risk}`),
         ),
-        el('div', { class: 'proposal-cost' }, el('span', { class: 'muted', text: '预估成本' }), el('b', { text: fmtCny(item.cost_cny) })),
+        el('div', { class: 'proposal-cost' }, el('span', { class: 'muted', text: '预估成本' }), el('b', { text: cnyZh(item.cost_cny) })),
       ),
-      el('h4', { class: 'proposal-title', text: item.title || '未命名提案' }),
-      el('div', { class: 'proposal-section' }, el('span', { class: 'proposal-label', text: '诊断' }), el('p', { text: item.diagnosis || '（无）' })),
-      el('div', { class: 'proposal-section' }, el('span', { class: 'proposal-label', text: '改法' }), el('div', { class: 'patch' }, patchLines.length > 0 ? patchLines : el('p', { class: 'muted', text: '（未给出结构化 patch）' }))),
-      el('div', { class: 'proposal-section' }, el('span', { class: 'proposal-label', text: '预期收益' }), el('p', { text: item.expected_gain || '（无）' })),
-      item.decided_at
-        ? el('div', { class: 'proposal-decision muted small', text: `决策：${item.status} @ ${fmtTime(item.decided_at)}${item.decision_note ? ` · ${item.decision_note}` : ''}` })
-        : null,
+      el('h4', { class: 'proposal-title', text: textZh(item.title, '未命名建议') }),
+      el('div', { class: 'proposal-section' }, el('span', { class: 'proposal-label', text: '诊断' }), el('p', { text: proseZh(textZh(item.diagnosis, '（无）')), attrs: { title: textZh(item.diagnosis, '') } })),
+      el('div', { class: 'proposal-section' }, el('span', { class: 'proposal-label', text: '改法' }), el('div', { class: 'patch' }, patchLines.length > 0 ? patchLines : el('p', { class: 'muted', text: '（未给出结构化改法）' }))),
+      el('div', { class: 'proposal-section' }, el('span', { class: 'proposal-label', text: '预期收益' }), el('p', { text: proseZh(textZh(item.expected_gain, '（无）')), attrs: { title: textZh(item.expected_gain, '') } })),
+      item.decided_at ? el('div', { class: 'proposal-decision muted small', text: `决策：${statusText} · ${fmtTime(item.decided_at)}${item.decision_note ? ` · ${item.decision_note}` : ''}` }) : null,
       el('footer', { class: 'proposal-foot' },
-        item.status === 'proposed'
+        item.status === 'proposed' && !isReadonly()
           ? [
             el('button', { class: 'primary-btn small-btn', attrs: { type: 'button' }, text: '通过', onclick: (event) => decideProposal(event.currentTarget, item, 'approve') }),
             el('button', { class: 'danger-btn small-btn', attrs: { type: 'button' }, text: '驳回', onclick: (event) => decideProposal(event.currentTarget, item, 'reject') }),
           ]
-          : el('span', { class: 'muted small', text: '已决策，等待 Agent 执行后回写 applied' }),
+          : el('span', { class: 'muted small', text: isReadonly() ? '示例批次只读' : '已决策，等待 智能体 执行后回写' }),
         el('span', { class: 'muted small', text: item.created_at ? `创建 ${fmtTime(item.created_at)}` : '' }),
       ),
     );
   }
 
   async function decideProposal(button, item, decision) {
+    if (isReadonly()) {
+      toast('示例批次只读，不能决策建议', 'warn');
+      return;
+    }
     if (!state.currentId) return;
     const note = decision === 'approve' ? '工作台通过（人工复核）' : '工作台驳回（人工复核）';
     await runWrite(button, decision === 'approve' ? '通过中…' : '驳回中…', async () => {
-      const data = await api(`/api/runs/${encodeURIComponent(state.currentId)}/proposals/${encodeURIComponent(item.id)}/decision`, {
-        method: 'POST',
-        body: { decision, note },
-      });
-      toast(
-        decision === 'approve'
-          ? `已通过 ${item.id}${data.action ? `，已入队 ${data.action.id}` : ''}`
-          : `已驳回 ${item.id}`,
-        decision === 'approve' ? 'ok' : 'info',
-      );
+      const data = await api(`/api/runs/${encodeURIComponent(state.currentId)}/proposals/${encodeURIComponent(item.id)}/decision`, { method: 'POST', body: { decision, note } });
+      toast(decision === 'approve' ? `已通过 ${item.id}${data.action ? `，已入队 ${data.action.id}` : ''}` : `已驳回 ${item.id}`, decision === 'approve' ? 'ok' : 'info');
     });
   }
 
@@ -1399,42 +1479,38 @@
     const publish = view.publish;
     const wrap = el('div', { class: 'tab-body' });
     if (!publish) {
-      const gate = (view.run && view.run.gate) || (view.summary && view.summary.gate) || {};
-      const g5 = gate.G5_publish || 'pending';
-      wrap.appendChild(emptyState(
-        'S5 发布包未产出',
-        `50-publish/publish.json 不存在（gate G5_publish=${g5}）。按契约，S4 判 revise 时发布阶段不执行；等自检通过后重跑 S5 再回来看。`,
-        [
-          el('button', { class: 'primary-btn', attrs: { type: 'button' }, text: '让 AI 检查本轮', onclick: (event) => requestAiReview(event.currentTarget) }),
-          fileLink('50-publish/publish.md', '查看 publish.md'),
-        ],
-      ));
+      const publishGate = currentGates().find((gate) => gate.key === 'G5_publish');
+      const gateText = publishGate ? `${GATE_LABELS[publishGate.key] || publishGate.key}：${zh(GATE_VALUE, publishGate.value)}` : '未记录';
+      wrap.appendChild(emptyState('发布包未产出', `50-publish/publish.json 不存在（${gateText}）。按契约，自检未通过时发布阶段不执行；等自检通过后重跑 S5。`, isReadonly() ? [] : [
+        el('button', { class: 'primary-btn', attrs: { type: 'button' }, text: '让 AI 检查本轮', onclick: (event) => requestAiReview(event.currentTarget) }),
+        fileLink('50-publish/publish.md', '查看发布文档'),
+      ]));
       return wrap;
     }
 
     wrap.appendChild(panel('发布包（50-publish/publish.json）', {
-      tools: [badge(`status: ${publish.status || '—'}`, publish.status === 'ready' ? 'ok' : 'warn'), badge(`平台 ${publish.platform || '—'}`, 'muted')],
+      tools: [badge(`状态：${zh(PUBLISH_STATUS, publish.status)}`, statusTone(publish.status), `原始值：${publish.status}`), badge(`平台 ${textZh(publish.platform)}`, 'muted')],
     },
     el('div', { class: 'publish-grid' },
       el('div', { class: 'publish-block' },
         el('h4', { class: 'block-title', text: '标题候选' }),
-        el('ol', { class: 'bullets' }, (Array.isArray(publish.title_options) ? publish.title_options : []).map((title) => el('li', { text: title }))),
+        el('ol', { class: 'bullets' }, (Array.isArray(publish.title_options) ? publish.title_options : []).map((title) => el('li', { text: String(title) }))),
         el('h4', { class: 'block-title', text: '发布文案' }),
-        el('p', { class: 'publish-desc', text: publish.description || '（无）' }),
-        el('div', { class: 'chips' }, (Array.isArray(publish.hashtags) ? publish.hashtags : []).map((tag) => badge(tag, 'info'))),
+        el('p', { class: 'publish-desc', text: textZh(publish.description, '（无）') }),
+        el('div', { class: 'chips' }, (Array.isArray(publish.hashtags) ? publish.hashtags : []).map((tag) => badge(String(tag), 'info'))),
       ),
       el('div', { class: 'publish-block' },
         el('h4', { class: 'block-title', text: '封面' }),
         kvRows([
           ['封面大字', publish.cover && publish.cover.text],
-          ['提示词', publish.cover && publish.cover.prompt],
+          ['封面提示词', publish.cover && publish.cover.prompt],
           ['建议发布时间', publish.best_time],
-          ['时长', fmtSec(publish.duration_sec)],
+          ['时长', isNum(publish.duration_sec) ? `${publish.duration_sec}s` : '—'],
         ]),
       ),
     ),
-    el('h4', { class: 'block-title', text: '发布前 checklist' }),
-    dataTable(['检查项', '状态'], (Array.isArray(publish.checklist) ? publish.checklist : []).map((item) => [item.item || '—', badge(item.ok === true ? 'ok' : 'FAIL', item.ok === true ? 'ok' : 'err')])),
+    el('h4', { class: 'block-title', text: '发布前检查清单' }),
+    dataTable(['检查项', '结果'], (Array.isArray(publish.checklist) ? publish.checklist : []).map((item) => [textZh(item.item), badge(item.ok === true ? '通过' : '未通过', item.ok === true ? 'ok' : 'err')])),
     el('div', { class: 'panel-links' },
       fileLink('50-publish/publish.md', 'publish.md'),
       fileLink('50-publish/publish.json', 'publish.json'),
@@ -1448,84 +1524,58 @@
   function renderLog() {
     const view = state.view;
     const wrap = el('div', { class: 'tab-body' });
-    const queue = (view.workbench && view.workbench.queue) || { actions: [], updated_at: null };
+    const queue = (view.workbench && view.workbench.queue) || { actions: [], updated_at: null, exists: false };
     const actions = Array.isArray(queue.actions) ? [...queue.actions] : [];
     actions.sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
     const history = (view.workbench && Array.isArray(view.workbench.history)) ? view.workbench.history : [];
-    // 注意：actions.mjs 的 --run 要的是 run 目录名（/api/runs 的 id），不是 00-brief.json 的 runId。
-    const cliRunId = state.currentId || '';
-    const displayRunId = humanRunId();
-    const command = actionsCommand(`list --run ${cliRunId}`);
+    const readonly = isReadonly();
+    const dirName = batchDirName();
+    const command = readonly ? '' : actionsCommand(`list --run ${dirName}`);
 
-    wrap.appendChild(panel('给 Agent 的指令', {},
-      el('p', { class: 'hint', text: `把下面这条命令复制给 Agent（DSH 会话里直接贴），它会读取队列里的 pending 动作。--run 用 run 目录名 ${cliRunId}（对应 runId ${displayRunId}）：` }),
-      el('div', { class: 'cmd-box' },
-        el('pre', { class: 'code-block', text: command }),
-        el('button', {
-          class: 'ghost-btn small-btn',
-          attrs: { type: 'button' },
-          text: '复制',
-          onclick: () => copyText(command, '已复制 actions.mjs list 命令'),
-        }),
-      ),
-      el('div', { class: 'panel-links' },
-        el('button', { class: 'link-btn', attrs: { type: 'button' }, text: '复制 snapshot 命令', onclick: () => copyText(actionsCommand(`snapshot --run ${cliRunId} --tag before-fix`), '已复制 snapshot 命令') }),
-        el('button', { class: 'link-btn', attrs: { type: 'button' }, text: '刷新队列', onclick: () => loadView() }),
-      ),
-    ));
+    if (readonly) {
+      wrap.appendChild(panel('给 智能体 的指令', {}, emptyState('示例批次只读', '示例批次不提供任务队列与指令复制；真实批次才可领取/执行任务。')));
+    } else {
+      wrap.appendChild(panel('给 智能体 的指令', {},
+        el('p', { class: 'hint', text: `把下面这条命令复制给 智能体（在 DSH 会话里直接粘贴），它会读取队列里的待执行任务。参数用批次目录名 ${dirName}（批次号 ${batchNo()}）：` }),
+        el('div', { class: 'cmd-box' },
+          el('pre', { class: 'code-block', text: command }),
+          el('button', { class: 'ghost-btn small-btn', attrs: { type: 'button' }, text: '复制', onclick: () => copyText(command, '已复制任务列表命令') }),
+        ),
+        el('div', { class: 'panel-links' },
+          el('button', { class: 'link-btn', attrs: { type: 'button' }, text: '复制工件快照命令', onclick: () => copyText(actionsCommand(`snapshot --run ${dirName} --tag before-fix`), '已复制快照命令') }),
+          el('button', { class: 'link-btn', attrs: { type: 'button' }, text: '刷新任务队列', onclick: () => loadView() }),
+        ),
+      ));
+    }
 
     if (actions.length === 0) {
-      wrap.appendChild(emptyState('队列为空', '还没有任何 Action。用左侧「工作台队列」或在分镜卡「提建议」发起；Agent 执行后这里会出现时间线。', [
-        el('button', { class: 'primary-btn', attrs: { type: 'button' }, text: '给 Agent 提建议', onclick: () => openSuggestion({ scope: 'run' }) }),
+      wrap.appendChild(emptyState('任务队列为空', readonly ? '示例批次只读，无任务队列。' : '还没有任何任务。可在分镜卡「提建议」或在自检页「让 AI 检查本轮」发起；智能体 执行后这里会出现时间线。', readonly ? [] : [
+        el('button', { class: 'primary-btn', attrs: { type: 'button' }, text: '给 智能体 提建议', onclick: () => openSuggestion({ scope: 'run' }) }),
       ]));
     } else {
       const timeline = el('ol', { class: 'timeline' });
-      for (const action of actions) timeline.appendChild(renderActionItem(action, cliRunId));
-      wrap.appendChild(panel(`Action 时间线（${actions.length}）`, {}, timeline));
+      for (const action of actions) timeline.appendChild(renderActionItem(action, dirName, readonly));
+      wrap.appendChild(panel(`任务时间线（${actions.length}）`, {}, timeline));
     }
 
     if (history.length > 0) {
       wrap.appendChild(panel(`最近事件（${history.length}）`, {},
-        el('ul', { class: 'event-list' }, history.slice(0, 60).map((event) => el('li', { class: 'event-item' },
+        el('ul', { class: 'event-list' }, history.slice(0, 60).map((event) => el('li', { class: 'event-item', attrs: { title: `原始事件：${textZh(event.event, '')}` } },
           el('span', { class: 'event-ts', text: fmtTime(event.ts) }),
-          badge(eventLabel(event.event), eventTone(event.event)),
-          el('span', { class: 'event-actor', text: event.actor || '' }),
-          el('span', { class: 'event-detail', text: event.detail || '' }),
+          badge(zh(EVENT_LABELS, event.event), 'muted'),
+          el('span', { class: 'event-actor', text: textZh(event.actor, '') }),
+          el('span', { class: 'event-detail', text: textZh(event.detail, '') }),
         ))),
       ));
     }
     return wrap;
   }
 
-  function eventLabel(event) {
-    const map = {
-      action_created: '创建 Action',
-      action_claimed: '领取',
-      action_done: '完成',
-      action_failed: '失败',
-      proposal_created: '新建提案',
-      proposal_approved: '通过提案',
-      proposal_rejected: '驳回提案',
-      snapshot_created: '工件快照',
-    };
-    return map[event] || String(event || '事件');
-  }
-
-  function eventTone(event) {
-    if (event === 'action_done') return 'ok';
-    if (event === 'action_failed') return 'err';
-    if (event === 'proposal_approved' || event === 'action_created') return 'info';
-    if (event === 'proposal_rejected') return 'muted';
-    return 'muted';
-  }
-
-  function renderActionItem(action, runId) {
-    const status = ACTION_STATUS[action.status] || ACTION_STATUS.pending;
+  function renderActionItem(action, dirName, readonly) {
+    const statusText = zh(ACTION_STATUS, action.status);
     const rows = [];
     if (action.message) rows.push(el('p', { class: 'tl-message', text: action.message }));
-    const meta = [];
-    meta.push(`目标：${targetLabel(action.target)}`);
-    meta.push(`来源：${action.created_by === 'ai' ? 'AI' : '人工'}`);
+    const meta = [`目标：${targetZh(action.target)}`, `来源：${action.created_by === 'ai' ? 'AI' : '人工'}`];
     if (action.created_at) meta.push(`创建：${fmtTimeFull(action.created_at)}`);
     if (action.agent) meta.push(`领取：${action.agent}`);
     if (action.claimed_at) meta.push(`领取于 ${fmtTime(action.claimed_at)}`);
@@ -1534,26 +1584,22 @@
     if (action.note) rows.push(el('div', { class: 'tl-note', text: `备注：${action.note}` }));
     if (action.result) rows.push(el('pre', { class: 'code-block tl-result', text: JSON.stringify(action.result, null, 2) }));
 
-    const copyCommand = action.status === 'pending'
-      ? actionsCommand(`claim ${action.id} --run ${runId} --agent <角色名>`)
-      : null;
-    const doneCommand = ['pending', 'claimed'].includes(action.status)
-      ? actionsCommand(`done ${action.id} --run ${runId} --note "..."`)
-      : null;
+    const copyClaim = !readonly && action.status === 'pending' ? actionsCommand(`claim ${action.id} --run ${dirName} --agent <角色名>`) : '';
+    const copyDone = !readonly && ['pending', 'claimed'].includes(action.status) ? actionsCommand(`done ${action.id} --run ${dirName} --note "..."`) : '';
 
     return el('li', { class: `tl-item tl-${action.status}` },
-      el('span', { class: `tl-dot dot-${status.tone}`, attrs: { 'aria-hidden': 'true' } }),
+      el('span', { class: `tl-dot dot-${statusTone(action.status) === 'ok' ? 'ok' : statusTone(action.status) === 'info' ? 'info' : statusTone(action.status) === 'err' ? 'err' : 'warn'}`, attrs: { 'aria-hidden': 'true' } }),
       el('div', { class: 'tl-body' },
         el('header', { class: 'tl-head' },
-          badge(status.text, status.tone),
-          el('span', { class: 'tl-kind', text: KIND_LABEL[action.kind] || action.kind || '—' }),
+          badge(statusText, action.status === 'done' ? 'ok' : action.status === 'failed' ? 'err' : action.status === 'claimed' ? 'info' : 'warn', `原始值：${action.status}`),
+          el('span', { class: 'tl-kind', text: zh(ACTION_KIND, action.kind) }),
           el('span', { class: 'tl-id muted small', text: action.id }),
           action.proposal_id ? badge(action.proposal_id, 'muted') : null,
         ),
         ...rows,
         el('div', { class: 'tl-actions' },
-          copyCommand ? el('button', { class: 'link-btn', attrs: { type: 'button' }, text: '复制 claim 命令', onclick: () => copyText(copyCommand, '已复制 claim 命令') }) : null,
-          doneCommand ? el('button', { class: 'link-btn', attrs: { type: 'button' }, text: '复制 done 命令', onclick: () => copyText(doneCommand, '已复制 done 命令') }) : null,
+          copyClaim ? el('button', { class: 'link-btn', attrs: { type: 'button' }, text: '复制领取命令', onclick: () => copyText(copyClaim, '已复制领取命令') }) : null,
+          copyDone ? el('button', { class: 'link-btn', attrs: { type: 'button' }, text: '复制完成命令', onclick: () => copyText(copyDone, '已复制完成命令') }) : null,
         ),
       ),
     );
@@ -1562,8 +1608,12 @@
   /* ---------------------------------------------------------------- Modal：提建议 */
 
   function openSuggestion(target) {
+    if (isReadonly()) {
+      toast('示例批次只读，不能提交建议', 'warn');
+      return;
+    }
     if (!state.view) {
-      toast('还没有选中 run', 'warn');
+      toast('还没有选中批次', 'warn');
       return;
     }
     const backdrop = $('#modal-backdrop');
@@ -1573,21 +1623,16 @@
     if (!backdrop || !select || !message) return;
 
     clear(select);
-    select.appendChild(el('option', { value: 'run', text: '整个 run（全局建议）' }));
-    const scenes = [...new Set(((state.view.shots && state.view.shots.list) || []).map((shot) => shot.scene_id).filter(Boolean))].sort();
+    select.appendChild(el('option', { value: 'run', text: '整个批次（全局建议）' }));
+    const scenes = [...new Set(shotList().map((shot) => shot.scene_id).filter(Boolean))].sort();
     for (const scene of scenes) select.appendChild(el('option', { value: `scene:${scene}`, text: `场景 ${scene}` }));
-    for (const shot of (state.view.shots && state.view.shots.list) || []) {
-      const label = `镜头 ${shot.shot_id}（${fmtSec(shot.duration_sec)} · ${shot.shot_size || '—'}）`;
+    for (const shot of shotList()) {
+      const label = `镜头 ${shot.shot_id}（${isNum(shot.duration_sec) ? `${shot.duration_sec}s` : '时长 —'} · ${textZh(shot.shot_size)}）`;
       select.appendChild(el('option', { value: `shot:${shot.shot_id}`, text: label }));
     }
-    const wanted = target && target.scope === 'shot' && target.shot_id
-      ? `shot:${target.shot_id}`
-      : target && target.scope === 'scene' && target.scene_id
-        ? `scene:${target.scene_id}`
-        : 'run';
+    const wanted = target && target.scope === 'shot' && target.shot_id ? `shot:${target.shot_id}` : target && target.scope === 'scene' && target.scene_id ? `scene:${target.scene_id}` : 'run';
     if ([...select.options].some((option) => option.value === wanted)) select.value = wanted;
-
-    if (title) title.textContent = wanted === 'run' ? '给 Agent 提建议（整个 run）' : `给 Agent 提建议 · ${wanted.replace(':', ' ')}`;
+    if (title) title.textContent = wanted === 'run' ? '给 智能体 提建议（整个批次）' : `给 智能体 提建议 · ${wanted.replace(':', ' ')}`;
     message.value = '';
     backdrop.classList.remove('hidden');
     backdrop.setAttribute('aria-hidden', 'false');
@@ -1607,30 +1652,28 @@
 
   async function submitSuggestion(event) {
     event.preventDefault();
+    if (isReadonly()) {
+      toast('示例批次只读，不能提交建议', 'warn');
+      closeSuggestion();
+      return;
+    }
     const select = $('#suggestion-target');
     const messageInput = $('#suggestion-message');
     const submit = $('#suggestion-form button[type="submit"]');
     if (!select || !messageInput) return;
     const message = String(messageInput.value || '').trim();
     if (!message) {
-      toast('请先写清要让 Agent 改什么', 'warn');
+      toast('请先写清要让 智能体 改什么', 'warn');
       messageInput.focus();
       return;
     }
     const raw = String(select.value || 'run');
-    const target = raw === 'run'
-      ? { scope: 'run' }
-      : raw.startsWith('shot:')
-        ? { scope: 'shot', shot_id: raw.slice(5) }
-        : { scope: 'scene', scene_id: raw.slice(6) };
+    const target = raw === 'run' ? { scope: 'run' } : raw.startsWith('shot:') ? { scope: 'shot', shot_id: raw.slice(5) } : { scope: 'scene', scene_id: raw.slice(6) };
 
     await runWrite(submit, '提交中…', async () => {
-      const data = await api(`/api/runs/${encodeURIComponent(state.currentId)}/feedback`, {
-        method: 'POST',
-        body: { target, message, created_by: 'human' },
-      });
+      const data = await api(`/api/runs/${encodeURIComponent(state.currentId)}/feedback`, { method: 'POST', body: { target, message, created_by: 'human' } });
       closeSuggestion();
-      toast(`已提交给 Agent：${data.action ? data.action.id : ''}（Agent 用 actions.mjs list 领取）`, 'ok', 6000);
+      toast(`已提交给 智能体：${data.action ? data.action.id : ''}（智能体 用 actions.mjs list 领取）`, 'ok', 6000);
     });
   }
 
@@ -1696,8 +1739,7 @@
     if (tabs) {
       tabs.addEventListener('click', (event) => {
         const button = event.target.closest('.tab-btn');
-        if (!button) return;
-        switchTab(button.dataset.tab);
+        if (button) switchTab(button.dataset.tab);
       });
     }
 
@@ -1717,11 +1759,7 @@
     }
 
     const modal = $('#modal-backdrop');
-    if (modal) {
-      modal.addEventListener('click', (event) => {
-        if (event.target === modal) closeSuggestion();
-      });
-    }
+    if (modal) modal.addEventListener('click', (event) => { if (event.target === modal) closeSuggestion(); });
     const cancel = $('#suggestion-cancel');
     if (cancel) cancel.addEventListener('click', closeSuggestion);
     const form = $('#suggestion-form');
@@ -1729,12 +1767,6 @@
 
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && state.modalOpen) closeSuggestion();
-      if (event.key === '1' && event.altKey) switchTab('overview');
-      if (event.key === '2' && event.altKey) switchTab('shots');
-      if (event.key === '3' && event.altKey) switchTab('review');
-      if (event.key === '4' && event.altKey) switchTab('proposals');
-      if (event.key === '5' && event.altKey) switchTab('publish');
-      if (event.key === '6' && event.altKey) switchTab('log');
     });
 
     window.addEventListener('popstate', () => {
