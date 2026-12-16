@@ -29,6 +29,8 @@
 
 仓库带一个可选的 DSH 插件 `dsh-plugin/autoflow-workbench`：装好后 **DSH 左侧栏出现「工作台」图标**，点开就是主面板里的工作台 UI（内嵌 iframe，无需浏览器切窗）；插件启动时会自动拉起本地服务。
 
+![DSH 原生工作台面板](docs/dsh-native.png)
+
 ```powershell
 # 1) 装插件（本仓库 clone 到本地后，路径换成你的实际路径）
 node "<dsh>\lib\bin.js" plugin --profile web add "file:<repo>\dsh-plugin\autoflow-workbench"
