@@ -1,5 +1,7 @@
 # autoflow-ai-deepwrite-video
 
+[![ci](https://github.com/LinBoomBoom/autoflow-ai-deepwrite-video/actions/workflows/ci.yml/badge.svg)](https://github.com/LinBoomBoom/autoflow-ai-deepwrite-video/actions/workflows/ci.yml)
+
 > 一句灵感进，一条可发布的竖屏短片出 —— 剧本、分镜、逐镜提示词与生成命令、三维内容自检、发布包，全部落盘可复核。
 
 **DeepSeek Harness / DSH 技能**。中文优先，默认 `dry_run`（¥0、不调付费 API）。剧本层沿用两套中文剧作引擎，视频层按 registry 选档，自检层把「能不能发」变成可核对的分数。
@@ -22,6 +24,20 @@
 | ![分镜预览](docs/workbench-shots.png) | ![优化建议](docs/workbench-proposals.png) |
 
 零依赖本地 Web 工作台：`node "<assetRoot>\scripts\workbench.mjs" --root . --port 7777 --open`，在 DSH **browser 侧栏** / **WorkBuddy 内置浏览器**打开 `http://127.0.0.1:7777`——看 6 阶段进度与 gate、镜头卡与视频预览、自检四分数、发布包（**3 秒轮询**自动刷新）。
+
+### DSH 原生面板（左侧栏「工作台」图标）
+
+仓库带一个可选的 DSH 插件 `dsh-plugin/autoflow-workbench`：装好后 **DSH 左侧栏出现「工作台」图标**，点开就是主面板里的工作台 UI（内嵌 iframe，无需浏览器切窗）；插件启动时会自动拉起本地服务。
+
+```powershell
+# 1) 装插件（本仓库 clone 到本地后，路径换成你的实际路径）
+node "<dsh>\lib\bin.js" plugin --profile web add "file:<repo>\dsh-plugin\autoflow-workbench"
+# 2) 把 dsh-plugin/autoflow-workbench/install/cordis.patch.yml 的 - insert: 段追加到
+#    %USERPROFILE%\.dsh\profiles\web\cordis.patch.yml（root/port/skillDir 可改）
+# 3) 重启桌面端（或 dsh web）后，左侧栏出现「工作台」
+```
+
+插件只做两件事：读运行参数（`root` 项目根 / `port` / `skillDir` 技能目录）→ 拉起 `scripts/workbench.mjs`；面板内嵌该服务。卸载：删掉 `cordis.patch.yml` 里的 insert 段，再 `dsh plugin --profile web remove dsh-autoflow-workbench`。细节见 [`dsh-plugin/autoflow-workbench/README.md`](dsh-plugin/autoflow-workbench/README.md)。
 
 两条二次优化链路（**AI 不能自己改片，提案必须人工复核**）：① **人工建议**——分镜卡「提建议」→ `human_suggestion` 入队 → Agent `actions.mjs list → claim → snapshot → 定向 repair → done`；② **AI 自主检查**——「让 AI 检查本轮」→ Agent 写 3–8 条 proposals → 人在「优化建议」逐条**通过/驳回** → 通过项入队执行 → 回写 `applied`。
 
@@ -113,6 +129,9 @@ schemas/              7 个工件 JSON Schema
 scripts/              scaffold-run / merge-shots / validate-run / check-workflow / workbench / actions（node 22，零依赖）
 workflows/            pipeline / repair / repair2（DSH workflow script body）
 workbench/            index.html · app.js · styles.css（单页 UI，零依赖）
+dsh-plugin/           autoflow-workbench/（DSH 原生面板：左侧栏「工作台」→ 主面板内嵌）
+.github/workflows/    ci.yml（语法 / JSON / 门禁 / 工作台冒烟 / 路径门禁）
+docs/                 workbench*.png（工作台实拍截图）
 briefs/               demo 输入
 examples/demo-run/    一次真实 dry_run 的全量工件（含 60-workbench/）
 ```

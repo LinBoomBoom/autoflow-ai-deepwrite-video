@@ -1,0 +1,121 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["20", "22"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: 语法检查（node 脚本 / 工作台 UI / DSH 插件）
+        run: |
+          set -eux
+          for f in scripts/*.mjs scripts/lib/*.mjs workbench/app.js dsh-plugin/autoflow-workbench/lib/*.js; do
+            node --check "$f"
+          done
+
+      - name: workflow 脚本语法 + 结构检查（含沙箱禁止项）
+        run: |
+          set -eux
+          node scripts/check-workflow.mjs
+          node scripts/check-workflow.mjs workflows/repair.workflow.js
+          node scripts/check-workflow.mjs workflows/repair2.workflow.js
+
+      - name: 全量 JSON 可解析
+        run: |
+          set -eux
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const roots = ["config", "schemas", "briefs", "examples", "dsh-plugin"];
+            const files = [];
+            const walk = (dir) => {
+              for (const name of fs.readdirSync(dir)) {
+                if (name === ".git" || name === "node_modules") continue;
+                const p = path.join(dir, name);
+                const st = fs.statSync(p);
+                if (st.isDirectory()) walk(p);
+                else if (name.endsWith(".json")) files.push(p);
+              }
+            };
+            for (const r of roots) if (fs.existsSync(r)) walk(r);
+            if (files.length === 0) throw new Error("没有找到任何 JSON 工件");
+            for (const f of files) JSON.parse(fs.readFileSync(f, "utf8"));
+            console.log(`OK: ${files.length} 个 JSON 可解析`);
+          '
+
+      - name: 分镜合并一致性（examples/demo-run）
+        run: node scripts/merge-shots.mjs examples/demo-run --check
+
+      - name: 脚手架可生成 + 缺件校验可失败
+        run: |
+          set -eux
+          node scripts/scaffold-run.mjs --brief briefs/demo-001.brief.json --out .ci-run --force
+          test -f .ci-run/run.json
+          # 空 run 必须 FAIL（退出码 1）——这是校验器按设计工作
+          if node scripts/validate-run.mjs .ci-run; then
+            echo "空 run 不应 PASS"; exit 1
+          fi
+          rm -rf .ci-run
+
+      - name: 样例 run 的预期门禁失败（内容未过门 = 10 项，不是路径/schema 错）
+        run: |
+          set -eux
+          out="$(node scripts/validate-run.mjs examples/demo-run || true)"
+          echo "$out" | tail -n 20
+          echo "$out" | grep -q "FAIL: 10 项"
+          # 不允许出现 schema / 字段类失败
+          if echo "$out" | grep -q "schema 不符"; then
+            echo "出现 schema 不符，属回归"; exit 1
+          fi
+
+      - name: 工作台服务冒烟（API / Range / 防穿越 / 队列写入）
+        run: |
+          set -eux
+          node scripts/workbench.mjs --root . --port 7799 &
+          SRV=$!
+          trap "kill $SRV 2>/dev/null || true" EXIT
+          for i in $(seq 1 40); do
+            if curl -fsS "http://127.0.0.1:7799/api/health" >/dev/null 2>&1; then break; fi
+            sleep 0.5
+          done
+          curl -fsS "http://127.0.0.1:7799/api/health" | grep -q '"ok": true'
+          curl -fsS "http://127.0.0.1:7799/api/runs" | grep -q 'demo-run'
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Range: bytes=0-49' "http://127.0.0.1:7799/files/demo-run/30-assets/commands.md")
+          test "$code" = "206"
+          code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:7799/files/demo-run/..%2f..%2fpackage.json")
+          test "$code" = "403" -o "$code" = "404"
+          resp=$(curl -fsS -X POST "http://127.0.0.1:7799/api/runs/demo-run/feedback" -H 'Content-Type: application/json' \
+            --data '{"target":{"scope":"shot","shot_id":"S2-01"},"message":"CI 冒烟：门区统一为玻璃门","created_by":"human"}')
+          echo "$resp" | grep -q 'human_suggestion'
+          id=$(echo "$resp" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).action.id))')
+          test -n "$id"
+
+      - name: 技能 frontmatter 与包内路径
+        run: |
+          set -eux
+          head -n 1 SKILL.md | grep -q '^---$'
+          grep -q '^name: autoflow-ai-deepwrite-video$' SKILL.md
+          test -f workbench/index.html
+          test -f references/workbench.md
+          test -f dsh-plugin/autoflow-workbench/install/cordis.patch.yml
+          # 代码目录里不得残留开发机绝对路径（README/文档里的示例路径不算）
+          ! grep -R "C:/Users/EDY" workflows scripts workbench

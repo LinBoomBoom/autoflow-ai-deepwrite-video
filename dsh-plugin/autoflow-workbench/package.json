@@ -1,0 +1,39 @@
+{
+  "name": "dsh-autoflow-workbench",
+  "version": "1.0.0",
+  "private": false,
+  "description": "DSH native workbench panel: sidebar entry opens the autoflow-ai-deepwrite-video local workbench (127.0.0.1:7777) in the main panel.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/index.js",
+    "lib/client.js",
+    "install/cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": [
+        "slots",
+        "locale"
+      ]
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "plugin",
+    "workbench",
+    "autoflow"
+  ],
+  "license": "MIT"
+}

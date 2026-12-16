@@ -199,6 +199,8 @@ Workflow 与 Team 模式**共用同一套 `runs/<runId>/` 工件**，可随时�
 
 启动：`node "<assetRoot>\scripts\workbench.mjs" --root . --port 7777 --open`（端口占用会直接报错→换 `--port 7788`；关服务 = 终端 `Ctrl+C`）。
 
+**DSH 原生入口（推荐）**：装 [`dsh-plugin/autoflow-workbench`](dsh-plugin/autoflow-workbench) 后，DSH **左侧栏出现「工作台」图标**，点开在主面板直接内嵌工作台（插件自动拉起本地服务；安装 = `dsh plugin --profile web add file:<repo>/dsh-plugin/autoflow-workbench` + 追加 `install/cordis.patch.yml` 的 insert + 重启；配置 `port/root/skillDir` 见插件 README）。WorkBuddy 等其它桌面端用内置浏览器打开 `http://127.0.0.1:7777` 即可。
+
 **二次优化两个入口（AI 不能自己改片，提案必须人工复核）**：
 
 - **人工建议**：分镜卡/概览「提建议」→ `60-workbench/queue.json` 出现 `human_suggestion`（pending）。
@@ -229,6 +231,9 @@ autoflow-ai-deepwrite-video/
 ├─ scripts/              scaffold-run.mjs  merge-shots.mjs  validate-run.mjs  check-workflow.mjs  workbench.mjs  actions.mjs  lib/schema-lite.mjs
 ├─ workflows/            pipeline.workflow.js  repair.workflow.js  repair2.workflow.js
 ├─ workbench/            index.html  app.js  styles.css（单页 UI，零依赖）
+├─ dsh-plugin/           autoflow-workbench/  DSH 原生面板插件（左侧栏「工作台」→ 主面板 iframe）
+├─ docs/                 workbench*.png（工作台实拍截图，README 引用）
+├─ .github/workflows/    ci.yml（语法 / JSON / 门禁 / 工作台冒烟 / 路径门禁）
 ├─ briefs/               demo-001.brief.json
 └─ examples/             demo-run/  一次真实 dry_run 的全量工件（含 60-workbench/）
 ```
