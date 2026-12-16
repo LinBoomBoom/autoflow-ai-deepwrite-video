@@ -278,7 +278,7 @@ t0+硬超时（软超时×2）
 |---|---|---|
 | `spent < 60% cap`（<¥36） | 正常生成（草稿阶段必须 `cheap` 优先） | producer |
 | `60%–80%`（¥36–48） | 只允许 `cheap` 档 / 只跑 `regen_shots`，生成前报 Lead | producer → Lead |
-| `> 80%`（>¥48） | **熔断**：停一切新生成；跳过镜头按 `failed`+`budget_guard_stop` 写进 manifest，该阶段 `stages[].status="skipped"`；`gate.G3_assets="fail"`（note=budget_stop）；`99-summary.shots_skipped_by_budget`；报 Lead 三选一 | producer |
+| `> 80%`（>¥48） | **熔断**：停一切新生成；跳过镜头按 `failed`+`budget_guard_stop` 写进 manifest，该阶段 `stages[].status="skipped"`；`门禁.G3_assets="fail"`（note=budget_stop）；`99-summary.shots_skipped_by_budget`；报 Lead 三选一 | producer |
 | `dry_run=true` | `spent` 恒为 0，但**仍要**做「若真跑会花多少」的预估，写进 `99-summary.cost` | producer |
 
 熔断消息模板：
@@ -301,7 +301,7 @@ Get-ChildItem $r -Recurse -File | Measure-Object   # 文件数留档
 ```
 收尾清单：
 - [ ] `validate-run.mjs` 输出 `PASS`（原文抄进 `99-summary.validate.result`）
-- [ ] `run.json` 六阶段全为 `done`（或按契约 §4.7 语义记 `skipped` 并写明原因），`gate` 六条全 `pass`（或该阶段 note 写明熔断/失败原因）
+- [ ] `run.json` 六阶段全为 `done`（或按契约 §4.7 语义记 `skipped` 并写明原因），`门禁` 六条全 `pass`（或该阶段 note 写明熔断/失败原因）
 - [ ] `99-summary.checkstops` 里 CS1/CS2/CS3 均为 `pass`（CS3 未确认则如实 `pending`）
 - [ ] `manifest.shots` 条数 = `20-shots.json` 镜数；`total_cost_cny` = Σ
 - [ ] `review.verdict=pass` 且 `scores` 全 ≥6
@@ -364,18 +364,18 @@ Get-ChildItem $r -Recurse -File | Measure-Object   # 文件数留档
 
 - `CS1/CS2/CS3`：人工 checkstop（剧本/成片/发布），见设计文档 §11。
 - `shots_skipped_by_budget` / `skipped_shots`：预算熔断时未生成的镜头，记在 `99-summary.json`；**manifest 里它们仍占一条**，`status:"failed"` + `model:"budget-guard"` + `error:"budget_guard_stop: ..."`（三值合法、审计可查）。
-- `gate.G3_assets="fail"`：熔断时 gate 记 `fail`（不新增枚举），`budget_stop` 作为原因写进该 stage 的 note。
+- `门禁.G3_assets="fail"`：熔断时 门禁 记 `fail`（不新增枚举），`budget_stop` 作为原因写进该 stage 的 note。
 - 冲突 `B`（task-3 的 `skipped` vs 契约三值状态）→ **已落地**：不新增枚举，跳过镜头用 `failed` + `budget_guard_stop`（engineer 的 `pipeline.workflow.js` 已按此实现）。
 - `active child limit = 8`：**实测引擎硬约束**（2026-12-15，run `20261215-1540-night-store`：S3 8 路扇出报 `subagent limit reached (active child limit: 8)`，改 `assets=3` 跑通）。因此 S2/S3 并发上限统一 6（`defaults.json` 的 `parallel.assets=6`），同时活跃 ≤8；本 RUNBOOK 里所有「≤8 素材并发 / ceil(N/8)」的口径已按此修正为「≤6 / ceil(N/6)」。
-- `stages[].status`：契约 §4.7 + §9 决策已冻结为 `pending|running|done|failed|skipped`（以 `pipeline/schemas/run.schema.json` 为准）。**`skipped` = 该阶段未执行/被跳过**（预算熔断、上游门禁失败导致下游不启动），**不算失败**，但对应门禁必须降级（`gate` 记 `fail` + note 标 `budget_stop`/`skipped`），run 不算完成、必须走 CS2 人工确认。
+- `stages[].status`：契约 §4.7 + §9 决策已冻结为 `pending|running|done|failed|skipped`（以 `pipeline/schemas/run.schema.json` 为准）。**`skipped` = 该阶段未执行/被跳过**（预算熔断、上游门禁失败导致下游不启动），**不算失败**，但对应门禁必须降级（`门禁` 记 `fail` + note 标 `budget_stop`/`skipped`），run 不算完成、必须走 CS2 人工确认。
 - 冲突 `C`（`stages[].status` 枚举）→ **已裁决**：契约补为 `pending|running|done|failed|skipped`，`skipped` 只用于**阶段**；`manifest.shots[].status` 仍是三值 `ok|mock|failed`（见下条），两者不要混用。
 - 冲突 `D`（预算口径）→ **已裁决**：默认预算 **¥30 → ¥60**（`pipeline/config/defaults.json` 与 `briefs/demo-001.brief.json` 已同步），熔断线 **¥48**。单价的**唯一事实源是 `config/skills-registry.json`**（primary 草稿 ¥2.5 / 成片 2K ¥4.0；cheap 草稿 ¥1.0 / 1080p ¥2.4，均每 5s）；契约 §6 的金额为占位示意。**硬规则不变**：草稿 cheap-first（H3-Lite / 万相 kf2v），成片只对通过镜头出 2K/1080p；详见设计文档 §8.3 与 §15.3-D。
 
 ---
 
-## 14. 工作台 + 二次优化（看板 / 人工建议 / AI 提议复核）
+## 14. 制片台 + 二次优化（看板 / 人工建议 / AI 提议复核）
 
-> 契约侧边界见 `references/contract.md` §11；协议正文见 `references/workbench.md`。工作台**不生产内容**：它只把人的建议、AI 的提案写成队列，真正改工件仍由 Agent 走 repair 流程。
+> 契约侧边界见 `references/contract.md` §11；协议正文见 `references/workbench.md`。制片台**不生产内容**：它只把人的建议、AI 的提案写成队列，真正改工件仍由 Agent 走 repair 流程。
 
 ### 14.1 起服务（项目根执行）
 
@@ -401,7 +401,7 @@ node "<assetRoot>\scripts\actions.mjs" snapshot --run <runId> --tag before-fix  
 node "<assetRoot>\scripts\actions.mjs" done     <actionId> --run <runId> --note "改了什么" --result result.json
 ```
 
-4. 执行失败：`node "<assetRoot>\scripts\actions.mjs" fail <actionId> --run <runId> --note "原因"` 回写。**不许留 `claimed` 不处理**——工作台会显示卡住，相当于静默失败。
+4. 执行失败：`node "<assetRoot>\scripts\actions.mjs" fail <actionId> --run <runId> --note "原因"` 回写。**不许留 `claimed` 不处理**——制片台会显示卡住，相当于静默失败。
 5. 一次建议只改它点名的范围；想改多处就提多条建议，不要顺手优化相邻镜头。
 
 ### 14.3 AI 提议 → 人工复核 → 执行
@@ -414,7 +414,7 @@ node "<assetRoot>\scripts\actions.mjs" propose   --run <runId> --file proposals.
 node "<assetRoot>\scripts\actions.mjs" proposals --run <runId> --status proposed     # 自查已提交
 ```
 
-3. 人在工作台「优化建议」页逐条**通过/驳回**：`approve` 自动生成 `proposal_decision` Action 入队，`reject` 只归档。**AI 不能自己 approve**。
+3. 人在制片台「优化建议」页逐条**通过/驳回**：`approve` 自动生成 `proposal_decision` Action 入队，`reject` 只归档。**AI 不能自己 approve**。
 4. 通过项按 §14.2 的 `claim → snapshot → repair → done` 执行，完成后提案置 `applied`。
 5. 复核口径：`risk=high` 的提案必须人看过再放行；`cost_cny` 累加超 0.8×cap 先熔断讨论，再决定是否执行。
 
@@ -426,7 +426,7 @@ node "<assetRoot>\scripts\actions.mjs" proposals --run <runId> --status proposed
 
 ### 14.5 禁止事项
 
-- 工作台/人**直接手改** `10-script.*`、`20-shots/*`、`30-assets/*`、`40-review/*`、`50-publish/*`；
+- 制片台/人**直接手改** `10-script.*`、`20-shots/*`、`30-assets/*`、`40-review/*`、`50-publish/*`；
 - 同一 run 同时跑 `repair*.workflow.js` 与 `pipeline.workflow.js`（双写冲突）；
 - 把 `60-workbench/` 的 Action/Proposal 当作门禁通过证据（`validate-run.mjs` 不校验它们，G1–G5 只认 §4 工件）；
-- 用工作台做上传发布（本技能永不自动发布）。
+- 用制片台做上传发布（本技能永不自动发布）。

@@ -1,5 +1,5 @@
 /* =============================================================================
- * workbench/app.js — autoflow-ai-deepwrite-video 本地工作台前端
+ * workbench/app.js — DeepWrite 制片台前端（内部实现仍叫 workbench）
  * 原生 JS，零依赖、零构建；DOM 全部按 workbench/index.html 的 id/class 填充。
  *
  * 整改要点（本轮）：
@@ -10,6 +10,10 @@
  * ========================================================================== */
 (() => {
   'use strict';
+
+  const APP_NAME = 'DeepWrite 制片台';
+  const APP_SHORT = '制片台';
+  const APP_TAGLINE = '剧本 · 分镜 · 出片 · 自检 · 发布';
 
   const POLL_MS = 3000;
   const LIST_POLL_MS = 15000;
@@ -415,9 +419,13 @@
   }
 
   function updateTitle() {
-    const title = state.view && state.view.title;
-    const id = batchNo();
-    document.title = title && id !== '—' ? `${title} · ${id} · 本地工作台` : '本地工作台 · autoflow-ai-deepwrite-video';
+    const view = state.view;
+    if (!view) {
+      document.title = APP_NAME;
+      return;
+    }
+    const batchName = view.title ? String(view.title) : String(view.id || '');
+    document.title = batchName ? `${APP_NAME} · ${batchName}` : APP_NAME;
   }
 
   /* ---------------------------------------------------------------- 数据加载 */
@@ -844,7 +852,7 @@
     return el('div', { class: 'empty empty-lg' },
       el('div', { class: 'empty-icon', text: '🎬' }),
       el('h2', { class: 'empty-title', text: '还没有可用批次' }),
-      el('p', { class: 'empty-hint', text: '工作台默认只扫描 <项目根>/runs/*，以 run.json 存在性识别批次。先用脚手架生成一个真实批次：' }),
+      el('p', { class: 'empty-hint', text: `${APP_SHORT}默认只扫描 <项目根>/runs/*，以 run.json 存在性识别批次。先用脚手架生成一个真实批次：` }),
       el('pre', { class: 'empty-code', text: 'node scripts/scaffold-run.mjs --brief briefs/demo-001.brief.json --out runs/<批次目录>\nnode scripts/workbench.mjs --root <项目根> --port 7777' }),
       el('p', { class: 'empty-hint muted', text: '如需查看只读示例批次，请启动时加 --include-examples（示例批次不可写入）。' }),
     );
@@ -1000,7 +1008,7 @@
     const actions = el('div', { class: 'hero-actions' },
       readonly
         ? badge('示例批次 · 只读', 'warn')
-        : el('button', { class: 'primary-btn', attrs: { type: 'button' }, text: '给 智能体 提建议', onclick: () => openSuggestion({ scope: 'run' }) }),
+        : el('button', { class: 'primary-btn', attrs: { type: 'button' }, text: '给智能体提建议', onclick: () => openSuggestion({ scope: 'run' }) }),
       el('button', { class: 'ghost-btn', attrs: { type: 'button' }, text: '重新读取', onclick: () => { loadView(); refreshRuns({ silent: true }); toast('正在刷新…', 'info', 1500); } }),
     );
     return el('section', { class: 'hero' },
@@ -1189,7 +1197,7 @@
 
     if (shots.length === 0) {
       wrap.appendChild(emptyState('还没有分镜', '20-shots.json 缺失或为空。先跑 S2 分镜阶段，或在 20-shots/ 放分镜文件。', isReadonly() ? [] : [
-        el('button', { class: 'primary-btn', attrs: { type: 'button' }, text: '给 智能体 提建议', onclick: () => openSuggestion({ scope: 'run' }) }),
+        el('button', { class: 'primary-btn', attrs: { type: 'button' }, text: '给智能体提建议', onclick: () => openSuggestion({ scope: 'run' }) }),
       ]));
       return wrap;
     }
@@ -1369,7 +1377,7 @@
     if (!state.currentId) return;
     await runWrite(button, '提交中…', async () => {
       const data = await api(`/api/runs/${encodeURIComponent(state.currentId)}/ai-review`, { method: 'POST', body: { target: { scope: 'run' } } });
-      toast(`已入队：${data.action ? data.action.id : 'AI 检查请求'}（智能体 用 actions.mjs list 领取）`, 'ok', 6000);
+      toast(`已入队：${data.action ? data.action.id : 'AI 检查请求'}（智能体用 actions.mjs list 领取）`, 'ok', 6000);
     });
   }
 
@@ -1398,7 +1406,7 @@
     ));
 
     if (proposals.length === 0) {
-      wrap.appendChild(emptyState('还没有优化建议', isReadonly() ? '示例批次只读，不提供优化建议队列。' : '点「让 AI 检查本轮」后，智能体 会读自检报告产出建议；也可用 actions.mjs propose 直接写入。', isReadonly() ? [] : [
+      wrap.appendChild(emptyState('还没有优化建议', isReadonly() ? '示例批次只读，不提供优化建议队列。' : '点「让 AI 检查本轮」后，智能体会读自检报告产出建议；也可用 actions.mjs propose 直接写入。', isReadonly() ? [] : [
         el('button', { class: 'primary-btn', attrs: { type: 'button' }, text: '让 AI 检查本轮', onclick: (event) => requestAiReview(event.currentTarget) }),
       ]));
       return wrap;
@@ -1453,7 +1461,7 @@
             el('button', { class: 'primary-btn small-btn', attrs: { type: 'button' }, text: '通过', onclick: (event) => decideProposal(event.currentTarget, item, 'approve') }),
             el('button', { class: 'danger-btn small-btn', attrs: { type: 'button' }, text: '驳回', onclick: (event) => decideProposal(event.currentTarget, item, 'reject') }),
           ]
-          : el('span', { class: 'muted small', text: isReadonly() ? '示例批次只读' : '已决策，等待 智能体 执行后回写' }),
+          : el('span', { class: 'muted small', text: isReadonly() ? '示例批次只读' : '已决策，等待智能体执行后回写' }),
         el('span', { class: 'muted small', text: item.created_at ? `创建 ${fmtTime(item.created_at)}` : '' }),
       ),
     );
@@ -1465,7 +1473,7 @@
       return;
     }
     if (!state.currentId) return;
-    const note = decision === 'approve' ? '工作台通过（人工复核）' : '工作台驳回（人工复核）';
+    const note = decision === 'approve' ? `${APP_SHORT}通过（人工复核）` : `${APP_SHORT}驳回（人工复核）`;
     await runWrite(button, decision === 'approve' ? '通过中…' : '驳回中…', async () => {
       const data = await api(`/api/runs/${encodeURIComponent(state.currentId)}/proposals/${encodeURIComponent(item.id)}/decision`, { method: 'POST', body: { decision, note } });
       toast(decision === 'approve' ? `已通过 ${item.id}${data.action ? `，已入队 ${data.action.id}` : ''}` : `已驳回 ${item.id}`, decision === 'approve' ? 'ok' : 'info');
@@ -1533,10 +1541,10 @@
     const command = readonly ? '' : actionsCommand(`list --run ${dirName}`);
 
     if (readonly) {
-      wrap.appendChild(panel('给 智能体 的指令', {}, emptyState('示例批次只读', '示例批次不提供任务队列与指令复制；真实批次才可领取/执行任务。')));
+      wrap.appendChild(panel('给智能体的指令', {}, emptyState('示例批次只读', '示例批次不提供任务队列与指令复制；真实批次才可领取/执行任务。')));
     } else {
-      wrap.appendChild(panel('给 智能体 的指令', {},
-        el('p', { class: 'hint', text: `把下面这条命令复制给 智能体（在 DSH 会话里直接粘贴），它会读取队列里的待执行任务。参数用批次目录名 ${dirName}（批次号 ${batchNo()}）：` }),
+      wrap.appendChild(panel('给智能体的指令', {},
+        el('p', { class: 'hint', text: `把下面这条命令复制给智能体（在 DSH 会话里直接粘贴），它会读取队列里的待执行任务。参数用批次目录名 ${dirName}（批次号 ${batchNo()}）：` }),
         el('div', { class: 'cmd-box' },
           el('pre', { class: 'code-block', text: command }),
           el('button', { class: 'ghost-btn small-btn', attrs: { type: 'button' }, text: '复制', onclick: () => copyText(command, '已复制任务列表命令') }),
@@ -1549,8 +1557,8 @@
     }
 
     if (actions.length === 0) {
-      wrap.appendChild(emptyState('任务队列为空', readonly ? '示例批次只读，无任务队列。' : '还没有任何任务。可在分镜卡「提建议」或在自检页「让 AI 检查本轮」发起；智能体 执行后这里会出现时间线。', readonly ? [] : [
-        el('button', { class: 'primary-btn', attrs: { type: 'button' }, text: '给 智能体 提建议', onclick: () => openSuggestion({ scope: 'run' }) }),
+      wrap.appendChild(emptyState('任务队列为空', readonly ? '示例批次只读，无任务队列。' : '还没有任何任务。可在分镜卡「提建议」或在自检页「让 AI 检查本轮」发起；智能体执行后这里会出现时间线。', readonly ? [] : [
+        el('button', { class: 'primary-btn', attrs: { type: 'button' }, text: '给智能体提建议', onclick: () => openSuggestion({ scope: 'run' }) }),
       ]));
     } else {
       const timeline = el('ol', { class: 'timeline' });
@@ -1632,7 +1640,7 @@
     }
     const wanted = target && target.scope === 'shot' && target.shot_id ? `shot:${target.shot_id}` : target && target.scope === 'scene' && target.scene_id ? `scene:${target.scene_id}` : 'run';
     if ([...select.options].some((option) => option.value === wanted)) select.value = wanted;
-    if (title) title.textContent = wanted === 'run' ? '给 智能体 提建议（整个批次）' : `给 智能体 提建议 · ${wanted.replace(':', ' ')}`;
+    if (title) title.textContent = wanted === 'run' ? '给智能体提建议（整个批次）' : `给智能体提建议 · ${wanted.replace(':', ' ')}`;
     message.value = '';
     backdrop.classList.remove('hidden');
     backdrop.setAttribute('aria-hidden', 'false');
@@ -1663,7 +1671,7 @@
     if (!select || !messageInput) return;
     const message = String(messageInput.value || '').trim();
     if (!message) {
-      toast('请先写清要让 智能体 改什么', 'warn');
+      toast('请先写清要让智能体改什么', 'warn');
       messageInput.focus();
       return;
     }
@@ -1673,7 +1681,7 @@
     await runWrite(submit, '提交中…', async () => {
       const data = await api(`/api/runs/${encodeURIComponent(state.currentId)}/feedback`, { method: 'POST', body: { target, message, created_by: 'human' } });
       closeSuggestion();
-      toast(`已提交给 智能体：${data.action ? data.action.id : ''}（智能体 用 actions.mjs list 领取）`, 'ok', 6000);
+      toast(`已提交给智能体：${data.action ? data.action.id : ''}（智能体用 actions.mjs list 领取）`, 'ok', 6000);
     });
   }
 
@@ -1783,6 +1791,10 @@
   /* ---------------------------------------------------------------- 启动 */
 
   function boot() {
+    const brandTitle = document.querySelector('.brand-title');
+    const brandSub = document.querySelector('.brand-sub');
+    if (brandTitle) brandTitle.textContent = APP_NAME;
+    if (brandSub) brandSub.textContent = APP_TAGLINE;
     const url = readUrl();
     if (url.tab && TABS.includes(url.tab)) state.tab = url.tab;
     bindEvents();

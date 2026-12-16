@@ -13,7 +13,7 @@
 
 - 输入端只要一个 `brief`（选题 + 时长 + 平台 + 预算）。
 - 中间产物全部落盘为 JSON + Markdown，标准目录 `runs/<runId>/`。
-- 每个阶段有门禁（gate），不过门禁不进入下一阶段；失败可定向重跑（只重跑某个镜头/某个场景）。
+- 每个阶段有门禁（门禁），不过门禁不进入下一阶段；失败可定向重跑（只重跑某个镜头/某个场景）。
 - 支持两种编排：**Workflow 模式**（单脚本自动扇出，默认）与 **Agent Team 模式**（durable teammates + 人工门禁）。
 
 不做的事（本轮明确不交付）：
@@ -237,7 +237,7 @@ runs/<runId>/
     { "id": "S1_script", "status": "done", "agent": "screenwriter", "artifact": "10-script.json" }
   ],
   "budget": { "cap_cny": 30, "spent_cny": 0 },
-  "gate": { "G4_review": "pass" }
+  "门禁": { "G4_review": "pass" }
 }
 ```
 
@@ -287,7 +287,7 @@ runs/<runId>/
 - 入参 `args = { runId, briefPath, dryRun }`。
 - 阶段顺序：S1 → (S2 按场景 `parallel/pipeline`) → (S3 按镜头并行) → (S4 三审查并行 + 汇总) → S5。
 - 脚本无文件系统权限，所有落盘由子 Agent 完成；脚本只负责拼 prompt、扇出、拿结构化结果、聚合。
-- 返回：`{ runId, stages: [...], gate: {...}, artifacts: {...} }`。
+- 返回：`{ runId, stages: [...], 门禁: {...}, artifacts: {...} }`。
 - 任何环节失败返回该阶段 `failed`，不阻塞其它场景/镜头。
 
 ### 8.2 Agent Team 模式（生产/人工门禁）
@@ -312,17 +312,17 @@ runs/<runId>/
 
 ---
 
-## 11. 工作台工件（60-workbench/ + versions/）
+## 11. 制片台工件（60-workbench/ + versions/）
 
-> 2026-12-16 追加。协议正文见 `references/workbench.md`；本节只冻结两件事：工作台写哪些文件、以及**它能不能碰流水线工件**。
-> 工作台是本地零依赖 Node 服务 + 单页 UI（默认端口 **7777**，**3 秒轮询**），只监听 `127.0.0.1`。
+> 2026-12-16 追加。协议正文见 `references/workbench.md`；本节只冻结两件事：制片台写哪些文件、以及**它能不能碰流水线工件**。
+> 制片台是本地零依赖 Node 服务 + 单页 UI（默认端口 **7777**，**3 秒轮询**），只监听 `127.0.0.1`。
 
 ### 11.1 目录与文件
 
 ```text
 runs/<runId>/
 ├─ 60-workbench/
-│  ├─ session.json      { opened_at, port, last_seen_at }        # 工作台打开记录
+│  ├─ session.json      { opened_at, port, last_seen_at }        # 制片台打开记录
 │  ├─ queue.json        { updated_at, actions: Action[] }        # 待执行动作队列
 │  ├─ proposals.json    { updated_at, items: Proposal[] }        # AI 优化提案（需人工复核）
 │  ├─ history.jsonl     追加式事件流，一行一条（提交/领取/完成/驳回）
@@ -330,7 +330,7 @@ runs/<runId>/
 └─ versions/<versionId>/         执行前工件快照（actions.mjs snapshot 生成）
 ```
 
-`session.json` / `watch.json` 是可选的运行记录；`queue.json` / `proposals.json` / `history.jsonl` 缺一个都视为工作台未初始化（工作台首次写入时创建）。
+`session.json` / `watch.json` 是可选的运行记录；`queue.json` / `proposals.json` / `history.jsonl` 缺一个都视为制片台未初始化（制片台首次写入时创建）。
 
 ### 11.2 Action（队列项，字段冻结）
 
@@ -402,8 +402,8 @@ runs/<runId>/
 
 ### 11.4 与 §4 流水线工件的关系（边界裁决）
 
-1. **只写、不参与判定**：工作台与 `actions.mjs` 只写 `60-workbench/` 与 `versions/`；它们读取 §4 工件只用于展示。**G1–G5 门禁仍只认 §4 工件**，不得拿 Action/Proposal 当门禁证据。
+1. **只写、不参与判定**：制片台与 `actions.mjs` 只写 `60-workbench/` 与 `versions/`；它们读取 §4 工件只用于展示。**G1–G5 门禁仍只认 §4 工件**，不得拿 Action/Proposal 当门禁证据。
 2. **`validate-run.mjs` 不校验**：不检查 `60-workbench/` 与 `versions/`——缺它们不算 run 不完整，有它们也不影响 `PASS/FAIL`。
-3. **工作台不得直接改流水线工件（裁决）**：**禁止**直接写 `10-script.*` / `20-shots/*` / `30-assets/*` / `40-review/*` / `50-publish/*`。一切修改必须由 Agent 走 repair 流程执行——镜头级 `workflows/repair2.workflow.js`、剧本级 `workflows/repair.workflow.js`——并在执行前 `actions.mjs snapshot`、执行后 `done --note --result` 留痕，保证可审计、可回滚。
-4. **不新增 checkstop**：二次优化发生在 **CS2** 窗口内，轮数仍受 `allow_regenerate` / `max_review_rounds` 约束；发布仍只走 **CS3** 人工确认，工作台不做上传。
-5. **状态回写**：成功 `done`（写 `note` / `result` / `version`），失败 `fail`（写 `note`）；工作台 3 秒轮询后自动反映，不要求 Agent 额外通知。
+3. **制片台不得直接改流水线工件（裁决）**：**禁止**直接写 `10-script.*` / `20-shots/*` / `30-assets/*` / `40-review/*` / `50-publish/*`。一切修改必须由 Agent 走 repair 流程执行——镜头级 `workflows/repair2.workflow.js`、剧本级 `workflows/repair.workflow.js`——并在执行前 `actions.mjs snapshot`、执行后 `done --note --result` 留痕，保证可审计、可回滚。
+4. **不新增 checkstop**：二次优化发生在 **CS2** 窗口内，轮数仍受 `allow_regenerate` / `max_review_rounds` 约束；发布仍只走 **CS3** 人工确认，制片台不做上传。
+5. **状态回写**：成功 `done`（写 `note` / `result` / `version`），失败 `fail`（写 `note`）；制片台 3 秒轮询后自动反映，不要求 Agent 额外通知。

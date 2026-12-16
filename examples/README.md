@@ -15,12 +15,12 @@
 | `40-review/*.md` + `review.json` | 三维自检（story / visual / platform）与汇总（本样例 `verdict=revise`） |
 | `99-summary.json` | 终态摘要（含 `known_limits`） |
 
-**本样例只含流水线真实工件，不含工作台队列数据**：没有 `60-workbench/queue.json`、`proposals.json`、`history.jsonl`
-等人为构造的演示文件。工作台里的「建议 / 优化建议 / 活动日志」必须由真实操作产生，示例批次不提供这些假数据。
+**本样例只含流水线真实工件，不含制片台队列数据**：没有 `60-workbench/queue.json`、`proposals.json`、`history.jsonl`
+等人为构造的演示文件。制片台里的「建议 / 优化建议 / 活动日志」必须由真实操作产生，示例批次不提供这些假数据。
 
-## 工作台里怎么看这份样例（只读）
+## 制片台里怎么看这份样例（只读）
 
-工作台默认只扫描 `<root>/runs/*`；要把本样例作为**只读示例批次**展示，需要显式开启：
+制片台默认只扫描 `<root>/runs/*`；要把本样例作为**只读示例批次**展示，需要显式开启：
 
 ```powershell
 node "C:\Users\EDY\.dsh\skills\autoflow-ai-deepwrite-video\scripts\workbench.mjs" --root . --port 7777 --include-examples

@@ -1,7 +1,9 @@
-# dsh-autoflow-workbench
+# dsh-autoflow-workbench · DeepWrite 制片台插件
 
-DSH 原生工作台插件：左侧栏出现「工作台」图标，点击后主面板用**全尺寸 iframe** 内嵌
-`autoflow-ai-deepwrite-video` 的本地工作台（`http://127.0.0.1:7777`），无需切浏览器。
+DSH 原生制片台插件：左侧栏出现「制片台」图标，点击后主面板用**全尺寸 iframe** 内嵌
+DeepWrite 制片台（`http://127.0.0.1:7777`，剧本 → 分镜 → 出片 → 自检 → 发布），无需切浏览器。
+
+> 内部实现仍叫 workbench（包名、文件、路由、`60-workbench/` 目录与 CLI 参数均保留原名）。
 
 - host 半边（`lib/index.js`）：启动时探测 `GET /api/health`，没在跑就 spawn
   `<skillDir>/scripts/workbench.mjs --root <root> --port <port>`；插件卸载时 kill 子进程。
@@ -28,7 +30,7 @@ DSH 原生工作台插件：左侧栏出现「工作台」图标，点击后主�
            skillDir: "C:\\Users\\EDY\\.dsh\\skills\\autoflow-ai-deepwrite-video"
    ```
 
-3. 重启 DSH desktop / `dsh --profile web`；左侧栏出现「工作台」。
+3. 重启 DSH desktop / `dsh --profile web`；左侧栏出现「制片台」。
 
 > 已验证：`--profile probe` 独立实例（端口 3099）里图标与面板均正常；`root` 指向含
 > `examples/demo-run` 的目录即可看到演示 run。
@@ -37,17 +39,17 @@ DSH 原生工作台插件：左侧栏出现「工作台」图标，点击后主�
 
 | 字段 | 默认 | 说明 |
 |---|---|---|
-| `port` | `7777` | 工作台端口；client iframe 通过 `GET /autoflow-workbench/config` 读同一个值 |
-| `root` | `process.cwd()` | 工作台扫描的项目根（含 `runs/` 或 `examples/`） |
+| `port` | `7777` | 制片台端口；client iframe 通过 `GET /autoflow-workbench/config` 读同一个值 |
+| `root` | `process.cwd()` | 制片台扫描的项目根（含 `runs/` 或 `examples/`） |
 | `skillDir` | `~/.dsh/skills/autoflow-ai-deepwrite-video` | 技能目录，必须含 `scripts/workbench.mjs` |
 
-端口被占用时 host 会提示换端口；工作台已在本机跑着则直接复用，不重复 spawn。
+端口被占用时 host 会提示换端口；制片台已在本机跑着则直接复用，不重复 spawn。
 
 ## 卸载 / 回滚
 
 1. 删掉 `cordis.patch.yml` 里那段 `- insert: ... dsh-autoflow-workbench`；
 2. `dsh plugin --profile web remove dsh-autoflow-workbench`；
-3. 重启 DSH。工作台子进程会随插件卸载被 kill；若残留可手动结束监听该端口的 node 进程。
+3. 重启 DSH。制片台子进程会随插件卸载被 kill；若残留可手动结束监听该端口的 node 进程。
 
 ## 故障排查
 
@@ -61,5 +63,5 @@ DSH 原生工作台插件：左侧栏出现「工作台」图标，点击后主�
 
 ## 安全边界
 
-只 spawn 本机 node 脚本、只监听 127.0.0.1、不读取任何凭据；工作台自身只写
+只 spawn 本机 node 脚本、只监听 127.0.0.1、不读取任何凭据；制片台自身只写
 `runs/<runId>/60-workbench/` 与 `versions/`，不直接改剧本/分镜/素材，发布仍人工。

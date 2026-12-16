@@ -2,7 +2,7 @@
 /**
  * scripts/actions.mjs — Agent 侧动作队列 CLI（零依赖）
  *
- * 协议：references/workbench.md §5。工作台把人的建议 / AI 检查请求 / 提案决策写进
+ * 协议：references/workbench.md §5。制片台把人的建议 / AI 检查请求 / 提案决策写进
  * runs/<runId>/60-workbench/queue.json，Agent 用本 CLI 领取、快照、执行、回写。
  *
  * 命令：
@@ -444,7 +444,7 @@ async function cmdPropose(options) {
   for (const item of result.added) {
     log(`   · ${item.id} [${item.status}] ${item.shot_id ?? 'run'} · ${item.title}（${item.action} / ¥${item.cost_cny} / risk=${item.risk}）`);
   }
-  log('   下一步：在人所在的工作台「优化建议」页签逐条通过/驳回。');
+  log('   下一步：在人所在的制片台「优化建议」页签逐条通过/驳回。');
   printJson({ ok: true, run_id: run.runId, added: result.added.length, items: result.added, total: result.proposals.items.length });
 }
 

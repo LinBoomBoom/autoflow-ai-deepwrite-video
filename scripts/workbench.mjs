@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * scripts/workbench.mjs — 本地工作台服务（零依赖，纯 Node 标准库）
+ * scripts/workbench.mjs — DeepWrite 制片台服务（内部实现仍叫 workbench；零依赖，纯 Node 标准库）
  *
  * 协议：references/workbench.md（v1，已冻结，实现不得偏离）
  * 职责：扫描 <root>/runs/*（另兼容 <root>/examples/* 的演示 run）、提供只读工件 API、
@@ -933,7 +933,7 @@ async function handleFeedback(ctx, entry, body) {
 async function handleAiReview(ctx, entry, body) {
   const message =
     String(body.message ?? '').trim() ||
-    '请对当前 run 做一轮内容自检：读 40-review/review.json 与 30-assets/manifest.json，产出 3–8 条优化 Proposal（每条含诊断/改法/预期收益/成本/风险），用 actions.mjs propose 写入工作台，等人复核。';
+    '请对当前 run 做一轮内容自检：读 40-review/review.json 与 30-assets/manifest.json，产出 3–8 条优化 Proposal（每条含诊断/改法/预期收益/成本/风险），用 actions.mjs propose 写入制片台，等人复核。';
   if (message.length > 4000) throw httpError(400, 'message 超过 4000 字，请精简');
   return withWriteLock(async () => {
     const queue = loadQueue(entry.dir);
@@ -1106,11 +1106,11 @@ async function handleRequest(req, res, ctx) {
   const pathname = url.pathname;
 
   if (method === 'GET' || method === 'HEAD') {
-    // 工作台静态资源
+    // 制片台静态资源
     if (pathname === '/' || pathname === '/index.html') {
       const file = path.join(UI_DIR, 'index.html');
       if (!isFile(file)) {
-        sendText(res, 500, '工作台 UI 文件缺失：workbench/index.html', 'text/plain; charset=utf-8');
+        sendText(res, 500, '制片台 UI 文件缺失：workbench/index.html', 'text/plain; charset=utf-8');
         return;
       }
       serveFile(req, res, file);
@@ -1357,7 +1357,7 @@ function usage() {
     '',
     '  --root   项目根目录（默认 cwd；默认只扫描 <root>/runs/*，加 --include-examples 才扫 <root>/examples/*）',
     '  --port   监听端口（默认 7777，仅 127.0.0.1；0 = 随机可用端口）',
-    '  --open   启动后用系统默认浏览器打开工作台',
+    '  --open   启动后用系统默认浏览器打开制片台',
     '  --include-examples  额外扫描 <root>/examples/* 作为只读示例批次（默认只扫 <root>/runs/*）',
     '  --help   显示本帮助',
     '',
@@ -1430,7 +1430,7 @@ async function main() {
     process.exit(1);
   }
   if (!isFile(path.join(UI_DIR, 'index.html'))) {
-    console.error(`❌ 工作台 UI 缺失：${path.join(UI_DIR, 'index.html')}`);
+    console.error(`❌ 制片台 UI 缺失：${path.join(UI_DIR, 'index.html')}`);
     process.exit(1);
   }
   if (!fs.existsSync(path.join(root, 'runs')) && !fs.existsSync(path.join(root, 'examples'))) {
@@ -1440,7 +1440,7 @@ async function main() {
   const { server, ctx } = createWorkbenchServer({ root, port: options.port, includeExamples: options.includeExamples });
   server.on('error', (err) => {
     if (err?.code === 'EADDRINUSE') {
-      console.error(`❌ 端口 ${options.port} 已被占用（可能已有一个工作台在跑）。`);
+      console.error(`❌ 端口 ${options.port} 已被占用（可能已有一个制片台在跑）。`);
       console.error(`   换一个端口再试，例如：node scripts/workbench.mjs --root "${root}" --port ${options.port === 0 ? 7777 : options.port + 1}`);
       process.exit(1);
     }
@@ -1460,7 +1460,7 @@ async function main() {
     const fromRuns = runs.filter((entry) => entry.source === 'runs').length;
     const fromExamples = runs.filter((entry) => entry.source === 'examples').length;
     console.log('');
-    console.log(`  🎬 autoflow-ai-deepwrite-video · 本地工作台 v${SERVER_VERSION}`);
+    console.log(`  🎬 DeepWrite 制片台 v${SERVER_VERSION} · 剧本 · 分镜 · 出片 · 自检 · 发布`);
     console.log(`  地址：${url}`);
     console.log(`  根目录：${root}`);
     console.log(`  批次：${runs.length} 个（真实 runs/ ${fromRuns}，示例 examples/ ${fromExamples}）${options.includeExamples ? '' : ' ｜ 示例批次未扫描（--include-examples 可开启）'}`);
@@ -1474,7 +1474,7 @@ async function main() {
   });
 
   const shutdown = () => {
-    console.log('\n👋 工作台已停止。');
+    console.log('\n👋 制片台已停止。');
     server.close(() => process.exit(0));
     setTimeout(() => process.exit(0), 1500).unref();
   };
@@ -1494,7 +1494,7 @@ export function isMainModule(metaUrl = import.meta.url) {
 
 if (isMainModule()) {
   main().catch((err) => {
-    console.error(`❌ 工作台启动失败：${err?.stack ?? err}`);
+    console.error(`❌ 制片台启动失败：${err?.stack ?? err}`);
     process.exit(1);
   });
 }

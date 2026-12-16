@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
-    <title>autoflow-ai-deepwrite-video · 本地工作台</title>
+    <title>DeepWrite 制片台</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
@@ -12,8 +12,8 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">🎬</div>
         <div class="brand-text">
-          <div class="brand-title">本地工作台</div>
-          <div class="brand-sub">autoflow-ai-deepwrite-video</div>
+          <div class="brand-title">DeepWrite 制片台</div>
+          <div class="brand-sub">剧本 · 分镜 · 出片 · 自检 · 发布</div>
         </div>
       </div>
 
@@ -41,7 +41,7 @@
           </div>
           <ul id="run-list" class="run-list"></ul>
           <div id="run-list-empty" class="side-empty hidden">
-            还没有批次。<br />工作台默认只扫描 <code>&lt;root&gt;/runs/*</code>；先跑
+            还没有批次。<br />制片台默认只扫描 <code>&lt;root&gt;/runs/*</code>；先跑
             <code>node scripts/scaffold-run.mjs</code> 生成批次，或用 <code>--include-examples</code>
             查看只读示例批次。
           </div>
@@ -54,13 +54,13 @@
         </section>
 
         <section class="side-block side-workbench">
-          <div class="side-head"><h2>工作台队列</h2></div>
+          <div class="side-head"><h2>任务队列</h2></div>
           <div id="queue-mini" class="queue-mini"></div>
         </section>
       </aside>
 
       <main class="main">
-        <nav class="tabs" id="tabs" aria-label="工作台页签">
+        <nav class="tabs" id="tabs" aria-label="制片台页签">
           <button class="tab-btn" type="button" data-tab="overview" role="tab">▤ 概览</button>
           <button class="tab-btn" type="button" data-tab="shots" role="tab">🎞 分镜预览</button>
           <button class="tab-btn" type="button" data-tab="review" role="tab">📊 自检</button>
@@ -88,7 +88,7 @@
 
     <div id="modal-backdrop" class="modal-backdrop hidden" aria-hidden="true">
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <h3 id="modal-title">给 Agent 提建议</h3>
+        <h3 id="modal-title">给智能体提建议</h3>
         <form id="suggestion-form" autocomplete="off">
           <label class="field">
             <span>目标镜头 / 范围</span>
@@ -103,16 +103,16 @@
               placeholder="例如：S3-02 阿哲的年龄锚点要和 S1 一致，重出时锁 25 岁短袖换成长袖…"
             ></textarea>
           </label>
-          <div class="modal-hint">提交后写入 <code>60-workbench/queue.json</code>，Agent 用 <code>actions.mjs list</code> 领取执行；工作台每 3 秒自动刷新。</div>
+          <div class="modal-hint">提交后写入 <code>60-workbench/queue.json</code>，智能体用 <code>actions.mjs list</code> 领取执行；制片台每 3 秒自动刷新。</div>
           <div class="modal-actions">
             <button type="button" id="suggestion-cancel" class="ghost-btn">取消</button>
-            <button type="submit" class="primary-btn">提交给 Agent</button>
+            <button type="submit" class="primary-btn">提交给智能体</button>
           </div>
         </form>
       </div>
     </div>
 
-    <noscript>本工作台需要启用 JavaScript。</noscript>
+    <noscript>本制片台需要启用 JavaScript。</noscript>
     <script src="/app.js"></script>
   </body>
 </html>

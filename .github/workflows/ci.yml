@@ -25,7 +25,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
 
-      - name: 语法检查（node 脚本 / 工作台 UI / DSH 插件）
+      - name: 语法检查（node 脚本 / 制片台 UI / DSH 插件）
         run: |
           set -eux
           for f in scripts/*.mjs scripts/lib/*.mjs workbench/app.js dsh-plugin/autoflow-workbench/lib/*.js; do
@@ -87,7 +87,7 @@ jobs:
             echo "出现 schema 不符，属回归"; exit 1
           fi
 
-      - name: 工作台服务冒烟（真实批次可写 / 示例只读 / Range / 防穿越）
+      - name: 制片台服务冒烟（真实批次可写 / 示例只读 / Range / 防穿越）
         run: |
           set -eux
           # 真实批次根：只有 runs/，默认不扫 examples/

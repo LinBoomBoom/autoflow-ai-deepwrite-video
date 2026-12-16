@@ -1,6 +1,6 @@
-# 工作台（Workbench）协议 · v1
+# DeepWrite 制片台（内部实现仍叫 workbench）协议 · v1
 
-> 本文件定义 autoflow-ai-deepwrite-video 的**本地工作台**：一个零依赖 Node 服务 + 单页 Web UI，用来在桌面端 Agent 应用里「看任务明细与进度、预览视频、做二次优化」。
+> 本文件定义 autoflow-ai-deepwrite-video 的**本地制片台**：一个零依赖 Node 服务 + 单页 Web UI，用来在桌面端 Agent 应用里「看任务明细与进度、预览视频、做二次优化」。
 > 它不改动流水线工件，只读写 `runs/<runId>/60-workbench/`，所有执行仍由 Agent（或 CLI）完成。
 
 ## 1. 为什么是本地 Web 服务
@@ -11,7 +11,7 @@
 | 不依赖第三方依赖 | 纯 Node 22 标准库 + 原生 HTML/CSS/JS，零 npm 依赖 |
 | 看进度 | 轮询磁盘上的 `run.json` / `manifest.json` / `review.json`，3 秒刷新 |
 | 预览视频 | `GET /files/<runId>/30-assets/<shot>.mp4`，服务端支持 HTTP Range（可拖动进度条）；没有真实 mp4 时展示「dry_run 未生成 + 生成命令」 |
-| 二次优化 | 工作台把人的建议 / AI 建议写进队列，Agent 用 `scripts/actions.mjs` 领取并执行，执行结果回写后工作台自动刷新 |
+| 二次优化 | 制片台把人的建议 / AI 建议写进队列，Agent 用 `scripts/actions.mjs` 领取并执行，执行结果回写后制片台自动刷新 |
 | 可追溯/可回滚 | 每次执行前 `actions.mjs snapshot` 把关键工件快照到 `runs/<runId>/versions/<versionId>/` |
 
 ## 2. 启动
@@ -23,11 +23,11 @@ node "<assetRoot>\scripts\workbench.mjs" --root . --port 7777 --open
 ```
 
 参数：`--root` 项目根（默认 cwd）、`--port` 端口（默认 7777，占用则报错）、`--open` 自动打开系统浏览器、`--include-examples` 额外扫描 `<root>/examples/*`（示例批次，**只读**；默认不扫，避免把样例当成真实进度）。
-在 Agent 会话里可以直接说：「**打开工作台**」，Agent 负责起服务并把地址给你。
+在 Agent 会话里可以直接说：「**打开制片台**」，Agent 负责起服务并把地址给你。
 
 ## 2.1 数据真实性（硬规则）
 
-- 工作台展示的所有阶段、门禁、分数、镜头、成本、队列都来自磁盘工件（`run.json` / `20-shots.json` / `manifest.json` / `review.json` / `publish.json` / `60-workbench/*`），每 3 秒重新读取；**不缓存成功态、不补默认值、不造样例数据**。
+- 制片台展示的所有阶段、门禁、分数、镜头、成本、队列都来自磁盘工件（`run.json` / `20-shots.json` / `manifest.json` / `review.json` / `publish.json` / `60-workbench/*`），每 3 秒重新读取；**不缓存成功态、不补默认值、不造样例数据**。
 - 字段缺失时显示「—」，不显示 0 或编造值；阶段/门禁列表从 `run.json` 动态派生。
 - `examples/` 下的样例批次只读（写接口返回 409），并在 UI 明确标注「示例批次（只读）」；真实批次标注「真实批次」并显示读取时间。
 - 默认只扫描 `<root>/runs/*`；要看样例必须显式加 `--include-examples`。
@@ -36,7 +36,7 @@ node "<assetRoot>\scripts\workbench.mjs" --root . --port 7777 --open
 
 ```
 runs/<runId>/60-workbench/
-├─ session.json      { opened_at, port, last_seen_at }        # 工作台打开记录
+├─ session.json      { opened_at, port, last_seen_at }        # 制片台打开记录
 ├─ queue.json        { updated_at, actions: Action[] }        # 待执行动作队列（人建议 / AI 请求 / 提案决策）
 ├─ proposals.json    { updated_at, items: Proposal[] }        # AI 优化提案（需人工复核）
 ├─ history.jsonl     # 追加式事件流（提交/领取/完成/驳回，一行一条）
@@ -99,7 +99,7 @@ runs/<runId>/60-workbench/
 
 | 方法 | 路径 | 作用 |
 |---|---|---|
-| GET | `/` | 工作台 UI |
+| GET | `/` | 制片台 UI |
 | GET | `/app.js`、`/styles.css` | 静态资源 |
 | GET | `/api/runs` | 全部 run 摘要（runId/title/verdict/ok/dry_run/duration_sec/shots/stages_done/budget/updated_at） |
 | GET | `/api/runs/:id` | 一次 run 的全量视图（brief/run/script/shots/manifest/review/publish/workbench/files） |
@@ -133,7 +133,7 @@ node "<assetRoot>\scripts\actions.mjs" proposals --run <runId> [--status propose
 ## 6. Agent 闭环（写进 SKILL.md §9.3）
 
 ```
-用户在工作台点「提交建议」或「让 AI 检查」
+用户在制片台点「提交建议」或「让 AI 检查」
         │
         ▼
 queue.json 出现 pending Action
@@ -143,16 +143,16 @@ claim → snapshot → 判断修法（镜头级：workflows/repair2.workflow.js�
         ▼
 重出 regen_shots / 改 10-script → 重合并 manifest → 重跑 S4 → actions.mjs done（回写 note+result+version）
         ▼
-工作台轮询自动刷新：镜头换新、分数变化、队列显示 done
+制片台轮询自动刷新：镜头换新、分数变化、队列显示 done
 ```
 
-**AI 自主检查流程**：人在工作台点「让 AI 检查本轮」→ `ai_review_request` → Agent 读 `40-review/review.json` + `30-assets/manifest.json`，产出 3–8 条 Proposal（每条含诊断/改法/预期收益/成本/风险）→ `actions.mjs propose` → 工作台「优化建议」页签逐条 **通过/驳回** → 通过项自动入队 → Agent 执行 → `applied`。
+**AI 自主检查流程**：人在制片台点「让 AI 检查本轮」→ `ai_review_request` → Agent 读 `40-review/review.json` + `30-assets/manifest.json`，产出 3–8 条 Proposal（每条含诊断/改法/预期收益/成本/风险）→ `actions.mjs propose` → 制片台「优化建议」页签逐条 **通过/驳回** → 通过项自动入队 → Agent 执行 → `applied`。
 
 ## 7. UI 信息架构（单页）
 
 ```
 ┌ 顶栏：技能名 · run 选择器 · verdict 徽章 · dry_run/预算/时长 · 刷新时间 ┐
-├ 左栏：run 列表（状态点）/ 阶段步进器（G0→S5 与 gate 结果）            │
+├ 左栏：run 列表（状态点）/ 阶段步进器（G0→S5 与 门禁 结果）            │
 ├ 主区 Tab：概览 · 分镜预览 · 自检 · 优化建议 · 发布包 · 活动日志        │
 │  分镜预览：镜头卡（镜号/时长/景别/状态/成本）+ <video> 或 dry_run 占位  │
 │  自检：四分数条 + issues 表（severity 过滤）+ regen_shots + 「让 AI 检查」│
@@ -167,6 +167,6 @@ claim → snapshot → 判断修法（镜头级：workflows/repair2.workflow.js�
 
 - 只监听 `127.0.0.1`；静态文件只允许 `runs/` 下的路径（防目录穿越）。
 - 写接口只写 `60-workbench/` 与 `versions/`，不直接改剧本/分镜/素材；真正的工件修改由 Agent 的 repair 流程完成（可审计）。
-- `examples/` 示例批次一律只读（写接口 409），不允许在工作台里给样例造队列/提案。
+- `examples/` 示例批次一律只读（写接口 409），不允许在制片台里给样例造队列/提案。
 - 不做自动上传发布；发布包仍由人确认。
 - 视频预览只读本地文件，不做转码；mp4 未生成时明确标注「dry_run 占位」。

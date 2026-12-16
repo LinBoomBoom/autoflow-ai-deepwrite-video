@@ -1,7 +1,7 @@
 /**
  * dsh-autoflow-workbench — host half.
  *
- * 职责：在 DSH web 进程启动时保证「本地工作台」服务在跑：
+ * 职责：在 DSH web 进程启动时保证「本地制片台」服务在跑：
  *   1) 先 GET http://127.0.0.1:<port>/api/health 探测，已在跑就复用；
  *   2) 否则 spawn `<skillDir>/scripts/workbench.mjs --root <root> --port <port>`；
  *   3) 通过 profile 插件的 ctx.effect 在插件卸载时 kill 子进程；
@@ -63,7 +63,7 @@ function info(ctx, message) {
   console.log(`[autoflow-workbench] ${message}`)
 }
 
-/** 探测工作台是否已在运行；成功返回 health JSON，否则 null。 */
+/** 探测制片台是否已在运行；成功返回 health JSON，否则 null。 */
 async function probeHealth(port, timeoutMs = 1500) {
   const signal = typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
     ? AbortSignal.timeout(timeoutMs)
@@ -78,11 +78,11 @@ async function probeHealth(port, timeoutMs = 1500) {
   }
 }
 
-/** 启动工作台服务；脚本不存在时只 warn，返回 null。 */
+/** 启动制片台服务；脚本不存在时只 warn，返回 null。 */
 function startServer({ ctx, port, root, skillDir }) {
   const script = join(skillDir, 'scripts', 'workbench.mjs')
   if (!existsSync(script)) {
-    warn(ctx, `未找到工作台服务脚本：${script}（先安装 autoflow-ai-deepwrite-video 技能，或改 config.skillDir）`)
+    warn(ctx, `未找到制片台服务脚本：${script}（先安装 autoflow-ai-deepwrite-video 技能，或改 config.skillDir）`)
     return null
   }
   try {
@@ -91,16 +91,16 @@ function startServer({ ctx, port, root, skillDir }) {
       windowsHide: true,
       detached: false,
     })
-    child.on('error', (error) => warn(ctx, `工作台子进程启动失败：${error && error.message ? error.message : error}`))
+    child.on('error', (error) => warn(ctx, `制片台子进程启动失败：${error && error.message ? error.message : error}`))
     child.on('exit', (code, signal) => {
       if (code !== 0 && signal !== 'SIGTERM' && signal !== 'SIGKILL' && signal !== null) {
-        warn(ctx, `工作台子进程退出：code=${code} signal=${signal}`)
+        warn(ctx, `制片台子进程退出：code=${code} signal=${signal}`)
       }
     })
     child.unref()
     return child
   } catch (error) {
-    warn(ctx, `spawn 工作台失败：${error && error.message ? error.message : error}`)
+    warn(ctx, `spawn 制片台失败：${error && error.message ? error.message : error}`)
     return null
   }
 }
@@ -126,12 +126,12 @@ export function apply(ctx, config = {}) {
     if (disposed) return
     const health = await probeHealth(options.port)
     if (health) {
-      info(ctx, `复用已在运行的工作台 http://127.0.0.1:${options.port}（v${health.version || '?'}，${health.runs ?? '?'} 个 run）`)
+      info(ctx, `复用已在运行的制片台 http://127.0.0.1:${options.port}（v${health.version || '?'}，${health.runs ?? '?'} 个 run）`)
       return
     }
     if (disposed) return
     child = startServer({ ctx, port: options.port, root, skillDir })
-    if (child) info(ctx, `已启动工作台 http://127.0.0.1:${options.port}（root=${root}，pid=${child.pid}）`)
+    if (child) info(ctx, `已启动制片台 http://127.0.0.1:${options.port}（root=${root}，pid=${child.pid}）`)
   }
 
   ensureRunning().catch((error) => warn(ctx, `初始化失败：${error && error.message ? error.message : error}`))

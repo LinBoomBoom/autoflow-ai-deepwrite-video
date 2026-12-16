@@ -1,7 +1,7 @@
 /**
  * dsh-autoflow-workbench — client half (browser).
  *
- * 在左侧栏注册「工作台」入口，并在主面板用全尺寸 iframe 内嵌本地工作台：
+ * 在左侧栏注册「制片台」入口，并在主面板用全尺寸 iframe 内嵌 DeepWrite 制片台：
  *   http://127.0.0.1:7777/?tab=overview
  *
  * 事实依据（照抄本机同类插件，不自创 API）：
@@ -24,23 +24,26 @@ window.__ModuleLoader__.load({
     if (!react) return { inject: [], apply() {} }
 
     const h = react.createElement
+    const APP_NAME = 'DeepWrite 制片台'
+    const APP_SHORT = '制片台'
+    const APP_TAGLINE = '剧本 · 分镜 · 出片 · 自检 · 发布'
     const PANEL_ID = 'autoflow-workbench'
     const NS = 'autoflow-workbench'
     const DEFAULT_PORT = 7777
 
     const zh = {
-      panel: '工作台',
-      title: '工作台',
+      panel: APP_SHORT,
+      title: APP_NAME,
       external: '在浏览器打开',
       reload: '重新加载',
-      hint: '本地工作台（127.0.0.1:7777）',
+      hint: `本地制片台（127.0.0.1:7777）· ${APP_TAGLINE}`,
     }
     const en = {
-      panel: 'Workbench',
-      title: 'Workbench',
+      panel: 'Production Desk',
+      title: 'DeepWrite Production Desk',
       external: 'Open in browser',
       reload: 'Reload',
-      hint: 'Local workbench (127.0.0.1:7777)',
+      hint: 'Local production desk (127.0.0.1:7777) · Script · Storyboard · Generation · QC · Publish',
     }
     let t = (key) => (zh[key] === undefined ? key : zh[key])
 
@@ -103,7 +106,7 @@ window.__ModuleLoader__.load({
           /* 忽略 */
         }
         const onMessage = (event) => {
-          // 工作台页面内点「刷新」等可以 postMessage，这里只做重载。
+          // 制片台页面内点「刷新」等可以 postMessage，这里只做重载。
           if (event && event.data && event.data.type === 'autoflow-workbench:reload') setNonce((value) => value + 1)
         }
         window.addEventListener('message', onMessage)

@@ -1,6 +1,6 @@
 ---
 name: autoflow-ai-deepwrite-video
-description: 中文优先的端到端短视频生产技能：从一句灵感到一条可发布竖屏短片，含剧本创作、分镜、逐镜生成、三维自检、发布包、本地工作台。触发词：剧本、编剧、分镜、文生视频、图生视频、首尾帧、短剧、口播、AI短视频、内容自检、发布包、抖音竖屏、从灵感到发布、工作台、看进度、预览视频、修改建议、AI检查。英文 keys：screenwriting, storyboard, text-to-video, image-to-video, shot prompts, QC, publish package, workbench.
+description: 中文优先的端到端短视频生产技能：从一句灵感到一条可发布竖屏短片，含剧本创作、分镜、逐镜生成、三维自检、发布包、本地制片台。触发词：剧本、编剧、分镜、文生视频、图生视频、首尾帧、短剧、口播、AI短视频、内容自检、发布包、抖音竖屏、从灵感到发布、制片台、看进度、预览视频、修改建议、AI检查。英文 keys：screenwriting, storyboard, text-to-video, image-to-video, shot prompts, QC, publish package, workbench.
 ---
 
 # autoflow-ai-deepwrite-video
@@ -9,7 +9,7 @@ description: 中文优先的端到端短视频生产技能：从一句灵感到�
 
 ## 1. 何时使用（触发词）
 
-- 用户说：**剧本 / 编剧 / 分镜 / 文生视频 / 图生视频 / 首尾帧 / 短剧 / 口播 / AI 短视频 / 抖音竖屏 / 内容自检 / 发布包 / 从灵感到发布 / 工作台 / 看进度 / 预览视频 / 修改建议 / AI 检查**。
+- 用户说：**剧本 / 编剧 / 分镜 / 文生视频 / 图生视频 / 首尾帧 / 短剧 / 口播 / AI 短视频 / 抖音竖屏 / 内容自检 / 发布包 / 从灵感到发布 / 制片台 / 看进度 / 预览视频 / 修改建议 / AI 检查**。
 - 要做 **15–180 秒**竖屏（9:16）叙事短片，希望一次拿到「剧本 + 分镜 + 提示词 + 自检 + 发布包」；或已有剧本/成片，只想**出片**、只**自检**、只**诊断打分**。
 - 不适用：长片/剧集的正式开发（走纯剧本模式即可）、要 Hollywood 格式 / docx / 双语台词、要自动上传平台（本技能只出发布包，发布永远是人工动作）。
 
@@ -53,7 +53,7 @@ description: 中文优先的端到端短视频生产技能：从一句灵感到�
 | `S4_review` | qc-story / qc-visual / qc-platform | **3 + 1** | `manifest.json`、`10-script.json`、`commands.md` | `40-review/{story,visual,platform}.md` + `review.json` | `verdict: pass`；无 `severity: high`；`scores.* ≥ 6`；`status=ok` 的 `output_path` 文件存在 | `revise` 只回灌 `regen_shots`，≤ `max_review_rounds`(2) → **CS2** |
 | `S5_publish` | publisher | 1 | `10-script.json`、`review.json`、`00-brief.json` | `50-publish/publish.json` + `publish.md` | `checklist` 全 `ok: true`；`platform` 与 brief 一致；`duration_sec` 差 ≤2s；`title_options` 任一 ≤20 字 | 重写 ≤2 轮 → **CS3** |
 
-**门禁编号**：`G0_brief` 是入口校验（校验输入 brief，不计入阶段门禁）；**5 道阶段门禁 = `G1_script` / `G2_storyboard` / `G3_assets` / `G4_review` / `G5_publish`**，写进 `run.json.gate`，值 ∈ `pass | revise | fail | timeout`。
+**门禁编号**：`G0_brief` 是入口校验（校验输入 brief，不计入阶段门禁）；**5 道阶段门禁 = `G1_script` / `G2_storyboard` / `G3_assets` / `G4_review` / `G5_publish`**，写进 `run.json.门禁`，值 ∈ `pass | revise | fail | timeout`。
 
 **3 个 checkstop（人机确认点，不经确认不得越过）**：
 
@@ -151,7 +151,7 @@ regen_shots = unique(可由重生成修复的问题所属 shot_id)   # 故事层
 
 平台合规三件套（必须写进 `publish.md`）：**「剧情演绎 · 纯属虚构」**字样位置；**BGM 曲源与授权口径**（商用曲库/已授权，不用来源不明的热门音轨）；**字幕安全区**（字体/字号/底部与右侧 UI 留白/时间码对齐）。
 
-## 9. 执行模式与工作台（Workflow / Agent Team / 本地工作台）
+## 9. 执行模式与制片台（Workflow / Agent Team / DeepWrite 制片台）
 
 ### 9.1 Workflow 模式（默认，无人值守扇出）
 
@@ -180,7 +180,7 @@ node "<assetRoot>\scripts\merge-shots.mjs"   "runs\<runId>"                     
 node "<assetRoot>\scripts\validate-run.mjs"  "runs\<runId>"                        # PASS / FAIL: N 项
 ```
 
-返回 `{ run_id, stages[], gate{}, artifacts{}, budget{}, counts{}, review{}, summary{}, known_limits[] }`。任一单元失败只返回该单元 `failed`，不拖累其它场景/镜头；失败清单必须进 `99-summary.json`，不许吞。
+返回 `{ run_id, stages[], 门禁{}, artifacts{}, budget{}, counts{}, review{}, summary{}, known_limits[] }`。任一单元失败只返回该单元 `failed`，不拖累其它场景/镜头；失败清单必须进 `99-summary.json`，不许吞。
 
 ### 9.2 Agent Team 模式（首片 / 甲方确认 / 预算敏感）
 
@@ -191,22 +191,22 @@ node "<assetRoot>\scripts\validate-run.mjs"  "runs\<runId>"                     
 3. **只有 Lead 能 spawn**；teammate 之间只发 `send_message`；角色提示**全文粘贴**（fresh context 不共享历史）。
 4. 写作用域按角色表分配（advisory 而已，真正保护是「一个文件一个主人」+ 文件名带 ID + 汇总单写）；**三个 checkstop 由 Lead 代签**，未签不得进入下一阶段；CS3 未回话 = 未结项，`99-summary.checkstops.CS3` 留 `pending`。
 
-Workflow 与 Team 模式**共用同一套 `runs/<runId>/` 工件**，可随时互换；但同一时刻只能有一个模式在写。典型用法：Workflow 出草稿 → CS2 提修改 → Team 模式只重跑 `regen_shots`。工作台（§9.3）不写流水线工件，只提供看板与二次优化队列。
+Workflow 与 Team 模式**共用同一套 `runs/<runId>/` 工件**，可随时互换；但同一时刻只能有一个模式在写。典型用法：Workflow 出草稿 → CS2 提修改 → Team 模式只重跑 `regen_shots`。制片台（§9.3）不写流水线工件，只提供看板与二次优化队列。
 
-### 9.3 工作台模式（看板 + 二次优化）
+### 9.3 DeepWrite 制片台（看板 + 二次优化）
 
-零依赖本地服务 + 单页 Web 工作台：在 DSH **browser 侧栏**或 **WorkBuddy 内置浏览器**里打开 `http://127.0.0.1:7777`，看 6 阶段进度与 gate、镜头卡与视频预览、自检四分数、发布包，并在同一页发起二次优化。协议全文见 `references/workbench.md`。
+零依赖本地服务 + 单页 Web 制片台：在 DSH **browser 侧栏**或 **WorkBuddy 内置浏览器**里打开 `http://127.0.0.1:7777`，看 6 阶段进度与 门禁、镜头卡与视频预览、自检四分数、发布包，并在同一页发起二次优化。协议全文见 `references/workbench.md`。
 
 启动：`node "<assetRoot>\scripts\workbench.mjs" --root . --port 7777 --open`（端口占用会直接报错→换 `--port 7788`；关服务 = 终端 `Ctrl+C`）。
 
-**DSH 原生入口（推荐）**：装 [`dsh-plugin/autoflow-workbench`](dsh-plugin/autoflow-workbench) 后，DSH **左侧栏出现「工作台」图标**，点开在主面板直接内嵌工作台（插件自动拉起本地服务；安装 = `dsh plugin --profile web add file:<repo>/dsh-plugin/autoflow-workbench` + 追加 `install/cordis.patch.yml` 的 insert + 重启；配置 `port/root/skillDir` 见插件 README）。WorkBuddy 等其它桌面端用内置浏览器打开 `http://127.0.0.1:7777` 即可。
+**DSH 原生入口（推荐）**：装 [`dsh-plugin/autoflow-workbench`](dsh-plugin/autoflow-workbench) 后，DSH **左侧栏出现「制片台」图标**，点开在主面板直接内嵌制片台（插件自动拉起本地服务；安装 = `dsh plugin --profile web add file:<repo>/dsh-plugin/autoflow-workbench` + 追加 `install/cordis.patch.yml` 的 insert + 重启；配置 `port/root/skillDir` 见插件 README）。WorkBuddy 等其它桌面端用内置浏览器打开 `http://127.0.0.1:7777` 即可。
 
 **二次优化两个入口（AI 不能自己改片，提案必须人工复核）**：
 
 - **人工建议**：分镜卡/概览「提建议」→ `60-workbench/queue.json` 出现 `human_suggestion`（pending）。
 - **AI 自主检查**：自检页「让 AI 检查本轮」→ `ai_review_request` → Agent 读 `review.json` + `manifest.json`，写 3–8 条 `proposals.json` → 人在「优化建议」页逐条**通过/驳回**，通过项自动入队。
 
-**Agent 闭环（照抄；工作台 3 秒轮询，`done` 后自动刷新）**：
+**Agent 闭环（照抄；制片台 3 秒轮询，`done` 后自动刷新）**：
 
 ```powershell
 node "<assetRoot>\scripts\actions.mjs" list     --run <runId>                    # 只看 pending
@@ -216,9 +216,9 @@ node "<assetRoot>\scripts\actions.mjs" snapshot --run <runId> --tag before-fix  
 node "<assetRoot>\scripts\actions.mjs" done     <actionId> --run <runId> --note "..." --result result.json
 ```
 
-失败用 `actions.mjs fail <actionId> --run <runId> --note "..."` 回写。**安全边界**：工作台只写 `60-workbench/` 与 `versions/`，**不直接改** `10-script` / `20-shots` / `30-assets`——真正的修改仍由 Agent 的 repair 流程执行（可审计），发布仍人工。
+失败用 `actions.mjs fail <actionId> --run <runId> --note "..."` 回写。**安全边界**：制片台只写 `60-workbench/` 与 `versions/`，**不直接改** `10-script` / `20-shots` / `30-assets`——真正的修改仍由 Agent 的 repair 流程执行（可审计），发布仍人工。
 
-**界面与数据口径**：工作台全中文（状态/门禁/维度/字段都用中文显示）；所有进度与数字实时读 `runs/<runId>/` 工件，字段缺失显示「—」，**不缓存成功态、不造样例、不用默认值兜底**；`examples/` 样例批次默认不扫描（`--include-examples` 才可见）且只读。
+**界面与数据口径**：制片台全中文（状态/门禁/维度/字段都用中文显示）；所有进度与数字实时读 `runs/<runId>/` 工件，字段缺失显示「—」，**不缓存成功态、不造样例、不用默认值兜底**；`examples/` 样例批次默认不扫描（`--include-examples` 才可见）且只读。
 
 ## 10. 包内目录地图
 
@@ -233,9 +233,9 @@ autoflow-ai-deepwrite-video/
 ├─ scripts/              scaffold-run.mjs  merge-shots.mjs  validate-run.mjs  check-workflow.mjs  workbench.mjs  actions.mjs  lib/schema-lite.mjs
 ├─ workflows/            pipeline.workflow.js  repair.workflow.js  repair2.workflow.js
 ├─ workbench/            index.html  app.js  styles.css（单页 UI，零依赖）
-├─ dsh-plugin/           autoflow-workbench/  DSH 原生面板插件（左侧栏「工作台」→ 主面板 iframe）
-├─ docs/                 workbench*.png（工作台实拍截图，README 引用）
-├─ .github/workflows/    ci.yml（语法 / JSON / 门禁 / 工作台冒烟 / 路径门禁）
+├─ dsh-plugin/           autoflow-workbench/  DSH 原生面板插件（左侧栏「制片台」→ 主面板 iframe）
+├─ docs/                 workbench*.png（制片台实拍截图，README 引用）
+├─ .github/workflows/    ci.yml（语法 / JSON / 门禁 / 制片台冒烟 / 路径门禁）
 ├─ briefs/               demo-001.brief.json
 └─ examples/             demo-run/  一次真实 dry_run 的全量工件（含 60-workbench/）
 ```
@@ -250,7 +250,7 @@ node "<assetRoot>\scripts\merge-shots.mjs"  "runs\<runId>"                      
 node "<assetRoot>\scripts\validate-run.mjs" "runs\<runId>"                          # 3) PASS / FAIL: N 项
 # 4) CS1 看 10-script.md → CS2 看 40-review/review.json → CS3 看 50-publish/publish.md
 # 5) 真实出片：用户明确同意后 args.dryRun=false + 环境变量密钥，先 720p 草稿再补 2K
-# 6) 出片/复审后开工作台看进度与二次优化：node "<assetRoot>\scripts\workbench.mjs" --root . --port 7777 --open
+# 6) 出片/复审后开制片台看进度与二次优化：node "<assetRoot>\scripts\workbench.mjs" --root . --port 7777 --open
 ```
 
 安装后在 DSH 会话里一句话触发即可，例如：「**用 autoflow-ai-deepwrite-video 把这个灵感做成 60 秒抖音竖屏，先 dry_run**」或「**只自检这条成片能不能发**」。
@@ -268,15 +268,15 @@ node "<assetRoot>\scripts\validate-run.mjs" "runs\<runId>"                      
 
 ## 13. 已知限制（照实说，不粉饰）
 
-- **dry_run 没有真实画面**：S4 的画面结论是「提示词级审查」，不是帧级审查；要帧级结论必须真实出片。工作台的分镜预览同样只有占位与生成命令，不是真实 mp4。
-- **工作台是本地服务**：必须在本机起 node 服务（默认 7777 端口，占用会直接报错）；只监听 `127.0.0.1`、**无鉴权**，不要绑到公网或做端口转发；它只写 `60-workbench/` 与 `versions/`，不替代 repair 流程，也不做自动发布。
+- **dry_run 没有真实画面**：S4 的画面结论是「提示词级审查」，不是帧级审查；要帧级结论必须真实出片。制片台的分镜预览同样只有占位与生成命令，不是真实 mp4。
+- **制片台是本地服务**：必须在本机起 node 服务（默认 7777 端口，占用会直接报错）；只监听 `127.0.0.1`、**无鉴权**，不要绑到公网或做端口转发；它只写 `60-workbench/` 与 `versions/`，不替代 repair 流程，也不做自动发布。
 - **单价与档位都是估算口径**：`primary` / `fallback` 的 ¥2.50 / ¥4.00 是按 MiniMax 官方牌价反推的估算（Beatra 积分兑换率未公开，真实账单可能 +30% 或更高，首次真实调用后须回填 registry）；H3 无 1080P 档（768P / 2K 两档，`final_1080p_per_5s_cny` 用 2K 口径替），要真 1080P 走 `Hailuo-2.3-Fast`（¥1.93/5s）；H3-Lite / H3-Highspeed 能否被显式指定未验证，不能指定时草稿就是 ¥2.50/5s（60s = ¥30，会顶到熔断线）。
 - **S4 判 `revise` 时 `validate-run.mjs` 必 FAIL 属设计内**：未过门禁 = 未完成，不要为了 PASS 改状态；熔断 run 同理，收尾口径是「止损归档 + CS2 人工决策」。
 - **并发与墙钟**：引擎实测 `active child limit = 8`，S2/S3 并发固定 ≤6（超限直接报 `subagent limit reached`，整批白跑）；真实 API 下墙钟由 S3 决定，`≈ ceil(N_shot/6) × 单个生成时长`，14 镜就是 3 批。
 
 ## 14. 署名
 
-本技能由 **DeepWhite** 整合；剧本引擎参考 **@山音**（山音超级编剧大师）与 **screenwriter skill**；视频生产流水线、门禁体系、本地工作台与 demo 实跑数据来自本项目（`autoflow-ai-deepwrite-video`）。
+本技能由 **DeepWhite** 整合；剧本引擎参考 **@山音**（山音超级编剧大师）与 **screenwriter skill**；视频生产流水线、门禁体系、本地制片台与 demo 实跑数据来自本项目（`autoflow-ai-deepwrite-video`）。
 
 ```text
 作者：DeepWhite 修改
