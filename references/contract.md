@@ -309,3 +309,101 @@ runs/<runId>/
 5. `scaffold-run.mjs` / `validate-run.mjs` 能真实执行：scaffold 生成合法骨架；validate 对 demo run 输出 `PASS`（或明确指出缺失字段）。
 6. `runs/demo-001/` 各工件齐全、schema 合规、时长与预算自洽。
 7. 角色提示词可直接使用，包含输出路径与禁止事项。
+
+---
+
+## 11. 工作台工件（60-workbench/ + versions/）
+
+> 2026-12-16 追加。协议正文见 `references/workbench.md`；本节只冻结两件事：工作台写哪些文件、以及**它能不能碰流水线工件**。
+> 工作台是本地零依赖 Node 服务 + 单页 UI（默认端口 **7777**，**3 秒轮询**），只监听 `127.0.0.1`。
+
+### 11.1 目录与文件
+
+```text
+runs/<runId>/
+├─ 60-workbench/
+│  ├─ session.json      { opened_at, port, last_seen_at }        # 工作台打开记录
+│  ├─ queue.json        { updated_at, actions: Action[] }        # 待执行动作队列
+│  ├─ proposals.json    { updated_at, items: Proposal[] }        # AI 优化提案（需人工复核）
+│  ├─ history.jsonl     追加式事件流，一行一条（提交/领取/完成/驳回）
+│  └─ watch.json        { polling: true, interval_ms: 3000 }     # UI 轮询配置（可选）
+└─ versions/<versionId>/         执行前工件快照（actions.mjs snapshot 生成）
+```
+
+`session.json` / `watch.json` 是可选的运行记录；`queue.json` / `proposals.json` / `history.jsonl` 缺一个都视为工作台未初始化（工作台首次写入时创建）。
+
+### 11.2 Action（队列项，字段冻结）
+
+```json
+{
+  "id": "act-20261216-0930-001",
+  "kind": "human_suggestion | ai_review_request | proposal_decision | regen_request | publish_request",
+  "created_at": "2026-12-16T09:30:00+08:00",
+  "created_by": "human | ai",
+  "status": "pending | claimed | done | failed | rejected",
+  "target": { "scope": "run | shot | scene | stage", "shot_id": "S3-02", "scene_id": "S3", "stage": "S4_review" },
+  "message": "人话建议（一句可执行的指令，不写「优化一下」这种空话）",
+  "proposal_id": "prop-0001",
+  "decision": "approve | reject",
+  "claimed_at": null,
+  "agent": null,
+  "done_at": null,
+  "note": null,
+  "result": { "artifacts": ["30-assets/shot-S3-02.json"], "review_verdict": "pass", "version": "v-20261216-0940" }
+}
+```
+
+| 字段 | 枚举（冻结） |
+|---|---|
+| `kind` | `human_suggestion` / `ai_review_request` / `proposal_decision` / `regen_request` / `publish_request` |
+| `status` | `pending` / `claimed` / `done` / `failed` / `rejected` |
+| `created_by` | `human` / `ai` |
+| `target.scope` | `run` / `shot` / `scene` / `stage` |
+| `decision` | `approve` / `reject`（仅 `proposal_decision` 使用） |
+
+流转：`pending` →（Agent `claim`）→ `claimed` →（执行完）`done` 或 `failed`；`rejected` 仅用于「已入队后被撤回」的 Action——被驳回的 Proposal 只归档、不进队列。
+
+### 11.3 Proposal（AI 自主检查产物，必须人工复核）
+
+```json
+{
+  "id": "prop-0001",
+  "created_at": "2026-12-16T09:25:00+08:00",
+  "created_by": "ai",
+  "shot_id": "S2-01",
+  "scope": "shot",
+  "title": "门区布景统一为玻璃门+门铃绳",
+  "diagnosis": "诊断：分镜写塑料门帘、其余镜头是玻璃门，同扇门剪起来会穿帮",
+  "action": "regen_shot | rewrite_script | fix_prompt | reorder_shots | publish_fix",
+  "patch": {
+    "prompt_replace": [{ "from": "塑料门帘", "to": "玻璃门 + 门铃绳" }],
+    "prompt_add": "negative_prompt: 塑料门帘, 条状门帘",
+    "script_edit": null,
+    "notes": "只改 S2-01 的分镜/出片提示词，不动剧情"
+  },
+  "expected_gain": "visual 5→6，消除穿帮",
+  "cost_cny": 0.0,
+  "risk": "low | medium | high",
+  "status": "proposed | approved | rejected | applied",
+  "decided_at": null,
+  "decision_note": null,
+  "applied_at": null,
+  "result": null
+}
+```
+
+| 字段 | 枚举（冻结） |
+|---|---|
+| `action` | `regen_shot` / `rewrite_script` / `fix_prompt` / `reorder_shots` / `publish_fix` |
+| `status` | `proposed` / `approved` / `rejected` / `applied` |
+| `risk` | `low` / `medium` / `high` |
+
+规则：`status=proposed` 时只能由**人**裁决；`approve` 同时生成一条 `kind=proposal_decision, decision=approve` 的 Action 入队；`reject` 只归档，不进队列。AI 只能写提案，不能自己 `approve`。
+
+### 11.4 与 §4 流水线工件的关系（边界裁决）
+
+1. **只写、不参与判定**：工作台与 `actions.mjs` 只写 `60-workbench/` 与 `versions/`；它们读取 §4 工件只用于展示。**G1–G5 门禁仍只认 §4 工件**，不得拿 Action/Proposal 当门禁证据。
+2. **`validate-run.mjs` 不校验**：不检查 `60-workbench/` 与 `versions/`——缺它们不算 run 不完整，有它们也不影响 `PASS/FAIL`。
+3. **工作台不得直接改流水线工件（裁决）**：**禁止**直接写 `10-script.*` / `20-shots/*` / `30-assets/*` / `40-review/*` / `50-publish/*`。一切修改必须由 Agent 走 repair 流程执行——镜头级 `workflows/repair2.workflow.js`、剧本级 `workflows/repair.workflow.js`——并在执行前 `actions.mjs snapshot`、执行后 `done --note --result` 留痕，保证可审计、可回滚。
+4. **不新增 checkstop**：二次优化发生在 **CS2** 窗口内，轮数仍受 `allow_regenerate` / `max_review_rounds` 约束；发布仍只走 **CS3** 人工确认，工作台不做上传。
+5. **状态回写**：成功 `done`（写 `note` / `result` / `version`），失败 `fail`（写 `note`）；工作台 3 秒轮询后自动反映，不要求 Agent 额外通知。

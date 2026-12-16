@@ -370,3 +370,63 @@ Get-ChildItem $r -Recurse -File | Measure-Object   # 文件数留档
 - `stages[].status`：契约 §4.7 + §9 决策已冻结为 `pending|running|done|failed|skipped`（以 `pipeline/schemas/run.schema.json` 为准）。**`skipped` = 该阶段未执行/被跳过**（预算熔断、上游门禁失败导致下游不启动），**不算失败**，但对应门禁必须降级（`gate` 记 `fail` + note 标 `budget_stop`/`skipped`），run 不算完成、必须走 CS2 人工确认。
 - 冲突 `C`（`stages[].status` 枚举）→ **已裁决**：契约补为 `pending|running|done|failed|skipped`，`skipped` 只用于**阶段**；`manifest.shots[].status` 仍是三值 `ok|mock|failed`（见下条），两者不要混用。
 - 冲突 `D`（预算口径）→ **已裁决**：默认预算 **¥30 → ¥60**（`pipeline/config/defaults.json` 与 `briefs/demo-001.brief.json` 已同步），熔断线 **¥48**。单价的**唯一事实源是 `config/skills-registry.json`**（primary 草稿 ¥2.5 / 成片 2K ¥4.0；cheap 草稿 ¥1.0 / 1080p ¥2.4，均每 5s）；契约 §6 的金额为占位示意。**硬规则不变**：草稿 cheap-first（H3-Lite / 万相 kf2v），成片只对通过镜头出 2K/1080p；详见设计文档 §8.3 与 §15.3-D。
+
+---
+
+## 14. 工作台 + 二次优化（看板 / 人工建议 / AI 提议复核）
+
+> 契约侧边界见 `references/contract.md` §11；协议正文见 `references/workbench.md`。工作台**不生产内容**：它只把人的建议、AI 的提案写成队列，真正改工件仍由 Agent 走 repair 流程。
+
+### 14.1 起服务（项目根执行）
+
+```powershell
+node "<assetRoot>\scripts\workbench.mjs" --root . --port 7777 --open
+# DSH → browser 侧栏，WorkBuddy → 内置浏览器，打开 http://127.0.0.1:7777
+```
+
+端口 7777 占用会直接报错，换 `--port 7788`；关服务 = 在起服务的终端 `Ctrl+C`。只监听 `127.0.0.1`、无鉴权，**不要做端口转发/绑公网**。
+
+### 14.2 人工建议 → 派单 → 执行
+
+1. 人在分镜卡/概览点「提建议」，写一句**可执行**的指令（写清 shot_id 与要改成什么）。
+2. `runs/<runId>/60-workbench/queue.json` 出现 `kind=human_suggestion`、`status=pending` 的 Action。
+3. Lead 派单给 `repair-runner`（或当前空闲的 `asset-<shotId>` worker），执行序列：
+
+```powershell
+# 以下均在项目根执行；<assetRoot> = 本技能目录绝对路径
+node "<assetRoot>\scripts\actions.mjs" list     --run <runId>                    # 只看 pending
+node "<assetRoot>\scripts\actions.mjs" claim    <actionId> --run <runId> --agent repair-runner
+node "<assetRoot>\scripts\actions.mjs" snapshot --run <runId> --tag before-fix   # 执行前快照
+# 镜头级 → workflows/repair2.workflow.js；剧本级 → workflows/repair.workflow.js 定向重出 + 重合并 + 复审
+node "<assetRoot>\scripts\actions.mjs" done     <actionId> --run <runId> --note "改了什么" --result result.json
+```
+
+4. 执行失败：`node "<assetRoot>\scripts\actions.mjs" fail <actionId> --run <runId> --note "原因"` 回写。**不许留 `claimed` 不处理**——工作台会显示卡住，相当于静默失败。
+5. 一次建议只改它点名的范围；想改多处就提多条建议，不要顺手优化相邻镜头。
+
+### 14.3 AI 提议 → 人工复核 → 执行
+
+1. 人在自检页点「让 AI 检查本轮」→ `kind=ai_review_request` 入队。
+2. Agent 读 `40-review/review.json` + `30-assets/manifest.json` + `20-shots.json`，产出 **3–8 条** Proposal（每条含 `diagnosis` / `action` / `patch` / `expected_gain` / `cost_cny` / `risk`），先落盘成 `proposals.json` 再提交：
+
+```powershell
+node "<assetRoot>\scripts\actions.mjs" propose   --run <runId> --file proposals.json
+node "<assetRoot>\scripts\actions.mjs" proposals --run <runId> --status proposed     # 自查已提交
+```
+
+3. 人在工作台「优化建议」页逐条**通过/驳回**：`approve` 自动生成 `proposal_decision` Action 入队，`reject` 只归档。**AI 不能自己 approve**。
+4. 通过项按 §14.2 的 `claim → snapshot → repair → done` 执行，完成后提案置 `applied`。
+5. 复核口径：`risk=high` 的提案必须人看过再放行；`cost_cny` 累加超 0.8×cap 先熔断讨论，再决定是否执行。
+
+### 14.4 快照与回滚
+
+- **执行前必 snapshot**（tag 默认 `before-fix`），落到 `runs/<runId>/versions/<versionId>/`；`done` 时把 `version` 写进 `result`，形成「哪条 Action 改了哪一版」的追溯链。
+- 回滚：先停 Agent，再按 `versions/` 快照人工覆盖对应工件，并在 `60-workbench/history.jsonl` 记一条说明；**不要删 versions**（它是唯一的回滚证据）。
+- 二次优化不新开 checkstop：它属于 **CS2** 窗口内的动作，轮数受 `allow_regenerate` / `max_review_rounds` 约束；发布仍只走 **CS3**。
+
+### 14.5 禁止事项
+
+- 工作台/人**直接手改** `10-script.*`、`20-shots/*`、`30-assets/*`、`40-review/*`、`50-publish/*`；
+- 同一 run 同时跑 `repair*.workflow.js` 与 `pipeline.workflow.js`（双写冲突）；
+- 把 `60-workbench/` 的 Action/Proposal 当作门禁通过证据（`validate-run.mjs` 不校验它们，G1–G5 只认 §4 工件）；
+- 用工作台做上传发布（本技能永不自动发布）。

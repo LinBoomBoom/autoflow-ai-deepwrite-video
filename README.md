@@ -11,7 +11,21 @@
 - **出片**：按 `config/skills-registry.json` 选 `primary / fallback / cheap`，首尾帧链路锁人物一致性；`dry_run` 产出 mock manifest + 真实可执行命令，不伪造 mp4。
 - **自检**：story / visual / compliance 三维独立打分 + `publish_ready`，`verdict` 由规则算出（无 high 且分 ≥6 才 pass），只回灌失败镜头。
 - **发布包**：标题 3 选 ≤20 字、文案 ≤80 字、话题、封面提示词 + 大字、最佳时间、逐项 checklist；**上传永远人工**。
-- **两种编排**：Workflow 模式（单脚本扇出，默认）与 Agent Team 模式（6 角色 durable teammates + 人工门禁），共用同一套 `runs/<runId>/` 工件。
+- **三种入口**：Workflow 模式（单脚本扇出，默认）、Agent Team 模式（6 角色 durable teammates + 人工门禁）、本地工作台（看板 + 二次优化队列），共用同一套 `runs/<runId>/` 工件。
+
+## 工作台
+
+![工作台](docs/workbench.png)
+
+| 分镜预览（视频位 / dry_run 占位 / 提建议） | 优化建议（AI 提案 → 人工通过/驳回） |
+|---|---|
+| ![分镜预览](docs/workbench-shots.png) | ![优化建议](docs/workbench-proposals.png) |
+
+零依赖本地 Web 工作台：`node "<assetRoot>\scripts\workbench.mjs" --root . --port 7777 --open`，在 DSH **browser 侧栏** / **WorkBuddy 内置浏览器**打开 `http://127.0.0.1:7777`——看 6 阶段进度与 gate、镜头卡与视频预览、自检四分数、发布包（**3 秒轮询**自动刷新）。
+
+两条二次优化链路（**AI 不能自己改片，提案必须人工复核**）：① **人工建议**——分镜卡「提建议」→ `human_suggestion` 入队 → Agent `actions.mjs list → claim → snapshot → 定向 repair → done`；② **AI 自主检查**——「让 AI 检查本轮」→ Agent 写 3–8 条 proposals → 人在「优化建议」逐条**通过/驳回** → 通过项入队执行 → 回写 `applied`。
+
+安全：工作台只写 `60-workbench/` 与 `versions/`，不改 `10-script` / `20-shots` / `30-assets`，不自动发布；只监听 `127.0.0.1`、无鉴权，别做端口转发。
 
 ## 架构
 
@@ -58,6 +72,7 @@ node "<assetRoot>\scripts\scaffold-run.mjs" --brief "briefs\demo-001.brief.json"
 node "<assetRoot>\scripts\validate-run.mjs" "runs\<runId>"                         # 3) 机器校验 PASS / FAIL
 # 4) CS1 看 10-script.md → CS2 看 40-review/review.json → CS3 看 50-publish/publish.md
 # 5) 真实出片：用户明确同意后 dryRun=false + 环境变量密钥，先 720p 草稿再补 2K
+# 6) 开工作台看进度 + 做二次优化：node "<assetRoot>\scripts\workbench.mjs" --root . --port 7777 --open
 ```
 
 ## 成本（60 秒成片，registry 实价口径）
@@ -90,22 +105,23 @@ node "<assetRoot>\scripts\validate-run.mjs" "runs\<runId>"                      
 
 ```text
 SKILL.md              技能说明（路由 / 阶段 / 门禁 / 执行入口，共 14 节）
-references/           契约、流水线、视频生成、Team 操作手册
+references/           契约、流水线、视频生成、Team 操作手册、工作台协议
 references/screenwriting/   山音引擎 · screenwriter 审计引擎 · 量化评分表 · 模板
 roles/                6 个角色提示词（producer / screenwriter / storyboard / asset-director / qc-reviewer / publisher）
 config/               skills-registry.json（选型与单价）· defaults.json（预算/并行/阈值）
 schemas/              7 个工件 JSON Schema
-scripts/              scaffold-run / merge-shots / validate-run / check-workflow（node 22，零依赖）
+scripts/              scaffold-run / merge-shots / validate-run / check-workflow / workbench / actions（node 22，零依赖）
 workflows/            pipeline / repair / repair2（DSH workflow script body）
+workbench/            index.html · app.js · styles.css（单页 UI，零依赖）
 briefs/               demo 输入
-examples/demo-run/    一次真实 dry_run 的全量工件
+examples/demo-run/    一次真实 dry_run 的全量工件（含 60-workbench/）
 ```
 
 ## 已知限制
 
-- `dry_run` 没有真实视频：S4 的画面结论是**提示词级审查**，不是帧级审查。
-- Beatra 积分兑换率未公开，`primary/fallback` 单价是按 MiniMax 官方牌价反推的估算，首次真实调用后须回填。
-- H3 无 1080P 档（768P / 2K），成片按 2K 口径计；要真 1080P 用 `Hailuo-2.3-Fast`。
+- `dry_run` 没有真实视频：S4 的画面结论是**提示词级审查**，不是帧级审查；工作台视频位是占位 + 生成命令。
+- 工作台需在本机起 node 服务（默认 7777，占用报错）；只监听 `127.0.0.1`、无鉴权；只写 `60-workbench/` 与 `versions/`。
+- 单价都是估算口径：Beatra 积分兑换率未公开，`primary/fallback` 按 MiniMax 官方牌价反推，首次真实调用后须回填；H3 无 1080P 档（768P / 2K），要真 1080P 用 `Hailuo-2.3-Fast`。
 - S4 判 `revise` 或预算熔断时 `validate-run.mjs` 必 FAIL，**属设计内**，不要为 PASS 改状态。
 - 引擎实测 `active child limit = 8`，S2/S3 并发固定 ≤6。
 - 不做剪映/平台自动上传，只产出发布包 + 人工清单。
@@ -116,8 +132,7 @@ MIT © 2026 **LinBoomBoom / DeepWhite**。见 [LICENSE](LICENSE)。
 
 ## 致谢
 
-- 剧本引擎参考 **@山音**（山音超级编剧大师）与 **screenwriter skill**，中文全流程、视听化写作、结构审计与量化评分表由其方法论演化而来。
-- 视频生产流水线、门禁体系与 demo 实跑数据来自本项目；视频模型单价以各厂商官方牌价为准（MiniMax / 阿里云百炼 / 火山方舟 / 可灵）。
+- 剧本引擎参考 **@山音**（山音超级编剧大师）与 **screenwriter skill**，中文全流程、视听化写作、结构审计与量化评分表由其方法论演化而来；视频生产流水线、门禁体系、工作台与 demo 实跑数据来自本项目。
 - 本技能由 **DeepWhite** 整合。
 
 ```text

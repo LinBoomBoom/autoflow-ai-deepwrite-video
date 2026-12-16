@@ -1,0 +1,58 @@
+{
+  "updated_at": "2026-12-16T09:31:00+08:00",
+  "items": [
+    {
+      "id": "prop-0001",
+      "created_at": "2026-12-16T09:25:00+08:00",
+      "created_by": "ai",
+      "shot_id": "S2-01",
+      "scope": "shot",
+      "title": "门区布景统一为玻璃门+门铃绳，并把 S2-01 的 4s 口径钉死",
+      "diagnosis": "分镜层 S2-01 写「塑料门帘」，而 S1-03/S2-05/S3-03/S3-05 都是玻璃门+门铃绳，同一扇门两套布景，剪起来必穿帮（visual B6 同镜两条 medium）；另外这一镜三处时长口径不一致：镜表 4s、manifest.command duration=6 且没有 ffmpeg -t 4、commands.md --duration 4，按 manifest 执行会交付 6s 却仍称 4s。",
+      "action": "regen_shot",
+      "patch": {
+        "prompt_replace": [
+          { "from": "塑料门帘", "to": "玻璃门 + 门铃绳" },
+          { "from": "plastic strip curtain", "to": "glass door with a brass doorbell string" }
+        ],
+        "prompt_add": "negative_prompt: 塑料门帘, 条状门帘, plastic strip curtain",
+        "script_edit": null,
+        "notes": "只改 S2-01 的分镜/出片提示词与命令时长（4s：ffmpeg -t 4），不动剧情与其余镜头。"
+      },
+      "expected_gain": "visual 5→6：消除门区穿帮；S2-01 时长三值统一为 4s，全片回到 54s。",
+      "cost_cny": 2.5,
+      "risk": "low",
+      "status": "approved",
+      "decided_at": "2026-12-16T09:31:00+08:00",
+      "decision_note": "同意，先修 S2-01 再重跑 S4；命令裁剪用硬失败，别静默兜底。",
+      "applied_at": null,
+      "result": null
+    },
+    {
+      "id": "prop-0002",
+      "created_at": "2026-12-16T09:26:00+08:00",
+      "created_by": "ai",
+      "shot_id": "S1-03",
+      "scope": "shot",
+      "title": "客人右肩背包锚点补齐：S1-03 / S2-02 / S2-04 三镜缺席",
+      "diagnosis": "锚点串（10-script.json / 10-script.md）要求客人「右肩背包」，S1-01 有，但 S1-03、S2-02、S2-04 的提示词与 prompt_used 里 grep「背包/backpack」=0；三镜都有玻璃反光与雨夜光，观众会把背包当成前后不一的道具。",
+      "action": "fix_prompt",
+      "patch": {
+        "prompt_replace": [
+          { "from": "50 岁上下的男客人站在收银台前", "to": "50 岁上下、右肩背着深灰色旧背包的男客人站在收银台前" }
+        ],
+        "prompt_add": "negative_prompt: 无背包, 背包消失",
+        "script_edit": null,
+        "notes": "三镜只补锚点短语，不改景别/运镜；S1-03 重出后同步 S2-02、S2-04 的 first_frame。"
+      },
+      "expected_gain": "S1-03 的两条 medium 之一闭环，S2/S3 层人物锚点同源。",
+      "cost_cny": 7.5,
+      "risk": "medium",
+      "status": "proposed",
+      "decided_at": null,
+      "decision_note": null,
+      "applied_at": null,
+      "result": null
+    }
+  ]
+}

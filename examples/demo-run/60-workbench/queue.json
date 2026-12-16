@@ -1,0 +1,53 @@
+{
+  "updated_at": "2026-12-16T09:33:00+08:00",
+  "actions": [
+    {
+      "id": "act-20261216-0912-001",
+      "kind": "human_suggestion",
+      "created_at": "2026-12-16T09:12:00+08:00",
+      "created_by": "human",
+      "status": "pending",
+      "target": { "scope": "shot", "shot_id": "S2-03" },
+      "message": "S2-03 还是静默兜底：manifest 里 if(Get-Command ffmpeg…){ffmpeg -t 3} else {Copy-Item $raw $out -Force}，本机没有 ffmpeg 时会把 6s 原件当 3s 交付。请改成和 S3-03/S3-04 一样的硬失败（缺 ffmpeg 直接 throw），不要悄悄降级。",
+      "proposal_id": null,
+      "decision": null,
+      "claimed_at": null,
+      "agent": null,
+      "done_at": null,
+      "note": null,
+      "result": null
+    },
+    {
+      "id": "act-20261216-0915-001",
+      "kind": "human_suggestion",
+      "created_at": "2026-12-16T09:15:00+08:00",
+      "created_by": "human",
+      "status": "pending",
+      "target": { "scope": "shot", "shot_id": "S3-04" },
+      "message": "剧本「回到柜台，他又煮一串」和镜头层「第二只杯只有汤、没有萝卜串」正面矛盾（review 新问题 N-1）。二选一：要么删掉剧本里的「再煮一串」，要么 S3-04 补一串白萝卜并把开场「全片只剩最后一串」的前提一起修；同场镜头要同源，别只改一边。",
+      "proposal_id": null,
+      "decision": null,
+      "claimed_at": null,
+      "agent": null,
+      "done_at": null,
+      "note": null,
+      "result": null
+    },
+    {
+      "id": "act-20261216-0931-001",
+      "kind": "proposal_decision",
+      "created_at": "2026-12-16T09:31:00+08:00",
+      "created_by": "human",
+      "status": "claimed",
+      "target": { "scope": "shot", "shot_id": "S2-01" },
+      "message": "通过提案 prop-0001：门区布景统一为玻璃门+门铃绳，并把 S2-01 的时长与命令口径钉死为 4s",
+      "proposal_id": "prop-0001",
+      "decision": "approve",
+      "claimed_at": "2026-12-16T09:33:00+08:00",
+      "agent": "repair2",
+      "done_at": null,
+      "note": null,
+      "result": null
+    }
+  ]
+}
