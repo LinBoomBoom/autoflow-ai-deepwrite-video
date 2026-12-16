@@ -1,0 +1,28 @@
+{
+  "shot_id": "S1-04",
+  "segment_id": "seg-S1",
+  "scene_id": "S1",
+  "order": 4,
+  "status": "mock",
+  "model": "MiniMax-H3",
+  "model_slot": "primary",
+  "resolution": "720p",
+  "duration_sec": 4,
+  "attempts": 1,
+  "cost_cny": 0,
+  "est_cost_cny": 2.5,
+  "unit_price_cny_per_5s": 2.5,
+  "billing_units": 1,
+  "mode": "fl2v",
+  "input_refs": [
+    "runs/20261216-1700-night-store-v2/30-assets/frames/S1-03-last.png"
+  ],
+  "first_frame_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S1-03-last.png",
+  "last_frame_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S1-04-last.png",
+  "output_path": "runs/20261216-1700-night-store-v2/30-assets/S1-04.mp4",
+  "prompt_used": "【bible-v1 锚点串·全片逐字锁定·locked_at 2026-12-16T09:01:06Z】人物锚：阿哲：25 岁，黑色短发，深蓝长袖工装，袖口挽到小臂，左胸工牌（编号磨得发白），右手虎口一道旧烫疤 ｜ 客人：约 50 岁，灰白短发，深灰旧夹克，右肩磨白，右肩旧背包，肩头袖口鞋面永远全干；场景锚（S1）：便利店收银台与关东煮台，冷白灯管顶光，雨夜玻璃门霓虹反射，关东煮锅白汽，墙钟 2:58；道具锚：唯一一串白萝卜，竹签串起，浮在关东煮汤面，表皮微透、汤面泛油光 ｜ 白色关东煮纸杯，勺柄始终没拆，杯口冒白汽，杯内一串白萝卜 ｜ 三枚旧版一元硬币叠放，最上面一枚边缘发黑；风格锚：冷调悬疑 / 冷静克制：冷白灯管、雨夜霓虹、写实电影感、手持微晃；统一负向锚：换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂。\ncinematic close-up looking down at the checkout counter under hard cold white overhead light, a white oden paper cup resting on the counter with an unopened spoon still in it, steam rising from the rim, one radish skewer inside with translucent skin; the hand of Azhe, a 25-year-old clerk with short black hair in a dark navy long-sleeve uniform with cuffs rolled to the forearm and an old scald scar at the base of his right thumb, slides the skewer into the cup and pushes it to frame right; the dry hand of the guest, about 50 years old with short grey-white hair in a worn dark grey jacket, sets down three stacked old one-yuan coins with a blackened rim on the top one, no moisture on his fingertips; crisp reflections on the counter surface, shallow depth of field, handheld slight push down, 9:16 vertical, light film grain",
+  "negative_prompt": "换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 多余路人, 多串萝卜, 杯身文字, 塑料杯, 勺柄被拆开, 新版硬币, 纸币, 硬币散落, 手上水滴",
+  "command": "# 溯源：registry primary = @beatra-ai/beatra-ai-video-studio（底层 MiniMax-H3，草稿 768P/720p ¥2.5/5s）；技能内部 CLI/HTTP 端点未公开，出片走同底座 MiniMax-H3 出片接口，密钥一律环境变量占位。\n# 路径基准：首帧写作 runs/<runId>/30-assets/frames/... 是「项目根相对」，命令里按绝对路径解析。\n# 段内第 4 镜：mode=fl2v，--first-frame 逐字等于上一镜 last_frame_ref（runs/20261216-1700-night-store-v2/30-assets/frames/S1-03-last.png），不跨段、不改链、不用 t2v 顶替。\n# 时长 4s（计费按契约 ceil(4/5)=1 × 5s 单元 × ¥2.5 = ¥2.50 估算；实际账单以厂商档位为准，末尾 ffmpeg 裁齐到 4s）。\n# dry_run=true 现状：以下命令一条未执行；S1-04.mp4 与 frames/S1-04-last.png 均未生成（status=mock，非造假）。\nif (-not $env:MINIMAX_API_KEY) { throw 'missing env MINIMAX_API_KEY（真实模式必需，dry_run 不执行）' }\n$out = \"C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/30-assets/S1-04.mp4\"\n$ff = \"C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/30-assets/frames/S1-03-last.png\"\nif (-not (Test-Path $ff)) { throw 'missing first frame: $ff（链断，从本镜起重跑，禁止 t2v 顶替）' }\nnpx --yes skillhub@latest run beatra-ai-video-studio --mode fl2v --model \"MiniMax-H3\" --resolution 720p --aspect-ratio 9:16 --duration 4 --first-frame $ff --prompt \"【bible-v1 锚点串·全片逐字锁定·locked_at 2026-12-16T09:01:06Z】人物锚：阿哲：25 岁，黑色短发，深蓝长袖工装，袖口挽到小臂，左胸工牌（编号磨得发白），右手虎口一道旧烫疤 ｜ 客人：约 50 岁，灰白短发，深灰旧夹克，右肩磨白，右肩旧背包，肩头袖口鞋面永远全干；场景锚（S1）：便利店收银台与关东煮台，冷白灯管顶光，雨夜玻璃门霓虹反射，关东煮锅白汽，墙钟 2:58；道具锚：唯一一串白萝卜，竹签串起，浮在关东煮汤面，表皮微透、汤面泛油光 ｜ 白色关东煮纸杯，勺柄始终没拆，杯口冒白汽，杯内一串白萝卜 ｜ 三枚旧版一元硬币叠放，最上面一枚边缘发黑；风格锚：冷调悬疑 / 冷静克制：冷白灯管、雨夜霓虹、写实电影感、手持微晃；统一负向锚：换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂。 cinematic close-up looking down at the checkout counter under hard cold white overhead light, a white oden paper cup resting on the counter with an unopened spoon still in it, steam rising from the rim, one radish skewer inside with translucent skin; the hand of Azhe, a 25-year-old clerk with short black hair in a dark navy long-sleeve uniform with cuffs rolled to the forearm and an old scald scar at the base of his right thumb, slides the skewer into the cup and pushes it to frame right; the dry hand of the guest, about 50 years old with short grey-white hair in a worn dark grey jacket, sets down three stacked old one-yuan coins with a blackened rim on the top one, no moisture on his fingertips; crisp reflections on the counter surface, shallow depth of field, handheld slight push down, 9:16 vertical, light film grain\" --negative-prompt \"换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 多余路人, 多串萝卜, 杯身文字, 塑料杯, 勺柄被拆开, 新版硬币, 纸币, 硬币散落, 手上水滴\" --output $out\nif (-not (Test-Path $out) -or (Get-Item $out).Length -le 0) { throw 'output missing or 0 bytes' }\nffmpeg -y -i $out -t 4 -c copy \"$out.cut.mp4\"; if (Test-Path \"$out.cut.mp4\") { Move-Item -Force \"$out.cut.mp4\" $out }\nffmpeg -y -sseof -0.15 -i $out -frames:v 1 -update 1 \"C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/30-assets/frames/S1-04-last.png\"",
+  "dry_run": true,
+  "notes": "段内第 4 镜 fl2v：首帧逐字等于上一镜 last_frame_ref（frames/S1-03-last.png），尾帧由本镜出片后抽取，供下一镜接帧。"
+}

@@ -1,0 +1,58 @@
+{
+  "shot_id": "S3-01",
+  "segment_id": "seg-S3",
+  "scene_id": "S3",
+  "order": 1,
+  "status": "mock",
+  "mode": "ref2v",
+  "model": "MiniMax-H3",
+  "model_slot": "primary",
+  "model_source": "@beatra-ai/beatra-ai-video-studio@1.4.0（registry.skills-registry.primary）",
+  "resolution": "768P",
+  "duration_sec": 4,
+  "attempts": 1,
+  "rework_round": 2,
+  "cost_cny": 0,
+  "est_cost_cny": 2.5,
+  "unit_price_cny_per_5s": 2.5,
+  "billing_units": 1,
+  "dry_run": true,
+  "input_refs": [
+    "15-bible/characters/azhe/three_quarter.png",
+    "15-bible/characters/azhe/front.png",
+    "15-bible/scenes/S3/plate.png",
+    "15-bible/props/dry_umbrella/ref.png",
+    "15-bible/props/old_badge/ref.png"
+  ],
+  "first_frame_ref": "15-bible/characters/azhe/three_quarter.png",
+  "last_frame_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S3-01-last.png",
+  "last_frame_ref_optional": false,
+  "output_path": "runs/20261216-1700-night-store-v2/30-assets/S3-01.mp4",
+  "prompt_used": "【bible-v1 锚点串·全片逐字锁定·locked_at 2026-12-16T09:01:06Z】人物锚：阿哲：25 岁，黑色短发，深蓝长袖工装，袖口挽到小臂，左胸工牌（编号磨得发白），右手虎口一道旧烫疤；场景锚（S3）：便利店窗边高脚凳与收银台一角，冷白灯管，窗外雨夜霓虹映在玻璃上，凳面纸杯冒白汽，收银抽屉旧硬币；道具锚：深色旧伞，伞面干透无水滴，伞柄系一块褪色便利店旧工牌；褪色便利店旧工牌，塑料壳发黄、字迹磨白，编号与阿哲左胸工牌完全相同；三枚旧版一元硬币叠放，最上面一枚边缘发黑；风格锚：冷调悬疑 / 冷静克制：冷白灯管、雨夜霓虹、写实电影感、手持微晃（风格帧 sf-02 = 镜头语言帧 lens；冷白灯管顶光为主光，雨夜霓虹（青蓝 + 暗红）与积水/玻璃反光作副光，人物面部低对比、边缘冷反光；35mm 环境主镜 / 50mm 中近景 / 85mm 证据特写，全片手持微晃、浅景深；轻颗粒（约 400 ISO 感），高光轻微晕开，冷调低饱和，无暖色滤镜）；统一负向锚：换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂。 cinematic close-medium shot, night convenience store counter corner, cold white fluorescent top light, rainy neon reflected on window glass, a dark old umbrella bone-dry without water drops with a faded badge tied to its handle, 25-year-old man short black hair, navy long-sleeve work jacket with rolled-up cuffs, worn chest badge, right hand pulling open the cash drawer, stack of old one-yuan coins with the top coin's rim blackened, three coins just taken lined up beside them, empty space for window glass on the right, shallow depth of field, handheld slight shake, 9:16 vertical",
+  "negative_prompt": "换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 凳面有人, 玻璃倒影多余人物, 纸杯变形, 杯内萝卜被咬过, 勺柄被拆开, 湿伞滴水, 新版硬币, 国徽, 中国人民银行字样, 可读面额数字, 清晰硬币背面图案",
+  "command": "# 溯源：registry primary = @beatra-ai/beatra-ai-video-studio@1.4.0（底层 MiniMax-H3，草稿 768P ¥2.5/5s）；技能内部 CLI/HTTP 端点未公开，出片走同底座 CLI 包装，密钥一律环境变量占位。\n# 路径基准：bible 参考图写作 15-bible/... 是「run 根相对」，命令里按 C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/ 前缀解析；输出与尾帧写作 runs/20261216-1700-night-store-v2/30-assets/... 是「项目根相对」，命令里按绝对路径解析。\n# 段内首镜：mode=ref2v，--ref 指向 bible 定版图（5 张：角色三视图/场布板/道具，registry 前 5 张参考图免费）；本镜尾帧抽到 runs/20261216-1700-night-store-v2/30-assets/frames/S3-01-last.png，即 S3-02 的 --first-frame。\n# 时长 4s（计费按契约 ceil(4/5)=1 × 5s 单元 × ¥2.5 = ¥2.50 估算；若通道无 4s 原生档、请求被抬到 6s，实际账单以厂商档位为准，末尾 ffmpeg 裁齐到 4s）。\n# dry_run=true 现状：以下命令一条未执行；S3-01.mp4 与 runs/20261216-1700-night-store-v2/30-assets/frames/S3-01-last.png 均不存在（status=mock，非造假）。\nif (-not $env:MINIMAX_API_KEY) { throw 'missing env MINIMAX_API_KEY（真实模式必需；dry_run=true 不执行本命令）' }\n$out = \"C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/30-assets/S3-01.mp4\"\n$frame = \"C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/30-assets/frames/S3-01-last.png\"\n$ref0 = \"C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/15-bible/characters/azhe/three_quarter.png\"\n$ref1 = \"C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/15-bible/characters/azhe/front.png\"\n$ref2 = \"C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/15-bible/scenes/S3/plate.png\"\n$ref3 = \"C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/15-bible/props/dry_umbrella/ref.png\"\n$ref4 = \"C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/15-bible/props/old_badge/ref.png\"\nnpx --yes skillhub@latest run beatra-ai-video-studio --mode ref2v --model \"MiniMax-H3\" --resolution 768P --aspect-ratio 9:16 --duration 4 --ref $ref0 --ref $ref1 --ref $ref2 --ref $ref3 --ref $ref4 --prompt \"【bible-v1 锚点串·全片逐字锁定·locked_at 2026-12-16T09:01:06Z】人物锚：阿哲：25 岁，黑色短发，深蓝长袖工装，袖口挽到小臂，左胸工牌（编号磨得发白），右手虎口一道旧烫疤；场景锚（S3）：便利店窗边高脚凳与收银台一角，冷白灯管，窗外雨夜霓虹映在玻璃上，凳面纸杯冒白汽，收银抽屉旧硬币；道具锚：深色旧伞，伞面干透无水滴，伞柄系一块褪色便利店旧工牌；褪色便利店旧工牌，塑料壳发黄、字迹磨白，编号与阿哲左胸工牌完全相同；三枚旧版一元硬币叠放，最上面一枚边缘发黑；风格锚：冷调悬疑 / 冷静克制：冷白灯管、雨夜霓虹、写实电影感、手持微晃（风格帧 sf-02 = 镜头语言帧 lens；冷白灯管顶光为主光，雨夜霓虹（青蓝 + 暗红）与积水/玻璃反光作副光，人物面部低对比、边缘冷反光；35mm 环境主镜 / 50mm 中近景 / 85mm 证据特写，全片手持微晃、浅景深；轻颗粒（约 400 ISO 感），高光轻微晕开，冷调低饱和，无暖色滤镜）；统一负向锚：换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂。 cinematic close-medium shot, night convenience store counter corner, cold white fluorescent top light, rainy neon reflected on window glass, a dark old umbrella bone-dry without water drops with a faded badge tied to its handle, 25-year-old man short black hair, navy long-sleeve work jacket with rolled-up cuffs, worn chest badge, right hand pulling open the cash drawer, stack of old one-yuan coins with the top coin's rim blackened, three coins just taken lined up beside them, empty space for window glass on the right, shallow depth of field, handheld slight shake, 9:16 vertical\" --negative-prompt \"换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 凳面有人, 玻璃倒影多余人物, 纸杯变形, 杯内萝卜被咬过, 勺柄被拆开, 湿伞滴水, 新版硬币, 国徽, 中国人民银行字样, 可读面额数字, 清晰硬币背面图案\" --output $out\nif (-not (Test-Path $out) -or (Get-Item $out).Length -le 0) { throw 'output missing or 0 bytes' }\nffmpeg -y -i $out -t 4 -c copy \"$($out).trim.mp4\"\nMove-Item -Force \"$($out).trim.mp4\" $out\nffmpeg -y -sseof -0.15 -i $out -frames:v 1 -update 1 $frame\nif (-not (Test-Path $frame)) { throw 'last frame missing' }",
+  "review_issues": [
+    {
+      "severity": "medium",
+      "owner": "asset-director",
+      "status": "fixed_in_negative_prompt",
+      "issue": "硬币特写未排除人民币图样（国徽/行名/可读面额）",
+      "fix": "本镜 negative_prompt 已追加「国徽, 中国人民银行字样, 可读面额数字, 清晰硬币背面图案」"
+    },
+    {
+      "severity": "low",
+      "owner": "storyboard",
+      "status": "pending_upstream",
+      "issue": "取遗物动机缺半步：阿哲尚不知工牌编号相同，却直接把伞与旧工牌带回柜台",
+      "fix": "first_frame.prompt 加「先看锈铁牌日期、手指在旧工牌上停半秒」"
+    },
+    {
+      "severity": "low",
+      "owner": "art-director",
+      "status": "pending_upstream",
+      "issue": "dry_umbrella 道具图两套路径（ref-01.png / ref.png）",
+      "fix": "统一为 props/dry_umbrella/ref.png"
+    }
+  ],
+  "notes": "段内首镜 ref2v（第 2 次尝试，rework_round=2）：--ref 依 25-segments/seg-S3.json 的 chain.first_frame.refs 逐字给 5 张 bible 图（azhe/three_quarter + azhe/front + scenes/S3/plate + props/dry_umbrella/ref + props/old_badge/ref；registry 参考图前 5 张免费、第 6 张起 ¥0.20/张，本镜正好 5 张）。resolution 按 40-review 意见统一为 768P（与 --resolution、registry primary 草稿档一致），不再写 720p 造成口径分裂；input_refs 已回填（不再为空）。硬币图样合规负向 4 项按 40-review 追加。dry_run 下不生成 mp4/png，last_frame_ref 为尾帧约定抽取路径，抽帧后即 S3-02 的 --first-frame；跨空间起帧风险（S3-01 尾帧抽屉特写 → S3-02 首帧空凳）属 20-shots 提示词层，已登记 review_issues 待 storyboard 修，本镜未擅改分镜提示词。"
+}

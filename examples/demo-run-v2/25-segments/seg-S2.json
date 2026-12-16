@@ -1,0 +1,67 @@
+{
+  "segment_id": "seg-S2",
+  "scene_id": "S2",
+  "shots": [
+    "S2-01",
+    "S2-02",
+    "S2-03",
+    "S2-04",
+    "S2-05"
+  ],
+  "duration": 20,
+  "chain": {
+    "first_frame": {
+      "shot_id": "S2-01",
+      "mode": "ref2v",
+      "refs": [
+        "15-bible/scenes/S2/plate.png",
+        "15-bible/style-frames/01.png"
+      ]
+    },
+    "last_frame": {
+      "shot_id": "S2-05"
+    },
+    "links": [
+      {
+        "from": "S2-01",
+        "to": "S2-02",
+        "mode": "fl2v"
+      },
+      {
+        "from": "S2-02",
+        "to": "S2-03",
+        "mode": "fl2v"
+      },
+      {
+        "from": "S2-03",
+        "to": "S2-04",
+        "mode": "fl2v"
+      },
+      {
+        "from": "S2-04",
+        "to": "S2-05",
+        "mode": "fl2v"
+      }
+    ]
+  },
+  "refs": {
+    "characters": [
+      "azhe"
+    ],
+    "scene": "S2",
+    "props": [
+      "paper_cup",
+      "phone",
+      "rust_plaque",
+      "dry_umbrella",
+      "old_badge"
+    ],
+    "style_frames": [
+      "sf-01",
+      "sf-02",
+      "sf-03"
+    ]
+  },
+  "est_cost": 9.5,
+  "chain_ok": true
+}

@@ -1,0 +1,22 @@
+{
+  "id": "dry_umbrella",
+  "name": "干透的旧伞",
+  "desc": "S2 挂在雨棚立柱钉子上，伞面干透无水滴、伞柄系一块褪色旧工牌；S3 被阿哲带回柜台——呼应 S1「忘店里了」",
+  "refs": [
+    "15-bible/props/dry_umbrella/ref-01.png"
+  ],
+  "prompt": "特写：一把深色旧伞挂在雨棚立柱的钉子上，伞面干透无水滴，伞柄缠绳系着一块褪色便利店旧工牌，背景雨帘虚化，冷白灯管与红霓虹反光，写实电影感，冷调低饱和",
+  "negative": "湿伞滴水, 亮色雨伞, 伞面张开, 塑料感, 文字水印, 换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, LOGO 水印, 画面撕裂",
+  "anchor": "深色旧伞，伞面干透无水滴，伞柄系一块褪色便利店旧工牌",
+  "scenes": [
+    "S2",
+    "S3"
+  ],
+  "status": "mock",
+  "est_cost_cny": 0.3,
+  "command": "node \"$IMAGE_CLI\" gen --model \"$IMAGE_MODEL\" --prompt \"特写：一把深色旧伞挂在雨棚立柱的钉子上，伞面干透无水滴，伞柄缠绳系着一块褪色便利店旧工牌，背景雨帘虚化，冷白灯管与红霓虹反光，写实电影感，冷调低饱和\" --negative \"湿伞滴水, 亮色雨伞, 伞面张开, 塑料感, 文字水印, 换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, LOGO 水印, 画面撕裂\" --aspect 1:1 --size 1024x1024 --out \"runs/20261216-1700-night-store-v2/15-bible/props/dry_umbrella/ref-01.png\"",
+  "note": "dry_run=true：未生成道具参考图（0 字节文件也不存在），refs 为约定路径，command 可复制即跑；成本按 ¥0.3/张估算，本阶段实际 ¥0。",
+  "notes": "路径口径按 v2 规格 §3 写 15-bible/props/<id>/ref-01.png；已锁的 bible.json（props[].refs）与 anchors.md 第三段目前仍写 15-bible/props/dry_umbrella/ref.png，属主线汇总件的旧口径，需主线统一（本 worker 只写本文件，不改 bible/anchors）。伞在 S2 为「挂钉、收拢、干透」，S3 被阿哲带回柜台，因此出图固定为收拢挂置状态，negative 排除「伞面张开」。",
+  "created_by": "art-director",
+  "stage": "S2_bible"
+}

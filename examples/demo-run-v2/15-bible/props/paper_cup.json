@@ -1,0 +1,16 @@
+{
+  "id": "paper_cup",
+  "name": "关东煮纸杯",
+  "desc": "白色关东煮纸杯，勺柄始终没拆；S1 推给客人、S2 摆在空凳面、S3 杯内萝卜一口没动，反转靠「没动过」交出来",
+  "refs": [
+    "15-bible/props/paper_cup/ref.png"
+  ],
+  "prompt": "特写：白色关东煮纸杯，杯口插一把没拆封的勺子，杯内一串白萝卜，杯口冒白汽，冷白灯管顶光，写实电影感，冷调低饱和",
+  "negative": "杯身文字, 品牌 LOGO, 塑料杯, 勺柄被拆开, 杯内萝卜被咬过, 杯身变形, 透明塑料杯盖, 水印, 换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂",
+  "anchor": "白色关东煮纸杯，勺柄始终没拆，杯口冒白汽，杯内一串白萝卜",
+  "appears_in": ["S1", "S2", "S3"],
+  "status": "mock",
+  "est_cost_cny": 0.3,
+  "command": "node \"$IMAGE_CLI\" gen --model \"$IMAGE_MODEL\" --prompt \"特写：白色关东煮纸杯，杯口插一把没拆封的勺子，杯内一串白萝卜，杯口冒白汽，冷白灯管顶光，写实电影感，冷调低饱和\" --negative \"杯身文字, 品牌 LOGO, 塑料杯, 勺柄被拆开, 杯内萝卜被咬过, 杯身变形, 透明塑料杯盖, 水印, 换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂\" --aspect 1:1 --size 1024x1024 --out \"runs/20261216-1700-night-store-v2/15-bible/props/paper_cup/ref.png\"",
+  "note": "dry_run=true：未调用任何生图 API、未生成 png，refs 为将来约定路径（status=mock，实际成本 ¥0，est_cost_cny 按 ¥0.3/张估算，单价未注册）。refs 采用 ref.png 而非模板的 <id>/ref-01.png，是为了与已锁定 bible-v1 的 props[paper_cup].refs、anchors.md 道具锚点、以及本 run 其余 6 个道具文件（radish/coins/phone/dry_umbrella/old_badge/rust_plaque）保持一一对应，避免 G2「bible 资产 ↔ 磁盘文件」错位。道具契约（S3 分镜/出图必须遵守）：①同一只白色纸杯，全程不换、不压扁、不套杯套；②勺柄从 S1 插上到 S3 结尾始终未拆开（封套完好），是「没动过」的第一证据；③杯内那串白萝卜一口未动、无咬痕无缺口；④白汽强度按场次递减 S1 最盛 → S2 仍冒 → S3 变淡；⑤杯身不得出现任何可读文字与品牌 LOGO。质感口径：85mm 证据特写、浅景深、冷白灯管顶光、冷调低饱和，与全片 style.lens/light/grain 一致。"
+}

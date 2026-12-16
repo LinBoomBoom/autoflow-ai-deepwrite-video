@@ -17,25 +17,37 @@
 
   const POLL_MS = 3000;
   const LIST_POLL_MS = 15000;
-  const TABS = ['overview', 'shots', 'review', 'proposals', 'publish', 'log'];
+  const TABS = ['overview', 'bible', 'shots', 'segments', 'review', 'proposals', 'publish', 'log'];
 
   /* ---------------------------------------------------------------- 中文词表（原始值只进 title） */
 
   const STAGE_LABELS = {
     G0_brief: 'G0 需求',
     S1_script: 'S1 剧本',
-    S2_storyboard: 'S2 分镜',
-    S3_assets: 'S3 出片',
-    S4_review: 'S4 自检',
-    S5_publish: 'S5 发布',
+    S2_bible: 'S2 建模定型',
+    S3_storyboard: 'S3 分镜+分片',
+    S4_assets: 'S4 分片产出',
+    S5_assembly: 'S5 组装',
+    S6_review: 'S6 自检',
+    S7_publish: 'S7 双平台发布',
+    S2_storyboard: 'S2 分镜（v1）',
+    S3_assets: 'S3 出片（v1）',
+    S4_review: 'S4 自检（v1）',
+    S5_publish: 'S5 发布（v1）',
   };
   const GATE_LABELS = {
     G0_brief: 'G0 需求门禁',
     G1_script: 'G1 剧本门禁',
-    G2_storyboard: 'G2 分镜门禁',
-    G3_assets: 'G3 出片门禁',
-    G4_review: 'G4 自检门禁',
-    G5_publish: 'G5 发布门禁',
+    G2_bible: 'G2 建模定型门禁',
+    G3_storyboard: 'G3 分镜+分片门禁',
+    G4_assets: 'G4 分片产出门禁',
+    G5_assembly: 'G5 组装门禁',
+    G6_review: 'G6 自检门禁',
+    G7_publish: 'G7 双平台发布门禁',
+    G2_storyboard: 'G2 分镜门禁（v1）',
+    G3_assets: 'G3 出片门禁（v1）',
+    G4_review: 'G4 自检门禁（v1）',
+    G5_publish: 'G5 发布门禁（v1）',
   };
   const STAGE_STATUS = {
     done: '已完成',
@@ -828,7 +840,9 @@
     if (isReadonly()) box.appendChild(readonlyBanner());
     const renderers = {
       overview: renderOverview,
+      bible: renderBible,
       shots: renderShots,
+      segments: renderSegments,
       review: renderReview,
       proposals: renderProposals,
       publish: renderPublish,
@@ -1202,9 +1216,13 @@
       return wrap;
     }
 
-    const grid = el('div', { class: 'shot-grid' });
-    for (const shot of filtered) grid.appendChild(renderShotCard(shot, byId.get(shot.shot_id), videos[shot.shot_id], dryRun));
-    wrap.appendChild(grid);
+    const groups = groupShotsBySegment(filtered);
+    for (const group of groups) {
+      if (group.segment) wrap.appendChild(segmentGroupHeader(group.segment));
+      const grid = el('div', { class: 'shot-grid' });
+      for (const shot of group.shots) grid.appendChild(renderShotCard(shot, byId.get(shot.shot_id), videos[shot.shot_id], dryRun));
+      wrap.appendChild(grid);
+    }
     return wrap;
   }
 
@@ -1274,6 +1292,332 @@
       ),
     );
   }
+
+  /* ---------------------------------------------------------------- Tab：定版资产（v2） */
+
+  const BIBLE_STATUS = { locked: '已锁定', draft: '草稿' };
+  const STYLE_PURPOSE = { tone: '色调', lens: '镜头', light: '光线' };
+
+  function renderBible() {
+    const view = state.view;
+    const bible = view.bible;
+    const wrap = el('div', { class: 'tab-body' });
+    if (!bible) {
+      wrap.appendChild(emptyState('定版资产待补齐', '15-bible/bible.json 缺失：v2 批次需先跑 S2 建模定型（角色三视图 / 场景板 / 道具 / 风格帧 / 锚点串）。', []));
+      wrap.appendChild(el('div', { class: 'panel-links' },
+        fileLink('15-bible/bible.json', 'bible.json'),
+        fileLink('15-bible/anchors.md', 'anchors.md'),
+      ));
+      return wrap;
+    }
+
+    const locked = bible.status === 'locked';
+    const style = bible.style || {};
+    const anchors = bible.anchors && typeof bible.anchors === 'object' ? bible.anchors : {};
+    const characters = Array.isArray(bible.characters) ? bible.characters : [];
+    const scenes = Array.isArray(bible.scenes) ? bible.scenes : [];
+    const props = Array.isArray(bible.props) ? bible.props : [];
+    const styleFrames = Array.isArray(bible.style_frames) ? bible.style_frames : [];
+
+    wrap.appendChild(el('div', { class: 'review-head' },
+      el('div', { class: 'review-head-main' },
+        badge(`定版状态：${zh(BIBLE_STATUS, bible.status)}`, locked ? 'ok' : 'warn', `原始值：${bible.status}`),
+        badge(`版本：${textZh(bible.version)}`, 'muted'),
+        el('span', { class: 'muted', text: `锁定时间 ${fmtTimeFull(bible.locked_at)}` }),
+      ),
+      el('div', { class: 'review-head-actions' },
+        isReadonly() ? badge('示例批次 · 只读', 'warn') : null,
+        fileLink('15-bible/bible.json', 'bible.json'),
+        fileLink('15-bible/anchors.md', 'anchors.md'),
+      ),
+    ));
+
+    wrap.appendChild(panel('风格与色彩', {}, kvRows([
+      ['基调', style.tone],
+      ['色板', Array.isArray(style.palette) ? style.palette.join(' / ') : '—'],
+      ['镜头', style.lens],
+      ['光线', style.light],
+      ['颗粒', style.grain],
+      ['参考风格帧', Array.isArray(style.reference_frames) ? style.reference_frames.join(' / ') : '—'],
+      ['统一负向词', anchors.negative],
+    ])));
+
+    wrap.appendChild(panel(`角色（${characters.length}）`, {},
+      characters.length === 0
+        ? emptyState('角色待补齐', 'bible.characters 为空。')
+        : el('div', { class: 'bible-grid' }, characters.map((character) => el('article', { class: 'bible-card' },
+          el('header', { class: 'bible-head' },
+            el('b', { class: 'bible-name', text: textZh(character.name, character.id) }),
+            badge(textZh(character.id), 'muted'),
+            badge(textZh(character.age), 'info'),
+          ),
+          el('div', { class: 'asset-views' },
+            ['front', 'side', 'three_quarter', 'expression'].map((viewName) => {
+              const ref = character.refs && character.refs[viewName];
+              return el('span', { class: `asset-view${ref ? '' : ' asset-view-missing'}`, attrs: { title: ref ? `路径：${ref}` : '未定义' } },
+                ({ front: '正面', side: '侧面', three_quarter: '四分之三', expression: '表情' })[viewName],
+                ref ? ' ✓' : ' —',
+              );
+            }),
+          ),
+          el('div', { class: 'chips' }, (Array.isArray(character.wardrobe) ? character.wardrobe : []).map((item) => badge(String(item), 'muted'))),
+          el('p', { class: 'bible-anchor', text: textZh(anchors.characters && anchors.characters[character.id], '（锚点串缺失）') }),
+          character.negative ? el('p', { class: 'muted small', text: `负向：${character.negative}` }) : null,
+        ))),
+    ));
+
+    wrap.appendChild(panel(`场景板（${scenes.length}）`, {},
+      scenes.length === 0
+        ? emptyState('场景板待补齐', 'bible.scenes 为空。')
+        : el('div', { class: 'bible-grid' }, scenes.map((scene) => el('article', { class: 'bible-card' },
+          el('header', { class: 'bible-head' },
+            el('b', { class: 'bible-name', text: textZh(scene.location, scene.id) }),
+            badge(textZh(scene.id), 'muted'),
+            badge(textZh(scene.time), 'info'),
+          ),
+          el('div', { class: 'chips' }, (Array.isArray(scene.layout) ? scene.layout : []).map((item) => badge(String(item), 'muted'))),
+          el('p', { class: 'bible-anchor', text: textZh(anchors.scenes && anchors.scenes[scene.id], '（锚点串缺失）') }),
+          scene.plate ? el('p', { class: 'muted small', text: `场布板：${textZh(scene.plate.prompt)}` }) : null,
+          scene.plate && Array.isArray(scene.plate.refs) && scene.plate.refs.length > 0
+            ? el('div', { class: 'muted small', text: `参考图：${scene.plate.refs.join(' / ')}` })
+            : null,
+          Array.isArray(scene.props) && scene.props.length > 0
+            ? el('div', { class: 'chips' }, scene.props.map((propId) => badge(`道具 ${propId}`, 'info')))
+            : null,
+        ))),
+    ));
+
+    wrap.appendChild(panel(`道具（${props.length}）`, {},
+      props.length === 0
+        ? emptyState('道具待补齐', 'bible.props 为空。')
+        : el('div', { class: 'bible-grid' }, props.map((prop) => el('article', { class: 'bible-card' },
+          el('header', { class: 'bible-head' },
+            el('b', { class: 'bible-name', text: textZh(prop.name, prop.id) }),
+            badge(textZh(prop.id), 'muted'),
+          ),
+          el('p', { class: 'bible-anchor', text: textZh(anchors.props && anchors.props[prop.id], '（锚点串缺失）') }),
+          prop.desc ? el('p', { class: 'muted small', text: prop.desc }) : null,
+          prop.prompt ? el('p', { class: 'muted small', text: `提示词：${prop.prompt}` }) : null,
+        ))),
+    ));
+
+    wrap.appendChild(panel(`风格帧（${styleFrames.length}）`, {},
+      styleFrames.length === 0
+        ? emptyState('风格帧待补齐', 'bible.style_frames 为空。')
+        : el('div', { class: 'bible-grid' }, styleFrames.map((frame) => el('article', { class: 'bible-card' },
+          el('header', { class: 'bible-head' },
+            el('b', { class: 'bible-name', text: textZh(frame.id) }),
+            badge(zh(STYLE_PURPOSE, frame.purpose), 'info', `原始值：${frame.purpose}`),
+          ),
+          frame.prompt ? el('p', { class: 'muted small', text: frame.prompt }) : null,
+          Array.isArray(frame.refs) && frame.refs.length > 0 ? el('div', { class: 'muted small', text: `参考图：${frame.refs.join(' / ')}` }) : null,
+        ))),
+    ));
+
+    if (view.anchors) {
+      wrap.appendChild(panel('锚点串（anchors.md，人+机可读）', {},
+        el('pre', { class: 'code-block', text: String(view.anchors).slice(0, 6000) }),
+      ));
+    }
+    return wrap;
+  }
+
+  /* ---------------------------------------------------------------- Tab：分片（v2） */
+
+  function segmentList() {
+    const view = state.view;
+    const list = view.segments && Array.isArray(view.segments.list) ? view.segments.list : [];
+    if (list.length > 0) return list;
+    const merged = view.segments && view.segments.merged;
+    return merged && Array.isArray(merged.segments) ? merged.segments : [];
+  }
+
+  function renderSegments() {
+    const view = state.view;
+    const merged = view.segments && view.segments.merged ? view.segments.merged : null;
+    const segments = segmentList();
+    const manifest = view.manifest || null;
+    const manifestSegments = new Map(((manifest && manifest.segments) || []).map((item) => [item.segment_id, item]));
+    const shotStatus = new Map(((manifest && manifest.shots) || []).map((item) => [item.shot_id, item]));
+    const wrap = el('div', { class: 'tab-body' });
+
+    if (segments.length === 0) {
+      wrap.appendChild(emptyState('分片待补齐', '25-segments.json 与 25-segments/*.json 缺失：v2 批次需先跑 S3 分镜+分片（每场 1 段、2–5 镜、8–25s、段内首尾帧成链）。', []));
+      wrap.appendChild(el('div', { class: 'panel-links' }, fileLink('25-segments.json', '25-segments.json')));
+      return wrap;
+    }
+
+    wrap.appendChild(el('div', { class: 'toolbar' },
+      el('div', { class: 'toolbar-group' },
+        el('span', { class: 'toolbar-label', text: '分片' }),
+        badge(`片段 ${segments.length} 个`, 'muted'),
+        badge(`镜头 ${numZh(merged && merged.shot_count)}`, 'muted'),
+        badge(`总时长 ${isNum(merged && merged.total_duration_sec) ? `${merged.total_duration_sec}s` : '—'}`, 'muted'),
+        badge(`预估成本 ${cnyZh(merged && merged.total_est_cost_cny)}`, 'muted'),
+      ),
+      el('div', { class: 'toolbar-info' },
+        merged && merged.merged_at ? el('span', { class: 'muted', text: `合并时间 ${fmtTime(merged.merged_at)}` }) : null,
+      ),
+    ));
+
+    const grid = el('div', { class: 'segment-grid' });
+    for (const segment of segments) {
+      const stats = manifestSegments.get(segment.segment_id) || null;
+      const chainOk = stats ? stats.chain_ok === true : segment.chain && segment.chain.links ? frameChainOk(segment) : false;
+      const shotsList = Array.isArray(segment.shots) ? segment.shots : [];
+      const chain = segment.chain && typeof segment.chain === 'object' ? segment.chain : null;
+      const links = chain && Array.isArray(chain.links) ? chain.links : [];
+      const chainText = shotsList.length > 0 ? shotsList.join(' → ') : '—';
+      const shotChips = shotsList.map((shotId) => {
+        const entry = shotStatus.get(shotId);
+        return badge(`${shotId} ${entry ? zh(SHOT_STATUS, entry.status) : '待补齐'}`, entry ? statusTone(entry.status) : 'muted', entry ? `原始值：${entry.status}` : '');
+      });
+      grid.appendChild(el('article', { class: 'segment-card', dataset: { segmentId: segment.segment_id } },
+        el('header', { class: 'segment-head' },
+          el('div', { class: 'segment-head-main' },
+            el('b', { class: 'segment-id', text: textZh(segment.segment_id) }),
+            badge(`场景 ${textZh(segment.scene_id)}`, 'muted'),
+            badge(`chain_ok：${chainOk ? '已连接' : '未连接'}`, chainOk ? 'ok' : 'warn'),
+            badge(`${isNum(segment.duration) ? `${segment.duration}s` : '—'}`, 'info'),
+            badge(`成本 ${cnyZh(segment.est_cost)}`, 'muted'),
+          ),
+          el('span', { class: 'muted small', text: `${shotsList.length} 镜` }),
+        ),
+        el('div', { class: 'segment-chain', text: chainText }),
+        el('div', { class: 'chips' }, shotChips),
+        chain
+          ? el('div', { class: 'segment-meta muted small', text: `首帧：${textZh(chain.first_frame && chain.first_frame.shot_id)}（${textZh(chain.first_frame && chain.first_frame.mode)}） ｜ 尾帧：${textZh(chain.last_frame && chain.last_frame.shot_id)} ｜ 链接 ${links.length} 条` })
+          : el('div', { class: 'segment-meta muted small', text: 'chain 数据缺失' }),
+      ));
+    }
+    wrap.appendChild(grid);
+
+    if (merged) {
+      wrap.appendChild(el('div', { class: 'panel-links' },
+        fileLink('25-segments.json', '25-segments.json'),
+        fileLink('30-assets/manifest.json', 'manifest.json'),
+      ));
+    }
+    return wrap;
+  }
+
+  function frameChainOk(segment) {
+    const shots = Array.isArray(segment.shots) ? segment.shots : [];
+    const links = segment.chain && Array.isArray(segment.chain.links) ? segment.chain.links : [];
+    if (shots.length === 0) return false;
+    if (links.length !== shots.length - 1) return false;
+    return links.every((link, index) => link && link.from === shots[index] && link.to === shots[index + 1] && link.mode === 'fl2v');
+  }
+
+  function groupShotsBySegment(list) {
+    const segments = segmentList();
+    if (segments.length === 0) return [{ segment: null, shots: list }];
+    const shotToSegment = new Map();
+    for (const segment of segments) for (const shotId of Array.isArray(segment.shots) ? segment.shots : []) shotToSegment.set(shotId, segment);
+    const groups = [];
+    const seen = new Set();
+    for (const shot of list) {
+      const segment = shotToSegment.get(shot.shot_id) || null;
+      const key = segment ? segment.segment_id : '__ungrouped__';
+      let group = groups.find((item) => item.key === key);
+      if (!group) {
+        group = { key, segment, shots: [] };
+        groups.push(group);
+      }
+      group.shots.push(shot);
+      seen.add(shot.shot_id);
+    }
+    return groups;
+  }
+
+  function segmentGroupHeader(segment) {
+    const chainOk = frameChainOk(segment);
+    const shots = Array.isArray(segment.shots) ? segment.shots : [];
+    return el('div', { class: 'segment-group-head' },
+      badge(`片段 ${textZh(segment.segment_id)}`, 'info'),
+      badge(`场景 ${textZh(segment.scene_id)}`, 'muted'),
+      el('span', { class: 'segment-chain muted', text: shots.join(' → ') || '—' }),
+      badge(chainOk ? '首尾帧已连接' : '首尾帧未连接', chainOk ? 'ok' : 'warn'),
+      badge(`${isNum(segment.duration) ? `${segment.duration}s` : '—'}`, 'muted'),
+    );
+  }
+
+  /* ---------------------------------------------------------------- 发布（v2 双平台） */
+
+  const PLATFORM_LABEL = { douyin: '抖音', hongguo: '红果短剧' };
+
+  function renderPlatformPublish(packages) {
+    const grid = el('div', { class: 'platform-grid' });
+    for (const platformId of ['douyin', 'hongguo']) {
+      grid.appendChild(renderPlatformCard(platformId, packages[platformId]));
+    }
+    return grid;
+  }
+
+  function renderPlatformCard(platformId, pkg) {
+    const name = PLATFORM_LABEL[platformId] || platformId;
+    const head = el('header', { class: 'panel-head' },
+      el('h3', { class: 'panel-title', text: name }),
+      el('div', { class: 'panel-tools' },
+        pkg
+          ? badge(`状态：${zh(PUBLISH_STATUS, pkg.status)}`, statusTone(pkg.status), `原始值：${pkg.status}`)
+          : badge('待补齐', 'muted'),
+      ),
+    );
+    if (!pkg) {
+      return el('section', { class: 'panel platform-card' }, head,
+        el('div', { class: 'panel-body' },
+          emptyState(`${name}发布包未产出`, `50-publish/${platformId}.json 缺失：S7 发布阶段未执行或该平台未启用。`, []),
+        ));
+    }
+    const checklist = Array.isArray(pkg.checklist) ? pkg.checklist : [];
+    const drama = pkg.drama && typeof pkg.drama === 'object' ? pkg.drama : null;
+    const episodeInfo = pkg.episode && typeof pkg.episode === 'object' ? pkg.episode : null;
+    const body = [];
+    if (payloadHas(pkg, 'title_options')) {
+      body.push(el('h4', { class: 'block-title', text: '标题候选' }),
+        el('ol', { class: 'bullets' }, (Array.isArray(pkg.title_options) ? pkg.title_options : []).map((title) => el('li', { text: String(title) }))));
+    }
+    if (payloadHas(pkg, 'description')) body.push(el('h4', { class: 'block-title', text: '发布文案' }), el('p', { class: 'publish-desc', text: textZh(pkg.description) }));
+    if (Array.isArray(pkg.hashtags) && pkg.hashtags.length > 0) body.push(el('div', { class: 'chips' }, pkg.hashtags.map((tag) => badge(String(tag), 'info'))));
+    if (drama) {
+      body.push(el('h4', { class: 'block-title', text: '剧集信息' }),
+        kvRows([
+          ['剧名', drama.name],
+          ['总集数', isNum(drama.total_episodes) ? String(drama.total_episodes) : '—'],
+          ['题材', Array.isArray(drama.genres) ? drama.genres.join(' / ') : '—'],
+          ['角色表', Array.isArray(drama.cast) ? drama.cast.map((item) => (typeof item === 'string' ? item : `${textZh(item.role)}${item.actor ? `（${item.actor}）` : ''}`)).join(' / ') : '—'],
+        ]));
+    }
+    if (episodeInfo) {
+      body.push(el('h4', { class: 'block-title', text: '本集信息' }),
+        kvRows([
+          ['本集序号', isNum(episodeInfo.index) ? String(episodeInfo.index) : '—'],
+          ['本集标题', episodeInfo.title],
+          ['简介', episodeInfo.synopsis],
+          ['时长', isNum(episodeInfo.duration_sec) ? `${episodeInfo.duration_sec}s` : '—'],
+        ]));
+    }
+    body.push(el('h4', { class: 'block-title', text: '封面' }),
+      kvRows([
+        ['封面大字', pkg.cover && pkg.cover.text],
+        ['封面提示词', pkg.cover && pkg.cover.prompt],
+        ['最佳发布时间', pkg.best_time],
+        ['目标时长', isNum(pkg.duration_sec) ? `${pkg.duration_sec}s` : '—'],
+      ]));
+    body.push(el('h4', { class: 'block-title', text: '发布前检查清单' }),
+      dataTable(['检查项', '结果'], checklist.map((item) => [textZh(item.item), badge(item.ok === true ? '通过' : '未通过', item.ok === true ? 'ok' : 'err')])));
+    body.push(el('div', { class: 'panel-links' },
+      fileLink(`50-publish/${platformId}.json`, `${platformId}.json`),
+      fileLink('50-publish/publish.md', 'publish.md'),
+    ));
+    return el('section', { class: 'panel platform-card' }, head, el('div', { class: 'panel-body' }, body));
+  }
+
+  function payloadHas(object, key) {
+    return Object.prototype.hasOwnProperty.call(object, key) && object[key] !== null && object[key] !== undefined;
+  }
+
 
   /* ---------------------------------------------------------------- Tab：自检 */
 
@@ -1484,48 +1828,75 @@
 
   function renderPublish() {
     const view = state.view;
+    const packages = view.platform_publish || {};
+    const hasPlatformPackages = Boolean(packages.douyin || packages.hongguo);
     const publish = view.publish;
     const wrap = el('div', { class: 'tab-body' });
-    if (!publish) {
-      const publishGate = currentGates().find((gate) => gate.key === 'G5_publish');
-      const gateText = publishGate ? `${GATE_LABELS[publishGate.key] || publishGate.key}：${zh(GATE_VALUE, publishGate.value)}` : '未记录';
-      wrap.appendChild(emptyState('发布包未产出', `50-publish/publish.json 不存在（${gateText}）。按契约，自检未通过时发布阶段不执行；等自检通过后重跑 S5。`, isReadonly() ? [] : [
-        el('button', { class: 'primary-btn', attrs: { type: 'button' }, text: '让 AI 检查本轮', onclick: (event) => requestAiReview(event.currentTarget) }),
-        fileLink('50-publish/publish.md', '查看发布文档'),
-      ]));
+
+    if (hasPlatformPackages) {
+      wrap.appendChild(panel('双平台发布包（v2）', {
+        tools: [
+          badge(`数据来源：${hasPlatformPackages ? 'v2 双平台' : 'v1 单包'}`, 'info'),
+        ],
+      }, renderPlatformPublish(packages)));
+    }
+
+    if (publish) {
+      wrap.appendChild(panel('发布包（50-publish/publish.json）', {
+        tools: [badge(`状态：${zh(PUBLISH_STATUS, publish.status)}`, statusTone(publish.status), `原始值：${publish.status}`), badge(`平台 ${textZh(publish.platform)}`, 'muted')],
+      },
+      el('div', { class: 'publish-grid' },
+        el('div', { class: 'publish-block' },
+          el('h4', { class: 'block-title', text: '标题候选' }),
+          el('ol', { class: 'bullets' }, (Array.isArray(publish.title_options) ? publish.title_options : []).map((title) => el('li', { text: String(title) }))),
+          el('h4', { class: 'block-title', text: '发布文案' }),
+          el('p', { class: 'publish-desc', text: textZh(publish.description, '（无）') }),
+          el('div', { class: 'chips' }, (Array.isArray(publish.hashtags) ? publish.hashtags : []).map((tag) => badge(String(tag), 'info'))),
+        ),
+        el('div', { class: 'publish-block' },
+          el('h4', { class: 'block-title', text: '封面' }),
+          kvRows([
+            ['封面大字', publish.cover && publish.cover.text],
+            ['封面提示词', publish.cover && publish.cover.prompt],
+            ['建议发布时间', publish.best_time],
+            ['时长', isNum(publish.duration_sec) ? `${publish.duration_sec}s` : '—'],
+          ]),
+        ),
+      ),
+      el('h4', { class: 'block-title', text: '发布前检查清单' }),
+      dataTable(['检查项', '结果'], (Array.isArray(publish.checklist) ? publish.checklist : []).map((item) => [textZh(item.item), badge(item.ok === true ? '通过' : '未通过', item.ok === true ? 'ok' : 'err')])),
+      el('div', { class: 'panel-links' },
+        fileLink('50-publish/publish.md', 'publish.md'),
+        fileLink('50-publish/publish.json', 'publish.json'),
+      ),
+      ));
       return wrap;
     }
 
-    wrap.appendChild(panel('发布包（50-publish/publish.json）', {
-      tools: [badge(`状态：${zh(PUBLISH_STATUS, publish.status)}`, statusTone(publish.status), `原始值：${publish.status}`), badge(`平台 ${textZh(publish.platform)}`, 'muted')],
-    },
-    el('div', { class: 'publish-grid' },
-      el('div', { class: 'publish-block' },
-        el('h4', { class: 'block-title', text: '标题候选' }),
-        el('ol', { class: 'bullets' }, (Array.isArray(publish.title_options) ? publish.title_options : []).map((title) => el('li', { text: String(title) }))),
-        el('h4', { class: 'block-title', text: '发布文案' }),
-        el('p', { class: 'publish-desc', text: textZh(publish.description, '（无）') }),
-        el('div', { class: 'chips' }, (Array.isArray(publish.hashtags) ? publish.hashtags : []).map((tag) => badge(String(tag), 'info'))),
-      ),
-      el('div', { class: 'publish-block' },
-        el('h4', { class: 'block-title', text: '封面' }),
-        kvRows([
-          ['封面大字', publish.cover && publish.cover.text],
-          ['封面提示词', publish.cover && publish.cover.prompt],
-          ['建议发布时间', publish.best_time],
-          ['时长', isNum(publish.duration_sec) ? `${publish.duration_sec}s` : '—'],
-        ]),
-      ),
-    ),
-    el('h4', { class: 'block-title', text: '发布前检查清单' }),
-    dataTable(['检查项', '结果'], (Array.isArray(publish.checklist) ? publish.checklist : []).map((item) => [textZh(item.item), badge(item.ok === true ? '通过' : '未通过', item.ok === true ? 'ok' : 'err')])),
-    el('div', { class: 'panel-links' },
-      fileLink('50-publish/publish.md', 'publish.md'),
-      fileLink('50-publish/publish.json', 'publish.json'),
-    ),
+    if (hasPlatformPackages) {
+      wrap.appendChild(el('div', { class: 'panel-links' },
+        fileLink('50-publish/publish.md', 'publish.md'),
+      ));
+      return wrap;
+    }
+
+    const isV2 = view.pipeline_version === '2.0';
+    const gateKey = isV2 ? 'G7_publish' : 'G5_publish';
+    const publishGate = currentGates().find((gate) => gate.key === gateKey);
+    const gateText = publishGate ? `${GATE_LABELS[publishGate.key] || publishGate.key}：${zh(GATE_VALUE, publishGate.value)}` : '未记录';
+    wrap.appendChild(emptyState(
+      isV2 ? 'S7 发布未执行' : '发布包未产出',
+      isV2
+        ? `50-publish/douyin.json 与 hongguo.json 都不存在（${gateText}）。按 v2 规格，S6 自检未通过时 S7 不执行；等自检通过后重跑 S7。`
+        : `50-publish/publish.json 不存在（${gateText}）。按契约，自检未通过时发布阶段不执行；等自检通过后重跑 S5。`,
+      isReadonly() ? [] : [
+        el('button', { class: 'primary-btn', attrs: { type: 'button' }, text: '让 AI 检查本轮', onclick: (event) => requestAiReview(event.currentTarget) }),
+        fileLink('50-publish/publish.md', '查看发布文档'),
+      ],
     ));
     return wrap;
   }
+
 
   /* ---------------------------------------------------------------- Tab：活动日志 */
 

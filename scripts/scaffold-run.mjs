@@ -20,13 +20,30 @@ const log = (...args) => console.log(...args);
 const STAGES = [
   { id: 'G0_brief', agent: 'producer', artifact: '00-brief.json' },
   { id: 'S1_script', agent: 'screenwriter', artifact: '10-script.json' },
-  { id: 'S2_storyboard', agent: 'storyboard', artifact: '20-shots.json' },
-  { id: 'S3_assets', agent: 'asset-director', artifact: '30-assets/manifest.json' },
-  { id: 'S4_review', agent: 'qc-reviewer', artifact: '40-review/review.json' },
-  { id: 'S5_publish', agent: 'publisher', artifact: '50-publish/publish.json' },
+  { id: 'S2_bible', agent: 'art-director', artifact: '15-bible/bible.json' },
+  { id: 'S3_storyboard', agent: 'storyboard', artifact: '20-shots.json' },
+  { id: 'S4_assets', agent: 'asset-director', artifact: '30-assets/manifest.json' },
+  { id: 'S5_assembly', agent: 'editor', artifact: '35-edit/edl.json' },
+  { id: 'S6_review', agent: 'qc-reviewer', artifact: '40-review/review.json' },
+  { id: 'S7_publish', agent: 'publisher', artifact: '50-publish/douyin.json' },
 ];
 
-const SUB_DIRS = ['20-shots', '30-assets', '40-review', '50-publish'];
+const SUB_DIRS = [
+  '15-bible',
+  '15-bible/characters',
+  '15-bible/scenes',
+  '15-bible/props',
+  '15-bible/style-frames',
+  '20-shots',
+  '25-segments',
+  '30-assets',
+  '30-assets/segments',
+  '35-edit',
+  '35-master',
+  '40-review',
+  '50-publish',
+  '60-workbench',
+];
 
 function parseArgs(argv) {
   const out = { brief: '', out: '', force: false, runId: '', slug: '' };
@@ -88,7 +105,8 @@ function main() {
   if (typeof brief.duration_sec !== 'number' || !Number.isFinite(brief.duration_sec)) problems.push('缺少数字型 duration_sec');
   else if (brief.duration_sec < 15 || brief.duration_sec > 180) problems.push(`duration_sec=${brief.duration_sec} 超出 15-180s`);
   if (typeof brief.budget_cny !== 'number' || !(brief.budget_cny > 0)) problems.push('缺少正数 budget_cny');
-  if (typeof brief.platform !== 'string' || brief.platform === '') problems.push('缺少 platform');
+  const hasPlatform = (typeof brief.platform === 'string' && brief.platform.trim() !== '') || (Array.isArray(brief.platforms) && brief.platforms.length > 0);
+  if (!hasPlatform) problems.push('缺少 platform 或 platforms');
   if (typeof brief.aspect !== 'string' || brief.aspect === '') problems.push('缺少 aspect');
   if (typeof brief.dry_run !== 'boolean') problems.push('缺少布尔型 dry_run');
   if (problems.length > 0) fail(`brief 不满足 G0 门禁：${problems.join('；')}`);
@@ -115,6 +133,7 @@ function main() {
 
   const runJson = {
     run_id: runId,
+    pipeline_version: '2.0',
     mode: 'workflow',
     dry_run: brief.dry_run,
     started_at: now,
@@ -130,10 +149,18 @@ function main() {
     gate: {
       G0_brief: 'pass',
       G1_script: 'pending',
-      G2_storyboard: 'pending',
-      G3_assets: 'pending',
-      G4_review: 'pending',
-      G5_publish: 'pending',
+      G2_bible: 'pending',
+      G3_storyboard: 'pending',
+      G4_assets: 'pending',
+      G5_assembly: 'pending',
+      G6_review: 'pending',
+      G7_publish: 'pending',
+    },
+    checkstops: {
+      CS1_script: 'pending',
+      CS2_bible: 'pending',
+      CS3_master: 'pending',
+      CS4_publish: 'pending',
     },
   };
   fs.writeFileSync(path.join(runDir, 'run.json'), `${JSON.stringify(runJson, null, 2)}\n`, 'utf8');
@@ -146,29 +173,32 @@ function main() {
 
 - brief：\`00-brief.json\`（由 \`${path.relative(process.cwd(), briefFile) || briefFile}\` 复制并补 runId）
 - 标题：${brief.title}
-- 目标时长：${brief.duration_sec}s ｜ 画幅：${brief.aspect} ｜ 平台：${brief.platform}
+- 目标时长：${brief.duration_sec}s ｜ 画幅：${brief.aspect} ｜ 平台：${Array.isArray(brief.platforms) ? brief.platforms.join(' + ') : brief.platform}
 - 预算上限：¥${brief.budget_cny}（消耗超过 ${Math.round((brief.budget_cny ?? 30) * 0.8 * 100) / 100} 即熔断）
 - dry_run：**${brief.dry_run}**${brief.dry_run ? '（素材阶段只产出 mock manifest + 真实可执行命令，不调用付费 API）' : '（真实调用，务必先确认密钥与预算）'}
 
-## 阶段与产物
+## 阶段与产物（v2 八阶段）
 
 | 阶段 | 执行者 | 产物 | 门禁 |
 |---|---|---|---|
-| G0 brief | producer | \`00-brief.json\` | 时长 15-180s、字段齐全 |
-| S1 剧本 | screenwriter | \`10-script.json\` / \`10-script.md\` | ≥3 场、时长偏差 ≤15% |
-| S2 分镜 | storyboard × 场景数 | \`20-shots/scene-*.json\` → \`20-shots.json\` | 每场 ≥2 镜、单镜 ≤8s |
-| S3 素材 | asset-director × 镜头数 | \`30-assets/shot-*.json\` → \`manifest.json\` / \`commands.md\` | status ∈ {ok,mock,failed}、成本 ≤ 预算 80% |
-| S4 自检 | qc-story / qc-visual / qc-platform + 汇总 | \`40-review/*.md\` + \`40-review/review.json\` | verdict=pass 且无 high issue |
-| S5 发布 | publisher | \`50-publish/publish.json\` / \`publish.md\` | checklist 全 ok |
+| G0 需求 | producer | \`00-brief.json\` / \`run.json\` | 时长 15-180s、字段齐全 |
+| S1 剧本 | screenwriter | \`10-script.json\` / \`10-script.md\` | G1：≥3 场、时长偏差 ≤15%、goal/conflict/value_shift 非空 |
+| S2 建模定型 | art-director（≤6 并行） | \`15-bible/bible.json\`、\`anchors.md\`、角色三视图 / 场景板 / 道具 / 风格帧 | G2：status=locked、每角色 ≥3 视图 + 锚点串、每场景 ≥1 场布板、风格帧 ≥2 |
+| S3 分镜+分片 | storyboard × 场景数（≤6） | \`20-shots/scene-*.json\`、\`25-segments/seg-*.json\`、\`20-shots.json\`、\`25-segments.json\` | G3：refs 均能在 bible 找到、每场 1 段、2–5 镜、8–25s、首尾帧链连续 |
+| S4 分片产出 | asset-director × 片段数（≤6） | \`30-assets/shot-*.json\`、\`30-assets/segments/*.json\`、\`manifest.json\`、\`commands.md\` | G4：镜头 status ∈ {ok,mock}、片段 chain_ok=true、成本 ≤ 预算 80% |
+| S5 组装 | editor | \`35-edit/edl.json\`、\`35-edit/subtitles.srt\`、\`35-master/master.json\` | G5：EDL 覆盖全片段、总时长偏差 ≤5%、母版含抖音/红果两套规格 |
+| S6 自检 | qc-story / qc-visual / qc-platform + 汇总 | \`40-review/*.md\`、\`40-review/review.json\` | G6：verdict=pass、无 high issue、四维均 ≥6、visual 核对 bible 锚点 |
+| S7 发布 | publisher × 2 平台 | \`50-publish/douyin.json\`、\`50-publish/hongguo.json\`、\`50-publish/publish.md\` | G7：双平台 status=ready、checklist 全 ok、红果含剧集信息 |
 
 ## 常用命令
 
 \`\`\`bash
-# 分镜合并（S2 完成后）
-node scripts/merge-shots.mjs ${path.relative(process.cwd(), runDir) || runDir}
+# 分镜合并 / 分片合并（S3 完成后）
+node scripts/merge-shots.mjs <runDir>
+node scripts/merge-segments.mjs <runDir>
 
-# 校验整个 run
-node scripts/validate-run.mjs ${path.relative(process.cwd(), runDir) || runDir}
+# 校验整个 run（按 run.json.pipeline_version 自动选 v1 / v2 规则）
+node scripts/validate-run.mjs <runDir>
 \`\`\`
 
 ## 纪律

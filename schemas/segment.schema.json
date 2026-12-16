@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pipeline/schemas/segment.schema.json",
+  "title": "25-segments/<segmentId>.json",
+  "description": "分片计划（每场 1 段，2–5 镜，8–25s，段内首尾帧成链）。v2 契约见 docs/05-v2-pipeline-spec.md §3.2。",
+  "type": "object",
+  "required": ["segment_id", "scene_id", "shots", "duration", "chain", "refs", "est_cost"],
+  "properties": {
+    "segment_id": { "type": "string" },
+    "scene_id": { "type": "string" },
+    "shots": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "duration": { "type": "number" },
+    "chain": {
+      "type": "object",
+      "required": ["first_frame", "last_frame", "links"],
+      "properties": {
+        "first_frame": {
+          "type": "object",
+          "required": ["shot_id", "mode", "refs"],
+          "properties": {
+            "shot_id": { "type": "string" },
+            "mode": { "type": "string", "enum": ["ref2v", "t2v", "fl2v"] },
+            "refs": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "last_frame": {
+          "type": "object",
+          "required": ["shot_id"],
+          "properties": {
+            "shot_id": { "type": "string" }
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to", "mode"],
+            "properties": {
+              "from": { "type": "string" },
+              "to": { "type": "string" },
+              "mode": { "type": "string", "enum": ["ref2v", "t2v", "fl2v"] }
+            }
+          }
+        }
+      }
+    },
+    "refs": {
+      "type": "object",
+      "required": ["characters", "scene", "props", "style_frames"],
+      "properties": {
+        "characters": { "type": "array", "items": { "type": "string" } },
+        "scene": { "type": "string" },
+        "props": { "type": "array", "items": { "type": "string" } },
+        "style_frames": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "est_cost": { "type": "number" }
+  }
+}

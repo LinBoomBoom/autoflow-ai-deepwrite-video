@@ -1,7 +1,8 @@
 {
-  "version": 1,
-  "updated": "2026-12-15",
-  "description": "pipeline 默认参数：预算/分辨率/并行度/重试/门禁阈值。workflow 脚本与 node 工具链共用；契约见 docs/00-contract.md。",
+  "version": 2,
+  "pipeline_version": "2.0",
+  "updated": "2026-12-16",
+  "description": "制片台 v2 默认参数：8 阶段 / 7 门禁 / 4 checkstop；建模定型与分片参数、并行度、预算与阈值。契约见 docs/05-v2-pipeline-spec.md。",
   "model_policy": {
     "primary": "primary",
     "cheap": "cheap",
@@ -10,16 +11,50 @@
   "resolution": {
     "draft": "720p",
     "final": "1080p",
-    "rule": "先全片 720p 草稿过 S4 自检，再只对通过镜头补 1080p 成片。"
+    "master": "1080x1920",
+    "rule": "先 720p 分片草稿过自检，再只对通过片段补 1080p 成片；母版统一 1080×1920 竖屏。"
   },
   "parallel": {
+    "bible": 6,
     "storyboard": 6,
+    "segments": 6,
     "assets": 6,
-    "review": 3
+    "review": 3,
+    "publish": 2
   },
+  "stages": [
+    "G0_brief",
+    "S1_script",
+    "S2_bible",
+    "S3_storyboard",
+    "S4_assets",
+    "S5_assembly",
+    "S6_review",
+    "S7_publish"
+  ],
+  "gates": ["G1_script", "G2_bible", "G3_storyboard", "G4_assets", "G5_assembly", "G6_review", "G7_publish"],
+  "checkstops": ["CS1_script", "CS2_bible", "CS3_master", "CS4_publish"],
   "budget_cny": 60,
   "budget_stop_ratio": 0.8,
   "retries": 2,
+  "bible": {
+    "image_price_cny": 0.3,
+    "budget_estimate_cny": { "min": 3, "max": 6 },
+    "min_views_per_character": 3,
+    "min_plates_per_scene": 1,
+    "min_props": 1,
+    "min_style_frames": 2,
+    "views": ["front", "side", "three_quarter"]
+  },
+  "segments": {
+    "min_shots": 2,
+    "max_shots": 5,
+    "min_sec": 8,
+    "max_sec": 25,
+    "per_scene": 1
+  },
+  "platforms": ["douyin", "hongguo"],
+  "platform_spec": "config/platforms.json",
   "thresholds": {
     "story": 6,
     "visual": 6,
@@ -29,12 +64,14 @@
     "min_scenes": 3,
     "min_shots_per_scene": 2,
     "duration_tolerance": 0.15,
+    "assembly_duration_tolerance": 0.05,
     "publish_title_max": 20,
     "max_review_rounds": 2
   },
   "pricing_fallback": {
     "draft_720p_per_5s_cny": 0.8,
     "final_1080p_per_5s_cny": 2.0,
+    "image_per_piece_cny": 0.3,
     "note": "registry 的 pricing 缺失时按此兜底；pipeline 不自行猜测真实计费。"
   },
   "paths": {
@@ -43,6 +80,7 @@
     "schemas": "schemas",
     "scripts": "scripts",
     "registry": "config/skills-registry.json",
+    "platforms": "config/platforms.json",
     "roles": "roles",
     "contract": "references/contract.md",
     "design": "references/pipeline.md",
@@ -50,10 +88,12 @@
   },
   "timeouts_min": {
     "script": 8,
+    "bible": 10,
     "storyboard_per_scene": 6,
-    "asset_per_shot": 5,
+    "asset_per_segment": 8,
+    "assembly": 6,
     "review": 6,
     "publish": 5,
-    "note": "建议单个子 Agent 的软超时（分钟）；workflow 内由 agent 自身控制，超时的做法是让该子 Agent 直接落盘已完成部分并按 schema 返回。"
+    "note": "建议单个子 Agent 的软超时（分钟）；超时的做法是让该子 Agent 直接落盘已完成部分并按 schema 返回。"
   }
 }

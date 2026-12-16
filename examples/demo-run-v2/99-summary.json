@@ -1,0 +1,196 @@
+{
+  "run_id": "20261216-1700-night-store-v2",
+  "pipeline_version": "2.0",
+  "mode": "workflow",
+  "dry_run": true,
+  "ok": false,
+  "verdict": "revise",
+  "title": "夜班便利店的最后一单",
+  "platforms": [
+    "douyin",
+    "hongguo"
+  ],
+  "primary_platform": "douyin",
+  "episode": {
+    "series_name": "夜班便利店",
+    "index": 1,
+    "title": "第一集：关东煮",
+    "total_planned": 1
+  },
+  "duration_target_sec": 60,
+  "duration_actual_sec": 60,
+  "stages": [
+    {
+      "id": "G0_brief",
+      "status": "done",
+      "agent": "producer",
+      "artifact": "00-brief.json",
+      "detail": "runId=20261216-1700-night-store-v2 / 夜班便利店的最后一单 / 60s / 预算 ¥60 / dry_run=true / platforms=douyin,hongguo / scene_target=3"
+    },
+    {
+      "id": "S1_script",
+      "status": "done",
+      "agent": "screenwriter",
+      "artifact": "10-script.json",
+      "detail": "3 场 / 60s"
+    },
+    {
+      "id": "S2_bible",
+      "status": "done",
+      "agent": "art-director",
+      "artifact": "15-bible/bible.json",
+      "detail": "角色 2 / 场景 3 / 道具 7 / 风格帧 3"
+    },
+    {
+      "id": "S3_storyboard",
+      "status": "done",
+      "agent": "storyboard",
+      "artifact": "25-segments.json",
+      "detail": "3 场 / 15 镜 / 3 片段 / 60s"
+    },
+    {
+      "id": "S4_assets",
+      "status": "done",
+      "agent": "asset-director",
+      "artifact": "30-assets/manifest.json",
+      "detail": "3 片段 / 15 镜：ok=0 mock=15 failed=0；chain_all_ok=true；成本 ¥0/48"
+    },
+    {
+      "id": "S5_assembly",
+      "status": "done",
+      "agent": "editor",
+      "artifact": "35-edit/edl.json",
+      "detail": "EDL=true 字幕=51 字符 母版=true 总时长 60s"
+    },
+    {
+      "id": "S6_review",
+      "status": "failed",
+      "agent": "qc-reviewer",
+      "artifact": "40-review/review.json",
+      "detail": "第 2 轮 verdict=revise / story=8 visual=6 compliance=7 publish_ready=6"
+    },
+    {
+      "id": "S7_publish",
+      "status": "skipped",
+      "agent": "publisher",
+      "artifact": "50-publish/",
+      "detail": "G6 未通过（revise），发布阶段不执行"
+    }
+  ],
+  "gate": {
+    "G1_script": "pass",
+    "G2_bible": "pass",
+    "G3_storyboard": "pass",
+    "G4_assets": "pass",
+    "G5_assembly": "pass",
+    "G6_review": "revise",
+    "G7_publish": "fail"
+  },
+  "checkstops": {
+    "CS1_script": "pending",
+    "CS2_bible": "pending",
+    "CS3_master": "pending",
+    "CS4_publish": "skipped"
+  },
+  "budget": {
+    "cap_cny": 60,
+    "budget_stop_cny": 48,
+    "spent_cny": 0,
+    "est_cny": 34,
+    "budget_stop_triggered": false
+  },
+  "cost": {
+    "bible_cny": 0,
+    "draft_cny": 0,
+    "final_cny": 0,
+    "total_cny": 0,
+    "est_cny": 34,
+    "cap_cny": 60
+  },
+  "counts": {
+    "scenes": 3,
+    "shots": 15,
+    "segments": 3,
+    "bible_assets": 21,
+    "bible_characters": 2,
+    "bible_scenes": 3,
+    "bible_props": 7,
+    "bible_style_frames": 3,
+    "shots_ok": 0,
+    "shots_mock": 15,
+    "shots_failed": 0,
+    "shots_skipped_by_budget": 0,
+    "subtitles_blocks": 12
+  },
+  "review": {
+    "verdict": "revise",
+    "scores": {
+      "story": 8,
+      "visual": 6,
+      "compliance": 7,
+      "publish_ready": 6
+    },
+    "rounds": 2,
+    "max_rounds": 2,
+    "regen_shots": [
+      "S3-05"
+    ],
+    "regen_segments": [
+      "seg-S3"
+    ],
+    "issues_total": 37,
+    "issues_high": 1,
+    "anchor_check": {
+      "characters": "fail",
+      "scenes": "pass",
+      "props": "fail",
+      "style": "pass",
+      "mismatch_count": 4
+    },
+    "blocking_count": 5,
+    "bible_anchors_checked": true,
+    "reviewed_at": "2026-12-16T17:39:09+08:00"
+  },
+  "artifacts": {
+    "brief": "00-brief.json",
+    "script": "10-script.json",
+    "script_md": "10-script.md",
+    "bible": "15-bible/bible.json",
+    "anchors_md": "15-bible/anchors.md",
+    "shots": "20-shots.json",
+    "segments": "25-segments.json",
+    "manifest": "30-assets/manifest.json",
+    "commands_md": "30-assets/commands.md",
+    "edl": "35-edit/edl.json",
+    "subtitles": "35-edit/subtitles.srt",
+    "master": "35-master/master.json",
+    "review": "40-review/review.json",
+    "review_md": [
+      "40-review/story.md",
+      "40-review/visual.md",
+      "40-review/platform.md",
+      "40-review/summary.md"
+    ],
+    "douyin": null,
+    "hongguo": null,
+    "publish_md": null
+  },
+  "known_limits": [
+    "S6 自检未通过：第 2 轮 verdict=revise（story=8 / visual=6 / compliance=7 / publish_ready=6），37 条 issue 中 1 条 severity=high（S3-05 煮萝卜/纸杯数量与已锁 anchors.props.radish「唯一一串」互斥，且与本镜 negative「多串萝卜」自相矛盾），anchor_check 的 characters/props 为 fail（4 条 mismatch），G6_review 记 revise。",
+    "regen_shots=[S3-05] 与 regen_segments=[seg-S3] 截至收尾尚未回灌：10-script.json（16:52:45）与 20-shots.json（17:07:52）早于两轮审查，本轮只重跑了 seg-S3 片段记录与 S5 组装；按契约应回灌提示词后重跑 S5+S6，轮数上限 max_review_rounds=2 已用尽 → 转 CS3 人工。",
+    "S7_publish 未执行：50-publish/ 目录未生成，douyin.json / hongguo.json / publish.md 均不存在（artifacts 中记为 null，不虚报）。G7_publish 按契约枚举记 fail（blocked_by_G6_revise，属门禁降级，不是发布失败）。",
+    "dry_run=true：manifest 15 镜全部 status=mock、cost_cny=0，未调用任何付费 API，未生成任何 mp4/png；35-master/master.json 的 master-douyin.mp4 / master-hongguo.mp4 与 15-bible 各图路径均为约定路径，仅命令可执行。",
+    "4 个人工 checkstop 无 Lead 回话记录：CS1_script / CS2_bible / CS3_master 记 pending（未代签），CS4_publish 因 S7 未执行记 skipped；本 run 因此不算完成（ok=false）。"
+  ],
+  "validate": {
+    "script": "scripts/validate-run.mjs",
+    "exit_code": 1,
+    "ok": false,
+    "passed_items": 109,
+    "failed_items": 14,
+    "warning_items": 1,
+    "tail": "FAIL: 14 项失败（另有 1 项警告）",
+    "result": "FAIL：真实失败项全部来自终态本身（50-publish/ 三个文件缺失、G6 review.verdict=revise + 1 条 high + regen_shots 非空、G7 双包缺失、S6/S7 未 done、G6/G7 门禁非 pass），未修改任何上游工件迎合校验。"
+  },
+  "finished_at": "2026-12-16T17:42:26+08:00"
+}

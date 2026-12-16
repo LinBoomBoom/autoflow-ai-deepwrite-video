@@ -1,0 +1,54 @@
+{
+  "shot_id": "S3-05",
+  "segment_id": "seg-S3",
+  "scene_id": "S3",
+  "order": 5,
+  "status": "mock",
+  "mode": "fl2v",
+  "model": "MiniMax-H3",
+  "model_slot": "primary",
+  "model_source": "@beatra-ai/beatra-ai-video-studio@1.4.0（registry.skills-registry.primary）",
+  "resolution": "768P",
+  "duration_sec": 3,
+  "attempts": 1,
+  "rework_round": 2,
+  "cost_cny": 0,
+  "est_cost_cny": 2.5,
+  "unit_price_cny_per_5s": 2.5,
+  "billing_units": 1,
+  "dry_run": true,
+  "input_refs": [
+    "runs/20261216-1700-night-store-v2/30-assets/frames/S3-04-last.png"
+  ],
+  "first_frame_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S3-04-last.png",
+  "last_frame_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S3-05-last.png",
+  "last_frame_ref_optional": true,
+  "output_path": "runs/20261216-1700-night-store-v2/30-assets/S3-05.mp4",
+  "prompt_used": "【bible-v1 锚点串·全片逐字锁定·locked_at 2026-12-16T09:01:06Z】人物锚：阿哲：25 岁，黑色短发，深蓝长袖工装，袖口挽到小臂，左胸工牌（编号磨得发白），右手虎口一道旧烫疤；场景锚（S3）：便利店窗边高脚凳与收银台一角，冷白灯管，窗外雨夜霓虹映在玻璃上，凳面纸杯冒白汽，收银抽屉旧硬币；道具锚：白色关东煮纸杯，勺柄始终没拆，杯口冒白汽，杯内一串白萝卜；唯一一串白萝卜，竹签串起，浮在关东煮汤面，表皮微透、汤面泛油光；风格锚：冷调悬疑 / 冷静克制：冷白灯管、雨夜霓虹、写实电影感、手持微晃（风格帧 sf-02 = 镜头语言帧 lens；冷白灯管顶光为主光，雨夜霓虹（青蓝 + 暗红）与积水/玻璃反光作副光，人物面部低对比、边缘冷反光；35mm 环境主镜 / 50mm 中近景 / 85mm 证据特写，全片手持微晃、浅景深；轻颗粒（约 400 ISO 感），高光轻微晕开，冷调低饱和，无暖色滤镜）；统一负向锚：换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂。 cinematic medium shot, 25-year-old man short black hair, navy long-sleeve work jacket with rolled-up cuffs, worn chest badge, picking up the only skewered white radish from the oden pot, oily broth surface and rising steam, inserting the radish into a fresh white paper cup with unopened spoon, placing the cup on the dry floor in front of the window bar stool, taking away the old paper cup from the stool seat and crumpling it into his apron pocket, only one cup remains on the floor, leaving the pot lid ajar, door chime rings once with nobody at the door, he does not turn around, the stool seat stays empty, dry tiles beside the stool legs, cold white fluorescent top light, rainy neon reflected on the window glass, handheld slight shake, 9:16 vertical",
+  "negative_prompt": "换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 凳面有人, 玻璃倒影多余人物, 门口出现人物, 纸杯变形, 杯内萝卜被咬过, 勺柄被拆开, 湿鞋印, 多串萝卜",
+  "command": "# 溯源：registry primary = @beatra-ai/beatra-ai-video-studio@1.4.0（底层 MiniMax-H3，草稿 768P ¥2.5/5s）；技能内部 CLI/HTTP 端点未公开，出片走同底座 CLI 包装，密钥一律环境变量占位。\n# 路径基准：bible 参考图写作 15-bible/... 是「run 根相对」，命令里按 C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/ 前缀解析；输出与尾帧写作 runs/20261216-1700-night-store-v2/30-assets/... 是「项目根相对」，命令里按绝对路径解析。\n# 段内第 5 镜：mode=fl2v，--first-frame 逐字等于上一镜 last_frame_ref（runs/20261216-1700-night-store-v2/30-assets/frames/S3-04-last.png）；本镜尾帧抽到 runs/20261216-1700-night-store-v2/30-assets/frames/S3-05-last.png（片段收尾镜，仅作落点抽检，不接下一镜）。\n# 时长 3s（计费按契约 ceil(3/5)=1 × 5s 单元 × ¥2.5 = ¥2.50 估算；若通道无 3s 原生档、请求被抬到 6s，实际账单以厂商档位为准，末尾 ffmpeg 裁齐到 3s）。\n# dry_run=true 现状：以下命令一条未执行；S3-05.mp4 与 runs/20261216-1700-night-store-v2/30-assets/frames/S3-05-last.png 均不存在（status=mock，非造假）。\nif (-not $env:MINIMAX_API_KEY) { throw 'missing env MINIMAX_API_KEY（真实模式必需；dry_run=true 不执行本命令）' }\n$out = \"C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/30-assets/S3-05.mp4\"\n$frame = \"C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/30-assets/frames/S3-05-last.png\"\n$first = \"C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/30-assets/frames/S3-04-last.png\"\nnpx --yes skillhub@latest run beatra-ai-video-studio --mode first_last_frame --model \"MiniMax-H3\" --resolution 768P --aspect-ratio 9:16 --duration 3 --first-frame $first --prompt \"【bible-v1 锚点串·全片逐字锁定·locked_at 2026-12-16T09:01:06Z】人物锚：阿哲：25 岁，黑色短发，深蓝长袖工装，袖口挽到小臂，左胸工牌（编号磨得发白），右手虎口一道旧烫疤；场景锚（S3）：便利店窗边高脚凳与收银台一角，冷白灯管，窗外雨夜霓虹映在玻璃上，凳面纸杯冒白汽，收银抽屉旧硬币；道具锚：白色关东煮纸杯，勺柄始终没拆，杯口冒白汽，杯内一串白萝卜；唯一一串白萝卜，竹签串起，浮在关东煮汤面，表皮微透、汤面泛油光；风格锚：冷调悬疑 / 冷静克制：冷白灯管、雨夜霓虹、写实电影感、手持微晃（风格帧 sf-02 = 镜头语言帧 lens；冷白灯管顶光为主光，雨夜霓虹（青蓝 + 暗红）与积水/玻璃反光作副光，人物面部低对比、边缘冷反光；35mm 环境主镜 / 50mm 中近景 / 85mm 证据特写，全片手持微晃、浅景深；轻颗粒（约 400 ISO 感），高光轻微晕开，冷调低饱和，无暖色滤镜）；统一负向锚：换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂。 cinematic medium shot, 25-year-old man short black hair, navy long-sleeve work jacket with rolled-up cuffs, worn chest badge, picking up the only skewered white radish from the oden pot, oily broth surface and rising steam, inserting the radish into a fresh white paper cup with unopened spoon, placing the cup on the dry floor in front of the window bar stool, taking away the old paper cup from the stool seat and crumpling it into his apron pocket, only one cup remains on the floor, leaving the pot lid ajar, door chime rings once with nobody at the door, he does not turn around, the stool seat stays empty, dry tiles beside the stool legs, cold white fluorescent top light, rainy neon reflected on the window glass, handheld slight shake, 9:16 vertical\" --negative-prompt \"换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 凳面有人, 玻璃倒影多余人物, 门口出现人物, 纸杯变形, 杯内萝卜被咬过, 勺柄被拆开, 湿鞋印, 多串萝卜\" --output $out\nif (-not (Test-Path $out) -or (Get-Item $out).Length -le 0) { throw 'output missing or 0 bytes' }\nffmpeg -y -i $out -t 3 -c copy \"$($out).trim.mp4\"\nMove-Item -Force \"$($out).trim.mp4\" $out\nffmpeg -y -sseof -0.15 -i $out -frames:v 1 -update 1 $frame\nif (-not (Test-Path $frame)) { throw 'last frame missing' }",
+  "review_issues": [
+    {
+      "severity": "high",
+      "owner": "storyboard",
+      "status": "blocking_upstream",
+      "issue": "落点镜道具数量自相矛盾：新煮一串+新杯，又推「第二只纸杯」，凳面旧杯去向未交代，与 anchors.props.radish「唯一一串」及本镜 negative「多串萝卜」互斥",
+      "fix": "按 40-review 方案 A（不改 bible）：锁死两杯关系——凳面旧杯端到地砖（内含没动过的那串）、新煮一串插第二只杯并排；「第二只纸杯」改「新煮的那只杯」；negative「多串萝卜」改「三串及以上萝卜」。本条属 20-shots/scene-S3.json 写作用域，本分片未擅改"
+    },
+    {
+      "severity": "medium",
+      "owner": "storyboard",
+      "status": "pending_upstream",
+      "issue": "段内换区：S3-04 尾帧阿哲面向玻璃窗，S3-05 首帧已站在锅前，起帧无画面依据",
+      "fix": "S3-05 首帧改「从窗边转身走回锅前、手已举起竹签」或 S3-04 尾帧补「转身走向锅前」"
+    },
+    {
+      "severity": "medium",
+      "owner": "editor/screenwriter",
+      "status": "pending_upstream",
+      "issue": "3 句台词塞 3 秒，末句 7 字/0.8s≈8.8 字/秒，落点无留白",
+      "fix": "母版删「趁热。」并重排末两条字幕，或 S3-05 延到 6s 后由本分片重出该镜并重链尾段"
+    }
+  ],
+  "notes": "段内收尾镜 fl2v（第 2 次尝试，rework_round=2）：--first-frame 逐字等于 S3-04 的 last_frame_ref；last_frame.required=false（片段间按契约 cut），last_frame_ref 仍写约定路径并置 last_frame_ref_optional=true，仅作落点抽检、不参与跨段链。resolution 统一 768P、input_refs 已回填。遗留：S3-05 道具数量自相矛盾（40-review high，B1/B7）与「第二只纸杯」表述属 20-shots/scene-S3.json 退改范围，本分片未擅改提示词，故本镜真实模式仍不可直接出片，须 storyboard 按方案 A 改完再整链重跑。"
+}

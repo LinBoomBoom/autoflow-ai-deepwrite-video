@@ -1,0 +1,39 @@
+{
+  "id": "azhe",
+  "name": "阿哲",
+  "age": "25 岁",
+  "wardrobe": [
+    "深蓝色长袖工装外套（袖口挽到小臂）",
+    "深色长裤（剧本未写，按工装配套统一·CS2 待确认）",
+    "深色运动鞋（鞋面湿，S2/S3 湿鞋印来源）"
+  ],
+  "hair": "黑色短发",
+  "features": [
+    "左胸工牌（编号磨得发白）",
+    "右手虎口一道旧烫疤"
+  ],
+  "refs": {
+    "front": "15-bible/characters/azhe/front.png",
+    "side": "15-bible/characters/azhe/side.png",
+    "three_quarter": "15-bible/characters/azhe/three_quarter.png",
+    "expression": "15-bible/characters/azhe/expression.png"
+  },
+  "view_prompts": {
+    "front": "正面半身，工牌正对镜头",
+    "side": "左侧 90 度侧面，袖口挽起处可见",
+    "three_quarter": "3/4 侧身前倾，像在柜台后低头看锅",
+    "expression": "面部近景，眼皮下垂的克制表情"
+  },
+  "prompt_zh": "25 岁男性便利店夜班店员，黑色短发，深蓝色长袖工装外套、袖口挽到小臂，深色长裤，左胸一块磨得发白的工牌，右手虎口一道旧烫疤，冷白灯管顶光，写实电影感，冷调低饱和；front 正面半身、工牌正对镜头；side 左侧 90 度侧面、袖口挽起处可见；three_quarter 3/4 侧身前倾、像在柜台后低头看锅；expression 面部近景、眼皮下垂的克制表情",
+  "negative": "换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂",
+  "status": "mock",
+  "est_cost_cny": 1.2,
+  "command": "node \"$IMAGE_CLI\" gen --model \"$IMAGE_MODEL\" --prompt \"25 岁男性便利店夜班店员，黑色短发，深蓝色长袖工装外套、袖口挽到小臂，深色长裤，左胸一块磨得发白的工牌，右手虎口一道旧烫疤，冷白灯管顶光，写实电影感，冷调低饱和，正面半身，工牌正对镜头\" --negative \"换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂\" --aspect 3:4 --size 1024x1536 --out \"runs/20261216-1700-night-store-v2/15-bible/characters/azhe/front.png\"",
+  "commands": {
+    "front": "node \"$IMAGE_CLI\" gen --model \"$IMAGE_MODEL\" --prompt \"25 岁男性便利店夜班店员，黑色短发，深蓝色长袖工装外套、袖口挽到小臂，深色长裤，左胸一块磨得发白的工牌，右手虎口一道旧烫疤，冷白灯管顶光，写实电影感，冷调低饱和，正面半身，工牌正对镜头\" --negative \"换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂\" --aspect 3:4 --size 1024x1536 --out \"runs/20261216-1700-night-store-v2/15-bible/characters/azhe/front.png\"",
+    "side": "node \"$IMAGE_CLI\" gen --model \"$IMAGE_MODEL\" --prompt \"25 岁男性便利店夜班店员，黑色短发，深蓝色长袖工装外套、袖口挽到小臂，深色长裤，左胸一块磨得发白的工牌，右手虎口一道旧烫疤，冷白灯管顶光，写实电影感，冷调低饱和，左侧 90 度侧面，袖口挽起处可见\" --negative \"换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂\" --aspect 3:4 --size 1024x1536 --out \"runs/20261216-1700-night-store-v2/15-bible/characters/azhe/side.png\"",
+    "three_quarter": "node \"$IMAGE_CLI\" gen --model \"$IMAGE_MODEL\" --prompt \"25 岁男性便利店夜班店员，黑色短发，深蓝色长袖工装外套、袖口挽到小臂，深色长裤，左胸一块磨得发白的工牌，右手虎口一道旧烫疤，冷白灯管顶光，写实电影感，冷调低饱和，3/4 侧身前倾，像在柜台后低头看锅\" --negative \"换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂\" --aspect 3:4 --size 1024x1536 --out \"runs/20261216-1700-night-store-v2/15-bible/characters/azhe/three_quarter.png\"",
+    "expression": "node \"$IMAGE_CLI\" gen --model \"$IMAGE_MODEL\" --prompt \"25 岁男性便利店夜班店员，黑色短发，深蓝色长袖工装外套、袖口挽到小臂，深色长裤，左胸一块磨得发白的工牌，右手虎口一道旧烫疤，冷白灯管顶光，写实电影感，冷调低饱和，面部近景，眼皮下垂的克制表情\" --negative \"换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂\" --aspect 3:4 --size 1024x1536 --out \"runs/20261216-1700-night-store-v2/15-bible/characters/azhe/expression.png\""
+  },
+  "note": "dry_run=true：四张视图均未生成，refs 为约定路径（图片待真实生成）；command/commands 可复制即跑（需 $IMAGE_CLI / $IMAGE_MODEL / $IMAGE_API_KEY）。est_cost_cny=1.2 是真实模式估算（4 张 × ¥0.3，生图单价未注册），本次 dry_run 实际花费 ¥0。"
+}

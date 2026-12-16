@@ -1,0 +1,41 @@
+{
+  "id": "guest",
+  "name": "客人",
+  "age": "约 50 岁",
+  "wardrobe": [
+    "深灰色旧夹克（右肩布料磨白）",
+    "右肩挎一只旧背包",
+    "深色长裤（剧本未写，按旧夹克配套统一·CS2 待确认）",
+    "旧皮鞋（鞋面永远全干）"
+  ],
+  "hair": "灰白短发",
+  "features": [
+    "右肩布料磨白",
+    "肩头、袖口、鞋面永远全干无水滴",
+    "身形清瘦、步态平稳"
+  ],
+  "refs": {
+    "front": "15-bible/characters/guest/front.png",
+    "side": "15-bible/characters/guest/side.png",
+    "three_quarter": "15-bible/characters/guest/three_quarter.png",
+    "expression": "15-bible/characters/guest/expression.png"
+  },
+  "view_prompts": {
+    "front": "正面半身",
+    "side": "右侧 90 度侧面，右肩磨白最明显",
+    "three_quarter": "3/4 侧身站在柜台前低头看锅",
+    "expression": "面部近景，表情平静，眼底干涩"
+  },
+  "prompt_zh": "约 50 岁男性，灰白短发，深灰色旧夹克（右肩布料磨白），右肩挎一只旧背包，深色长裤，旧皮鞋，肩头、袖口、鞋面全干无水滴，冷白灯管顶光，写实电影感，冷调低饱和",
+  "negative": "换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 雨伞, 肩头湿透, 鞋面水渍, 多余人物, 塑料感 3D 渲染, 廉价滤镜, 文字水印, LOGO 水印",
+  "status": "mock",
+  "est_cost_cny": 1.2,
+  "command": "node \"$IMAGE_CLI\" gen --model \"$IMAGE_MODEL\" --prompt \"约 50 岁男性，灰白短发，深灰色旧夹克（右肩布料磨白），右肩挎一只旧背包，深色长裤，旧皮鞋，肩头、袖口、鞋面全干无水滴，冷白灯管顶光，写实电影感，冷调低饱和，正面半身\" --negative \"换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 雨伞, 肩头湿透, 鞋面水渍, 多余人物, 塑料感 3D 渲染, 廉价滤镜, 文字水印, LOGO 水印\" --aspect 3:4 --size 1024x1536 --out \"runs/20261216-1700-night-store-v2/15-bible/characters/guest/front.png\"",
+  "commands": {
+    "front": "node \"$IMAGE_CLI\" gen --model \"$IMAGE_MODEL\" --prompt \"约 50 岁男性，灰白短发，深灰色旧夹克（右肩布料磨白），右肩挎一只旧背包，深色长裤，旧皮鞋，肩头、袖口、鞋面全干无水滴，冷白灯管顶光，写实电影感，冷调低饱和，正面半身\" --negative \"换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 雨伞, 肩头湿透, 鞋面水渍, 多余人物, 塑料感 3D 渲染, 廉价滤镜, 文字水印, LOGO 水印\" --aspect 3:4 --size 1024x1536 --out \"runs/20261216-1700-night-store-v2/15-bible/characters/guest/front.png\"",
+    "side": "node \"$IMAGE_CLI\" gen --model \"$IMAGE_MODEL\" --prompt \"约 50 岁男性，灰白短发，深灰色旧夹克（右肩布料磨白），右肩挎一只旧背包，深色长裤，旧皮鞋，肩头、袖口、鞋面全干无水滴，冷白灯管顶光，写实电影感，冷调低饱和，右侧 90 度侧面，右肩磨白最明显\" --negative \"换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 雨伞, 肩头湿透, 鞋面水渍, 多余人物, 塑料感 3D 渲染, 廉价滤镜, 文字水印, LOGO 水印\" --aspect 3:4 --size 1024x1536 --out \"runs/20261216-1700-night-store-v2/15-bible/characters/guest/side.png\"",
+    "three_quarter": "node \"$IMAGE_CLI\" gen --model \"$IMAGE_MODEL\" --prompt \"约 50 岁男性，灰白短发，深灰色旧夹克（右肩布料磨白），右肩挎一只旧背包，深色长裤，旧皮鞋，肩头、袖口、鞋面全干无水滴，冷白灯管顶光，写实电影感，冷调低饱和，3/4 侧身站在柜台前低头看锅\" --negative \"换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 雨伞, 肩头湿透, 鞋面水渍, 多余人物, 塑料感 3D 渲染, 廉价滤镜, 文字水印, LOGO 水印\" --aspect 3:4 --size 1024x1536 --out \"runs/20261216-1700-night-store-v2/15-bible/characters/guest/three_quarter.png\"",
+    "expression": "node \"$IMAGE_CLI\" gen --model \"$IMAGE_MODEL\" --prompt \"约 50 岁男性，灰白短发，深灰色旧夹克（右肩布料磨白），右肩挎一只旧背包，深色长裤，旧皮鞋，肩头、袖口、鞋面全干无水滴，冷白灯管顶光，写实电影感，冷调低饱和，面部近景，表情平静，眼底干涩\" --negative \"换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 雨伞, 肩头湿透, 鞋面水渍, 多余人物, 塑料感 3D 渲染, 廉价滤镜, 文字水印, LOGO 水印\" --aspect 3:4 --size 1024x1536 --out \"runs/20261216-1700-night-store-v2/15-bible/characters/guest/expression.png\""
+  },
+  "note": "dry_run=true：4 张视图均为待生成的约定路径（front/side/three_quarter/expression），本轮未生成任何图片、未调付费 API；command 可复制即跑（需环境变量 $IMAGE_CLI / $IMAGE_MODEL / $IMAGE_API_KEY）。深色长裤为剧本未写的配套补全，待 CS2 人工确认。"
+}

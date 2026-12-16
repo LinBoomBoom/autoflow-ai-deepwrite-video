@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "pipeline/schemas/review.schema.json",
   "title": "40-review/review.json",
-  "description": "内容自检汇总。契约 docs/00-contract.md 第 4.5 节。有任一 severity=high 或 scores.* < 6 时必须 revise。",
+  "description": "内容自检汇总。有任一 severity=high 或 scores.* < 6 时必须 revise。v2 增加 bible 锚点核对与双平台字段（可选）。",
   "type": "object",
   "required": ["verdict", "scores", "blocking", "issues", "regen_shots"],
   "properties": {
@@ -20,6 +20,21 @@
         "publish_ready": { "type": "number" }
       }
     },
+    "bible_anchors_checked": { "type": "boolean" },
+    "bible_check": {
+      "type": "object",
+      "properties": {
+        "characters_ok": { "type": "boolean" },
+        "scenes_ok": { "type": "boolean" },
+        "props_ok": { "type": "boolean" },
+        "style_ok": { "type": "boolean" },
+        "notes": { "type": "string" }
+      }
+    },
+    "platforms": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
     "blocking": {
       "type": "array",
       "items": { "type": "string" }
@@ -31,6 +46,7 @@
         "required": ["shot_id", "severity", "issue", "fix"],
         "properties": {
           "shot_id": { "type": "string" },
+          "segment_id": { "type": "string" },
           "severity": {
             "type": "string",
             "enum": ["high", "medium", "low"]
@@ -44,6 +60,12 @@
       "type": "array",
       "items": { "type": "string" }
     },
-    "reviewed_at": { "type": "string" }
+    "regen_segments": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "reviewed_at": { "type": "string" },
+    "review_round": { "type": "integer" },
+    "mode": { "type": "string" }
   }
 }

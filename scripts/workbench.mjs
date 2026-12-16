@@ -124,6 +124,15 @@ export function readJsonOrNull(abs) {
   }
 }
 
+/** 读文本：文件缺失返回 null（用于 .srt 等非 JSON 工件）。 */
+export function readTextOrNull(abs) {
+  try {
+    return fs.readFileSync(abs, 'utf8');
+  } catch {
+    return null;
+  }
+}
+
 /** 读 JSON 并区分「缺失 / 解析失败」，给需要精确报错的接口用。 */
 export function readJson(abs) {
   let text;
@@ -348,6 +357,12 @@ export function firstCommandLine(command) {
 
 const KEY_FILE_ORDER = [
   '50-publish/publish.json',
+  '50-publish/douyin.json',
+  '50-publish/hongguo.json',
+  '35-master/master.json',
+  '35-edit/edl.json',
+  '25-segments.json',
+  '15-bible/bible.json',
   '40-review/review.json',
   '30-assets/manifest.json',
   '20-shots.json',
@@ -454,6 +469,8 @@ export function buildRunSummary(entry, root) {
   const verdict = typeof verdictRaw === 'string' ? verdictRaw : null;
   const ok = typeof summary99.ok === 'boolean' ? summary99.ok : verdict === 'pass';
 
+  const segmentsDoc = readJsonOrNull(path.join(dir, '25-segments.json')) ?? {};
+  const bibleDoc = readJsonOrNull(path.join(dir, '15-bible/bible.json')) ?? {};
   const scenes = Array.isArray(merged.scenes) ? merged.scenes : [];
   const shotList = Array.isArray(merged.shots) ? merged.shots : [];
   const scenesCount = numberOrNull(merged.scene_count) ?? numberOrNull(Array.isArray(script.scenes) ? script.scenes.length : null);
@@ -480,6 +497,7 @@ export function buildRunSummary(entry, root) {
 
   return {
     id: entry.id,
+    pipeline_version: run.pipeline_version === '2.0' ? '2.0' : '1.0',
     run_id: typeof run.run_id === 'string' ? run.run_id : typeof brief.runId === 'string' ? brief.runId : entry.id,
     title: typeof brief.title === 'string' ? brief.title : typeof summary99.title === 'string' ? summary99.title : entry.id,
     source: entry.source,
@@ -507,6 +525,8 @@ export function buildRunSummary(entry, root) {
       issues_high: reviewExists ? issues.filter((issue) => issue?.severity === 'high').length : null,
       scenes: scenesCount,
       shots: shotsCount,
+      segments: numberOrNull(segmentsDoc.segment_count) ?? (Array.isArray(segmentsDoc.segments) ? segmentsDoc.segments.length : null),
+      bible_locked: typeof bibleDoc.status === 'string' ? bibleDoc.status === 'locked' : null,
       shots_failed: manifestExists && Array.isArray(manifest.shots) ? manifest.shots.filter((shot) => shot?.status === 'failed').length : null,
       regen_shots: reviewExists && Array.isArray(review.regen_shots) ? review.regen_shots.length : null,
     },
@@ -641,6 +661,30 @@ export function buildRunView(entry, context = {}) {
   const queue = loadQueue(dir);
   const proposals = loadProposals(dir);
   const summary = buildRunSummary(entry, context.root ?? path.dirname(dir));
+  const segmentsDir = path.join(dir, '25-segments');
+  const segmentFiles = [];
+  if (isDir(segmentsDir)) {
+    let names = [];
+    try {
+      names = fs.readdirSync(segmentsDir).filter((name) => /^seg-.+\.json$/i.test(name)).sort();
+    } catch {
+      names = [];
+    }
+    for (const name of names) {
+      const value = readJsonOrNull(path.join(segmentsDir, name));
+      if (value) segmentFiles.push({ file: `25-segments/${name}`, ...value });
+    }
+  }
+  const segmentsMerged = readJsonOrNull(path.join(dir, '25-segments.json'));
+  const bible = readJsonOrNull(path.join(dir, '15-bible/bible.json'));
+  const anchors = readTextOrNull(path.join(dir, '15-bible/anchors.md'));
+  const edl = readJsonOrNull(path.join(dir, '35-edit/edl.json'));
+  const subtitles = readTextOrNull(path.join(dir, '35-edit/subtitles.srt'));
+  const master = readJsonOrNull(path.join(dir, '35-master/master.json'));
+  const platformPublish = {
+    douyin: readJsonOrNull(path.join(dir, '50-publish/douyin.json')),
+    hongguo: readJsonOrNull(path.join(dir, '50-publish/hongguo.json')),
+  };
 
   return {
     ok: true,
@@ -672,6 +716,16 @@ export function buildRunView(entry, context = {}) {
       list: shots,
     },
     manifest: compactManifest(manifestRaw),
+    pipeline_version: run?.pipeline_version === '2.0' ? '2.0' : '1.0',
+    bible,
+    anchors,
+    segments: {
+      merged: segmentsMerged,
+      list: segmentFiles,
+    },
+    edit: { edl, subtitles_chars: typeof subtitles === 'string' ? subtitles.length : null, subtitles_excerpt: typeof subtitles === 'string' ? subtitles.slice(0, 400) : null },
+    master,
+    platform_publish: platformPublish,
     review,
     publish,
     workbench: {

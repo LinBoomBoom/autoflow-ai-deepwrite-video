@@ -1,0 +1,157 @@
+{
+  "scene_id": "S2",
+  "segment_id": "seg-S2",
+  "scene_notes": "场景 S2（便利店门口雨棚下，凌晨 3:04）：5 镜 / 20s，贵在「证据逐层加码」——雨棚空场 → 阿哲出店 → 一行进店脚印 → 门垫水印与空凳纸杯 → 立柱白花锈铁牌与干透旧伞。bible 不可破规则：地面永远只有「进店」那一行脚印，没有出来的第二行；客人本场不实拍入场；旧伞必须干透无水滴。首镜 ref2v 用 S2 场布板，段内 4 条 fl2v 逐镜承接尾帧。",
+  "shots": [
+    {
+      "shot_id": "S2-01",
+      "segment_id": "seg-S2",
+      "order": 1,
+      "duration_sec": 3,
+      "shot_size": "全景",
+      "camera": "固定机位轻微手持晃动，从门内向外，镜头略低",
+      "prompt_zh": "便利店门口雨棚下，雨帘垂落，积水反光，水泥地只有一行进店脚印（鞋尖朝里），立柱白花与锈铁牌，钉上干透旧伞；凌晨暴雨，冷白灯管的光从玻璃门内侧透出，被地面积水打成一片碎光，暗红霓虹在湿水泥上拉出一条反射；雨棚边缘水线成串砸进积水，画面内没有人物，9:16 竖构图，写实电影感，冷调低饱和，轻颗粒",
+      "prompt_en": "cinematic wide establishing shot outside a convenience store at 3 a.m., heavy rain curtain hanging in front of the glass door, puddled concrete reflecting cold white fluorescent light and a strip of dark red neon, one single line of wet footprints on the concrete pointing toward the door, a bunch of faded white flowers and a rusty plaque bound to the awning post, a dry dark umbrella hanging on a nail, no people in frame, splashing rain under the awning edge, 9:16 vertical, cold desaturated palette, light film grain, realistic handheld cinematography, shallow depth of field",
+      "negative_prompt": "换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 多余路人, 湿伞滴水, 鲜花鲜艳, 可读长段文字, 店面招牌文字",
+      "first_frame": {
+        "required": true,
+        "prompt": "首帧：雨棚下空场全景，雨帘占满画面右半，玻璃门内侧冷白灯管透出，积水把灯光与暗红霓虹打碎，画面内无人，地面只见一行进店脚印。"
+      },
+      "last_frame": {
+        "required": true,
+        "prompt": "尾帧：玻璃门被从内侧推开一条缝，门上挂的门铃挂件被带得歪向一侧，雨帘被门缝的气流压出一道弧线，冷白灯光从门缝切进雨里（供下一镜 fl2v 起帧）。"
+      },
+      "refs": {
+        "characters": [],
+        "scene": "S2",
+        "props": [],
+        "style_frame": "sf-01"
+      },
+      "dialogue": "",
+      "sfx": "暴雨砸雨棚布声、地面积水溅落、灯管低频嗡鸣",
+      "bgm_mood": "低频悬疑氛围，雨声铺底",
+      "model_hint": "cheap",
+      "est_cost_cny": 1.0
+    },
+    {
+      "shot_id": "S2-02",
+      "segment_id": "seg-S2",
+      "order": 2,
+      "duration_sec": 4,
+      "shot_size": "中景",
+      "camera": "手持跟拍，从门内向外随人推门，结尾迅速压低",
+      "prompt_zh": "阿哲：25 岁，黑色短发，深蓝长袖工装，袖口挽到小臂，左胸工牌（编号磨得发白），右手虎口一道旧烫疤；他左手拎一只黑色垃圾袋，用肩膀顶开玻璃门跨到雨棚下，门上的门铃挂件被带得晃了一下就停住；雨直接落在他身后半米，他肩头工装沾了雨点；便利店门口雨棚下，雨帘垂落，积水反光，水泥地只有一行进店脚印，立柱白花与锈铁牌，钉上干透旧伞；冷白灯管顶光，9:16 竖构图，写实电影感，冷调低饱和，手持微晃",
+      "prompt_en": "cinematic medium shot, 25-year-old male convenience store night clerk, short black hair, navy long-sleeve work uniform with cuffs rolled to the forearms, faded chest badge, old burn scar on his right hand, carrying a black garbage bag in his left hand, pushing the glass door open with his shoulder and stepping under the awning, the doorbell charm swinging once and stopping, rain falling half a meter behind him, raindrops on his uniform shoulder, rain curtain under the awning, puddled concrete reflecting cold white light, one single line of wet footprints, faded white flowers and rusty plaque on the post, dry dark umbrella on a nail, 9:16 vertical, cold desaturated tone, light film grain, handheld drift, shallow depth of field",
+      "negative_prompt": "换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 多余路人, 门内多余客人, 第二行出店脚印, 脚印朝外, 湿伞滴水",
+      "first_frame": {
+        "required": true,
+        "prompt": "首帧：门缝被推开的同一位置，门铃挂件歪在门框上，雨帘被门缝气流压成弧线，阿哲的深蓝工装肩头与半侧身刚进入画面右侧。"
+      },
+      "last_frame": {
+        "required": true,
+        "prompt": "尾帧：镜头迅速压低，阿哲的身体从画面右侧出画，只剩他放下的黑色垃圾袋底部、他鞋边一圈湿水印与水泥地上那一行进店脚印（供下一镜 fl2v 起帧）。"
+      },
+      "refs": {
+        "characters": ["azhe"],
+        "scene": "S2",
+        "props": [],
+        "style_frame": "sf-01"
+      },
+      "dialogue": "",
+      "sfx": "门铃响一声后哑掉、塑料袋摩擦、雨声压过门铃",
+      "bgm_mood": "低频悬疑氛围，雨声铺底",
+      "model_hint": "primary",
+      "est_cost_cny": 2.5
+    },
+    {
+      "shot_id": "S2-03",
+      "segment_id": "seg-S2",
+      "order": 3,
+      "duration_sec": 4,
+      "shot_size": "特写",
+      "camera": "俯拍手持，沿脚印缓慢横移",
+      "prompt_zh": "俯拍特写：水泥地上只有一行从雨里进店的脚印，鞋尖朝里，没有出来的第二行；画面左下角是刚放下的黑色垃圾袋袋底，旁边一圈湿鞋水印，鞋印纹路清楚；积水把冷白灯管的光打碎在脚印边缘；便利店门口雨棚下，雨帘垂落，积水反光，水泥地只有一行进店脚印，立柱白花与锈铁牌，钉上干透旧伞（背景虚化）；画面内没有人物，9:16 竖构图，写实电影感，冷调低饱和，浅景深",
+      "prompt_en": "cinematic top-down close-up insert, wet concrete outside a convenience store in heavy rain, a single line of footprints walking into the store with toes pointing inward, no second line coming out, black garbage bag resting at the lower left corner, one ring of wet shoe water mark beside it, crisp tread pattern, cold white fluorescent light broken into fragments across the puddled footprints, rain curtain and faded white flowers with rusty plaque blurred in the background, no people in frame, 9:16 vertical, cold desaturated tone, light film grain, shallow depth of field",
+      "negative_prompt": "换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 多余路人, 第二行出店脚印, 脚印朝外, 湿伞滴水, 干净无水地面",
+      "first_frame": {
+        "required": true,
+        "prompt": "首帧：俯拍水泥地，黑色垃圾袋袋底占画面左下角，一行进店脚印从画面下缘沿水泥地延伸到玻璃门前。"
+      },
+      "last_frame": {
+        "required": true,
+        "prompt": "尾帧：镜头沿脚印推到尽头，脚印正对玻璃门内侧的门垫，门垫边缘那圈水印在冷白灯下亮起来（供下一镜 fl2v 起帧）。"
+      },
+      "refs": {
+        "characters": [],
+        "scene": "S2",
+        "props": [],
+        "style_frame": "sf-01"
+      },
+      "dialogue": "",
+      "sfx": "雨声、鞋底碾过积水的细响、远处车流",
+      "bgm_mood": "低频悬疑氛围，弦乐单音渐入",
+      "model_hint": "cheap",
+      "est_cost_cny": 1.0
+    },
+    {
+      "shot_id": "S2-04",
+      "segment_id": "seg-S2",
+      "order": 4,
+      "duration_sec": 4,
+      "shot_size": "近景",
+      "camera": "手持低位侧拍，跟随蹲下动作后缓缓贴近玻璃",
+      "prompt_zh": "阿哲：25 岁，黑色短发，深蓝长袖工装，袖口挽到小臂，左胸工牌（编号磨得发白），右手虎口一道旧烫疤；他蹲在玻璃门前，右手手掌整片贴在带水痕的玻璃上，指尖正对着玻璃门内侧门垫边缘那一圈水印；他侧脸贴近玻璃往里看，玻璃上的雨痕把他的轮廓切碎；玻璃内侧高脚凳空着，凳面上一只白色关东煮纸杯，勺柄没拆，杯口还在往上冒白汽；他左手垂在身侧，握一部黑色旧手机，机身背面朝镜头，屏幕不朝观众；便利店门口雨棚下，雨帘垂落，积水反光，水泥地只有一行进店脚印，立柱白花与锈铁牌，钉上干透旧伞；冷白灯管顶光，9:16 竖构图，写实电影感，冷调低饱和，浅景深",
+      "prompt_en": "cinematic close shot, 25-year-old male convenience store clerk, short black hair, navy long-sleeve work uniform with cuffs rolled to the forearms, faded chest badge, old burn scar on his right hand, crouching in front of the rain-streaked glass door, right palm pressed flat against the glass, fingertips aligned with the ring-shaped water mark on the mat just inside, cheek close to the glass, rain streaks breaking up his silhouette, inside the glass an empty high stool with a white paper cup of oden, spoon still sealed, steam rising from the cup, his left hand holding an old black phone with its back facing the camera and screen hidden, rain curtain under the awning, puddled concrete, faded white flowers and rusty plaque on the post, 9:16 vertical, cold desaturated tone, light film grain, shallow depth of field",
+      "negative_prompt": "换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 亮屏正面, 手机品牌 LOGO, 杯身文字, 勺柄被拆开, 杯内萝卜被咬过, 凳上坐着人, 湿伞滴水",
+      "first_frame": {
+        "required": true,
+        "prompt": "首帧：近景，阿哲蹲在带水痕的玻璃门前，右手手掌刚贴上玻璃，玻璃内侧门垫边缘那圈水印与画面下缘他自己的湿鞋边对齐。"
+      },
+      "last_frame": {
+        "required": true,
+        "prompt": "尾帧：阿哲侧脸贴得更近，玻璃雨痕打碎轮廓，画面空隙里露出店内空着的高脚凳与凳面那只还在冒白汽的纸杯（供下一镜 fl2v 起帧）。"
+      },
+      "refs": {
+        "characters": ["azhe"],
+        "scene": "S2",
+        "props": ["paper_cup", "phone"],
+        "style_frame": "sf-02"
+      },
+      "dialogue": "师傅？",
+      "sfx": "雨声、掌根在湿玻璃上蹭出的涩响、店内低哑的灯管嗡鸣",
+      "bgm_mood": "低频悬疑氛围，弦乐悬停",
+      "model_hint": "primary",
+      "est_cost_cny": 2.5
+    },
+    {
+      "shot_id": "S2-05",
+      "segment_id": "seg-S2",
+      "order": 5,
+      "duration_sec": 5,
+      "shot_size": "特写",
+      "camera": "手持轻微后撤，撞柱后急停，镜头下压仰角带出立柱细节",
+      "prompt_zh": "特写：阿哲：25 岁，黑色短发，深蓝长袖工装，袖口挽到小臂，左胸工牌（编号磨得发白），右手虎口一道旧烫疤——本镜只有他撞上立柱的后肩与上臂入画；他后背撞上便利店门口雨棚的立柱，立柱上绑着一束褪色的白花，旁边一块锈迹铁牌，铁牌表面是浅浮雕的年月刻字（只依稀可辨，不成句）；钉子上挂着一把深色旧伞，伞面干透，没有一滴水，伞柄缠绳系着一块褪色的便利店旧工牌；背景是垂直的雨帘与被灯光打碎的积水反光；冷白灯管顶光，9:16 竖构图，写实电影感，冷调低饱和，轻颗粒",
+      "prompt_en": "cinematic close-up, a man's shoulder and upper arm in a navy long-sleeve work uniform with rolled cuffs backing into the awning post outside a convenience store, the post bound with a bunch of faded white flowers, next to it a rusted iron plaque with shallow engraved date characters, barely legible, a dark old umbrella hanging on a nail, completely dry with no water drops, a faded store badge tied to the umbrella handle, vertical rain curtain and broken puddle reflections in the background, cold white fluorescent top light, 9:16 vertical, cold desaturated tone, light film grain, shallow depth of field, handheld urgency",
+      "negative_prompt": "换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 湿伞滴水, 亮色雨伞, 伞面张开, 鲜花鲜艳, 可读长段文字, 中文标牌, 两块编号不同, 全新工牌",
+      "first_frame": {
+        "required": true,
+        "prompt": "首帧：阿哲后背撞上立柱的瞬间，他的深蓝工装后肩占画面左半，雨棚立柱与那束白花刚进画面右缘。"
+      },
+      "last_frame": {
+        "required": false,
+        "prompt": "尾帧（本片段末镜，仅作落点参考，不需出图）：镜头压到立柱细节，褪色白花、锈铁牌、干透的旧伞与伞柄系着的旧工牌同时入画，雨帘在画面右侧虚化。"
+      },
+      "refs": {
+        "characters": ["azhe"],
+        "scene": "S2",
+        "props": ["rust_plaque", "dry_umbrella", "old_badge"],
+        "style_frame": "sf-03"
+      },
+      "dialogue": "人呢。",
+      "sfx": "雨声、后背撞立柱的一声闷响、铁牌被震得轻碰、伞骨轻晃",
+      "bgm_mood": "低频悬疑氛围，弦乐长音推到顶后收",
+      "model_hint": "primary",
+      "est_cost_cny": 2.5
+    }
+  ]
+}

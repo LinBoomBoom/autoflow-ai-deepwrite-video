@@ -2,11 +2,15 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "pipeline/schemas/run.schema.json",
   "title": "run.json",
-  "description": "运行状态机。契约 docs/00-contract.md 第 4.7 节。阶段 id 固定：G0_brief, S1_script, S2_storyboard, S3_assets, S4_review, S5_publish。",
+  "description": "运行状态机。v1：6 阶段 / G0..G5；v2：8 阶段 / G1..G7。pipeline_version 缺省按 v1 处理。",
   "type": "object",
-  "required": ["run_id", "mode", "dry_run", "stages", "budget", "gate"],
+  "required": ["run_id", "mode", "dry_run", "stages", "budget"],
   "properties": {
     "run_id": { "type": "string" },
+    "pipeline_version": {
+      "type": "string",
+      "enum": ["1.0", "2.0"]
+    },
     "mode": {
       "type": "string",
       "enum": ["workflow", "team"]
@@ -28,7 +32,13 @@
               "S2_storyboard",
               "S3_assets",
               "S4_review",
-              "S5_publish"
+              "S5_publish",
+              "S2_bible",
+              "S3_storyboard",
+              "S4_assets",
+              "S5_assembly",
+              "S6_review",
+              "S7_publish"
             ]
           },
           "status": {
@@ -50,16 +60,30 @@
         "est_cny": { "type": "number" }
       }
     },
+    "checkstops": {
+      "type": "object",
+      "properties": {
+        "CS1_script": { "type": "string" },
+        "CS2_bible": { "type": "string" },
+        "CS3_master": { "type": "string" },
+        "CS4_publish": { "type": "string" }
+      }
+    },
     "gate": {
       "type": "object",
-      "required": ["G4_review"],
       "properties": {
         "G0_brief": { "type": "string" },
         "G1_script": { "type": "string" },
         "G2_storyboard": { "type": "string" },
+        "G2_bible": { "type": "string" },
+        "G3_storyboard": { "type": "string" },
         "G3_assets": { "type": "string" },
+        "G4_assets": { "type": "string" },
         "G4_review": { "type": "string" },
-        "G5_publish": { "type": "string" }
+        "G5_assembly": { "type": "string" },
+        "G5_publish": { "type": "string" },
+        "G6_review": { "type": "string" },
+        "G7_publish": { "type": "string" }
       }
     }
   }

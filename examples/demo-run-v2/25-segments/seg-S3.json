@@ -1,0 +1,72 @@
+{
+  "segment_id": "seg-S3",
+  "scene_id": "S3",
+  "shots": [
+    "S3-01",
+    "S3-02",
+    "S3-03",
+    "S3-04",
+    "S3-05"
+  ],
+  "duration": 18,
+  "chain": {
+    "first_frame": {
+      "shot_id": "S3-01",
+      "mode": "ref2v",
+      "refs": [
+        "15-bible/characters/azhe/three_quarter.png",
+        "15-bible/characters/azhe/front.png",
+        "15-bible/scenes/S3/plate.png",
+        "15-bible/props/dry_umbrella/ref.png",
+        "15-bible/props/old_badge/ref.png"
+      ]
+    },
+    "last_frame": {
+      "shot_id": "S3-05"
+    },
+    "links": [
+      {
+        "from": "S3-01",
+        "to": "S3-02",
+        "mode": "fl2v"
+      },
+      {
+        "from": "S3-02",
+        "to": "S3-03",
+        "mode": "fl2v"
+      },
+      {
+        "from": "S3-03",
+        "to": "S3-04",
+        "mode": "fl2v"
+      },
+      {
+        "from": "S3-04",
+        "to": "S3-05",
+        "mode": "fl2v"
+      }
+    ]
+  },
+  "refs": {
+    "characters": [
+      "azhe",
+      "guest"
+    ],
+    "scene": "S3",
+    "props": [
+      "paper_cup",
+      "old_badge",
+      "phone",
+      "coins",
+      "dry_umbrella",
+      "radish"
+    ],
+    "style_frames": [
+      "sf-01",
+      "sf-02",
+      "sf-03"
+    ]
+  },
+  "est_cost": 11,
+  "chain_ok": true
+}

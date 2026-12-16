@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pipeline/schemas/master.schema.json",
+  "title": "35-master/master.json",
+  "description": "母版规格：一份成片，两套平台导出规格（抖音/红果）。",
+  "type": "object",
+  "required": ["resolution", "aspect", "duration", "audio", "platforms"],
+  "properties": {
+    "resolution": { "type": "string" },
+    "aspect": { "type": "string" },
+    "duration": { "type": "number" },
+    "fps": { "type": "integer" },
+    "audio": {
+      "type": "object",
+      "required": ["loudness"],
+      "properties": {
+        "loudness": { "type": "string" },
+        "bgm": { "type": "string" }
+      }
+    },
+    "platforms": {
+      "type": "object",
+      "required": ["douyin", "hongguo"],
+      "properties": {
+        "douyin": {
+          "type": "object",
+          "required": ["resolution", "aspect", "duration", "container"],
+          "properties": {
+            "resolution": { "type": "string" },
+            "aspect": { "type": "string" },
+            "duration": { "type": "number" },
+            "container": { "type": "string" },
+            "fps": { "type": "integer" },
+            "bitrate": { "type": "string" }
+          }
+        },
+        "hongguo": {
+          "type": "object",
+          "required": ["resolution", "aspect", "duration", "container"],
+          "properties": {
+            "resolution": { "type": "string" },
+            "aspect": { "type": "string" },
+            "duration": { "type": "number" },
+            "container": { "type": "string" },
+            "fps": { "type": "integer" },
+            "bitrate": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

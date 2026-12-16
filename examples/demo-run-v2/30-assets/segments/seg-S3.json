@@ -1,0 +1,199 @@
+{
+  "segment_id": "seg-S3",
+  "scene_id": "S3",
+  "run_id": "20261216-1700-night-store-v2",
+  "dry_run": true,
+  "shots": [
+    "S3-01",
+    "S3-02",
+    "S3-03",
+    "S3-04",
+    "S3-05"
+  ],
+  "shot_count": 5,
+  "duration": 18,
+  "duration_sec": 18,
+  "status": "mock",
+  "chain_ok": true,
+  "chain_ok_basis": "段内 4 对相邻镜逐字比较：前镜 last_frame_ref === 后镜 first_frame_ref，且每镜 status ∈ {ok,mock}；逐对结果见 chain_links",
+  "chain_links": [
+    {
+      "from": "S3-01",
+      "to": "S3-02",
+      "prev_last_frame_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S3-01-last.png",
+      "cur_first_frame_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S3-01-last.png",
+      "linked": true
+    },
+    {
+      "from": "S3-02",
+      "to": "S3-03",
+      "prev_last_frame_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S3-02-last.png",
+      "cur_first_frame_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S3-02-last.png",
+      "linked": true
+    },
+    {
+      "from": "S3-03",
+      "to": "S3-04",
+      "prev_last_frame_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S3-03-last.png",
+      "cur_first_frame_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S3-03-last.png",
+      "linked": true
+    },
+    {
+      "from": "S3-04",
+      "to": "S3-05",
+      "prev_last_frame_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S3-04-last.png",
+      "cur_first_frame_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S3-04-last.png",
+      "linked": true
+    }
+  ],
+  "mode_chain": [
+    {
+      "shot_id": "S3-01",
+      "mode": "ref2v",
+      "input_ref": "15-bible/characters/azhe/three_quarter.png",
+      "input_refs": [
+        "15-bible/characters/azhe/three_quarter.png",
+        "15-bible/characters/azhe/front.png",
+        "15-bible/scenes/S3/plate.png",
+        "15-bible/props/dry_umbrella/ref.png",
+        "15-bible/props/old_badge/ref.png"
+      ],
+      "model": "MiniMax-H3",
+      "resolution": "768P"
+    },
+    {
+      "shot_id": "S3-02",
+      "mode": "fl2v",
+      "input_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S3-01-last.png",
+      "input_refs": [
+        "runs/20261216-1700-night-store-v2/30-assets/frames/S3-01-last.png"
+      ],
+      "model": "wan2.2-kf2v-flash",
+      "resolution": "720P"
+    },
+    {
+      "shot_id": "S3-03",
+      "mode": "fl2v",
+      "input_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S3-02-last.png",
+      "input_refs": [
+        "runs/20261216-1700-night-store-v2/30-assets/frames/S3-02-last.png"
+      ],
+      "model": "MiniMax-H3",
+      "resolution": "768P"
+    },
+    {
+      "shot_id": "S3-04",
+      "mode": "fl2v",
+      "input_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S3-03-last.png",
+      "input_refs": [
+        "runs/20261216-1700-night-store-v2/30-assets/frames/S3-03-last.png"
+      ],
+      "model": "MiniMax-H3",
+      "resolution": "768P"
+    },
+    {
+      "shot_id": "S3-05",
+      "mode": "fl2v",
+      "input_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S3-04-last.png",
+      "input_refs": [
+        "runs/20261216-1700-night-store-v2/30-assets/frames/S3-04-last.png"
+      ],
+      "model": "MiniMax-H3",
+      "resolution": "768P"
+    }
+  ],
+  "first_frame_ref": "15-bible/characters/azhe/three_quarter.png",
+  "first_frame_refs": [
+    "15-bible/characters/azhe/three_quarter.png",
+    "15-bible/characters/azhe/front.png",
+    "15-bible/scenes/S3/plate.png",
+    "15-bible/props/dry_umbrella/ref.png",
+    "15-bible/props/old_badge/ref.png"
+  ],
+  "last_frame_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S3-05-last.png",
+  "last_frame_ref_optional": true,
+  "cost": 0,
+  "cost_cny": 0,
+  "est_cost_cny": 11,
+  "est_cost_breakdown": [
+    "S3-01: ceil(4/5)=1×¥2.5=¥2.5",
+    "S3-02: ceil(3/5)=1×¥1=¥1",
+    "S3-03: ceil(4/5)=1×¥2.5=¥2.5",
+    "S3-04: ceil(4/5)=1×¥2.5=¥2.5",
+    "S3-05: ceil(3/5)=1×¥2.5=¥2.5"
+  ],
+  "attempts": 1,
+  "rework_round": 2,
+  "model_mix": {
+    "primary": 4,
+    "cheap": 1
+  },
+  "generated_at": "2026-12-16T17:26:00+08:00",
+  "written_by": "asset-director",
+  "segment_record_source": "25-segments/seg-S3.json（5 镜 / 18s / est ¥11）",
+  "error": null,
+  "review_round": 1,
+  "review_verdict": "revise",
+  "review_regen": {
+    "regen_shots": [
+      "S3-05"
+    ],
+    "regen_segments": [
+      "seg-S3"
+    ]
+  },
+  "upstream_pending": [
+    {
+      "owner": "storyboard",
+      "file": "20-shots/scene-S3.json",
+      "shot_id": "S3-05",
+      "severity": "high",
+      "issue": "道具数量与「唯一一串」互斥（两杯/两串 vs anchors.props.radish）",
+      "blocks_gate": "G6（B1/B7）",
+      "action": "按 40-review 方案 A 锁死两杯关系后再整链重跑本段"
+    },
+    {
+      "owner": "storyboard",
+      "file": "20-shots/scene-S3.json",
+      "shot_id": "S3-02",
+      "severity": "medium",
+      "issue": "S3-01 尾帧抽屉特写 → S3-02 首帧空凳跨空间，fl2v 起帧不成立"
+    },
+    {
+      "owner": "storyboard",
+      "file": "20-shots/scene-S3.json",
+      "shot_id": "S3-05",
+      "severity": "medium",
+      "issue": "S3-04 尾帧窗边 → S3-05 首帧锅前换区，起帧无依据"
+    },
+    {
+      "owner": "storyboard",
+      "file": "20-shots/scene-S3.json",
+      "shot_id": "S3-03",
+      "severity": "medium",
+      "issue": "合影同款工装 vs 深灰旧夹克自相矛盾"
+    },
+    {
+      "owner": "storyboard",
+      "file": "20-shots/scene-S3.json",
+      "shot_id": "S3-01",
+      "severity": "low",
+      "issue": "取遗物动机缺半步（未先看铁牌日期）"
+    },
+    {
+      "owner": "editor/screenwriter",
+      "file": "35-edit/subtitles.srt",
+      "shot_id": "S3-05",
+      "severity": "medium",
+      "issue": "3 句台词塞 3s，语速超限、落点无留白"
+    },
+    {
+      "owner": "asset-sum",
+      "file": "30-assets/manifest.json",
+      "shot_id": "S3-01..S3-05",
+      "severity": "medium",
+      "issue": "manifest 逐镜 dry_run:false 与顶层 dry_run:true 相反（40-review 已记）；本分片 5 镜自写 dry_run:true，汇总时须覆盖"
+    }
+  ],
+  "notes": "第 2 次尝试（rework_round=2，40-review round1 判定 revise、regen_segments=[seg-S3]）。dry_run=true：5 镜全部 status=mock、cost_cny=0、est_cost_cny 为真实模式估算 ¥11.00；未调用任何付费 API，30-assets/ 下不存在 S3-*.mp4 与 frames/S3-*-last.png（本分片只落盘 5 个 shot-*.json + 本片段记录，未写 manifest/commands.md，那是 asset-sum 的写作用域）。链：S3-01 ref2v（5 张 bible 参考图）→ S3-02 / S3-03 / S3-04 / S3-05 逐镜 fl2v 接上一镜尾帧；4 对相邻镜逐字比对 4/4 命中，chain_ok=true。S3-05 的 last_frame.required=false（片段间 cut），last_frame_ref 仅作落点抽检。第 2 次尝试相对第 1 次的修正（均在 30-assets 写作用域内）：①resolution 统一 768P/720P、与 --resolution 及 registry 档位一致（40-review「分辨率口径不一致」）；②每镜回填 input_refs（40-review「链证据不完整」）；③末镜加 last_frame_ref_optional=true（40-review「末镜依据不一致」）；④提示词前缀统一为 seg-S1 的【bible-v1 锚点串·全片逐字锁定】中文四段模板（40-review「跨段前缀不统一」）；⑤S3-01 追加硬币图样合规负向 4 项（40-review「硬币未排除人民币图样」）；⑥command 补出片/抽帧失败即 throw 的硬校验，不再只给裸命令。不可粉饰的限制：40-review 的 high（S3-05 道具数量）与 3 条 medium 起帧/服装矛盾全部落在 20-shots/scene-S3.json，按 roles/asset-director.md §9.5「不改提示词、发现不可拍报 producer 打回 storyboard」，本分片未擅改分镜 prompt_en（prompt_used 与分镜逐字同义），已在 review_issues/upstream_pending 如实登记——因此本段结构链已落实（chain_ok=true），但真实模式出片须等 storyboard 改完 S3-05 等提示词后从断点整链重跑，不能拿本次 mock 记录当「已通过」。成本：真实预估 ¥11.00（primary 4 镜 × ¥2.50 + cheap 1 镜 × ¥1.00，按 ceil(dur/5) 计费单元），占 cap ¥60 的 18.3%，远低于熔断线 ¥48；与 25-segments/seg-S3.json 的 est_cost ¥11 对齐。已知不确定性（不粉饰）：registry 声明 primary/cheap 的技能内部 CLI/HTTP 端点「未公开」，命令按 skillhub run 包装给出；真实接入前须先跑 `npx --yes skillhub@latest run beatra-ai-video-studio --help` 核对参数名（--ref / --first-frame / --negative-prompt / --resolution 768P），参数名不符时按同一模型/分辨率/时长/提示词/输出路径改写。"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "radish",
+  "name": "竹签白萝卜",
+  "desc": "全片唯一一串白萝卜，竹签串起浮在关东煮汤面；S1 卖出、S2 留在杯里、S3 重煮一串，是「同一单」的物证",
+  "refs": [
+    "15-bible/props/radish/ref.png"
+  ],
+  "prompt": "特写：竹签串着的一串白萝卜，浮在关东煮汤面上，汤色微黄透亮、表面油光与白汽，冷白灯管顶光，写实电影感，冷调低饱和",
+  "negative": "多串萝卜, 串错物料, 塑料感, 卡通, 文字水印, LOGO 水印, 换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 画面撕裂",
+  "anchor": "唯一一串白萝卜，竹签串起，浮在关东煮汤面，表皮微透、汤面泛油光",
+  "status": "mock",
+  "est_cost_cny": 0.3,
+  "command": "node \"$IMAGE_CLI\" gen --model \"$IMAGE_MODEL\" --prompt \"特写：竹签串着的一串白萝卜，浮在关东煮汤面上，汤色微黄透亮、表面油光与白汽，冷白灯管顶光，写实电影感，冷调低饱和\" --negative \"多串萝卜, 串错物料, 塑料感, 卡通, 文字水印, LOGO 水印, 换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 画面撕裂\" --aspect 1:1 --size 1024x1024 --out \"runs/20261216-1700-night-store-v2/15-bible/props/radish/ref.png\"",
+  "note": "dry_run=true：未调用任何生图 API、未生成 png，refs 为将来约定路径（status=mock，实际成本 ¥0，est_cost_cny 按 ¥0.3/张估算，单价未注册）。refs 路径沿用已锁定 bible（bible-v1）props[radish].refs 与 anchors.md 的 ref.png，以免与锁定版本不一致；模板中的 <id>/ref-01.png 命名在本 run 不采用。关键一致性：单一竹签、单串萝卜、不可出现第二串；表皮微透、汤面泛油光与白汽；冷白灯管顶光、冷调低饱和，与全片 palette/lens/light 口径一致（85mm 证据特写质感）。"
+}

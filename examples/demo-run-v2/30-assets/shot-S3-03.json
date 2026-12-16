@@ -1,0 +1,47 @@
+{
+  "shot_id": "S3-03",
+  "segment_id": "seg-S3",
+  "scene_id": "S3",
+  "order": 3,
+  "status": "mock",
+  "mode": "fl2v",
+  "model": "MiniMax-H3",
+  "model_slot": "primary",
+  "model_source": "@beatra-ai/beatra-ai-video-studio@1.4.0（registry.skills-registry.primary）",
+  "resolution": "768P",
+  "duration_sec": 4,
+  "attempts": 1,
+  "rework_round": 2,
+  "cost_cny": 0,
+  "est_cost_cny": 2.5,
+  "unit_price_cny_per_5s": 2.5,
+  "billing_units": 1,
+  "dry_run": true,
+  "input_refs": [
+    "runs/20261216-1700-night-store-v2/30-assets/frames/S3-02-last.png"
+  ],
+  "first_frame_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S3-02-last.png",
+  "last_frame_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S3-03-last.png",
+  "last_frame_ref_optional": false,
+  "output_path": "runs/20261216-1700-night-store-v2/30-assets/S3-03.mp4",
+  "prompt_used": "【bible-v1 锚点串·全片逐字锁定·locked_at 2026-12-16T09:01:06Z】人物锚：阿哲：25 岁，黑色短发，深蓝长袖工装，袖口挽到小臂，左胸工牌（编号磨得发白），右手虎口一道旧烫疤；客人：约 50 岁，灰白短发，深灰旧夹克，右肩磨白，右肩旧背包，肩头袖口鞋面永远全干；场景锚（S3）：便利店窗边高脚凳与收银台一角，冷白灯管，窗外雨夜霓虹映在玻璃上，凳面纸杯冒白汽，收银抽屉旧硬币；道具锚：黑色旧手机屏幕朝下倒扣在柜台角，S3 翻面后屏保是三年前雨棚下的合影；褪色便利店旧工牌，塑料壳发黄、字迹磨白，编号与阿哲左胸工牌完全相同；风格锚：冷调悬疑 / 冷静克制：冷白灯管、雨夜霓虹、写实电影感、手持微晃（风格帧 sf-03 = 布光帧 light；冷白灯管顶光为主光，雨夜霓虹（青蓝 + 暗红）与积水/玻璃反光作副光，人物面部低对比、边缘冷反光；35mm 环境主镜 / 50mm 中近景 / 85mm 证据特写，全片手持微晃、浅景深；轻颗粒（约 400 ISO 感），高光轻微晕开，冷调低饱和，无暖色滤镜）；统一负向锚：换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂。 cinematic extreme close-up, black old phone flipped screen-up on the convenience store counter, scuffed body and chipped bezel, screen showing a three-year-old photo (a photo inside the phone screen, not a live person): two people in the same navy long-sleeve work jacket with identical chest badge standing side by side under the store awning, the young man on the left 25 years old with short black hair and rolled-up cuffs, the man on the right about 50 years old with grey-white short hair and a grey worn-shoulder old jacket, hard edge highlight from cold white top light on the screen glass, rainy neon reflection on the phone edge, shallow depth of field, 9:16 vertical",
+  "negative_prompt": "换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 凳面有人, 玻璃倒影多余人物, 手机屏幕过曝, 手机品牌标识, 可读长段文字, 亮屏正面反而无照片",
+  "command": "# 溯源：registry primary = @beatra-ai/beatra-ai-video-studio@1.4.0（底层 MiniMax-H3，草稿 768P ¥2.5/5s）；技能内部 CLI/HTTP 端点未公开，出片走同底座 CLI 包装，密钥一律环境变量占位。\n# 路径基准：bible 参考图写作 15-bible/... 是「run 根相对」，命令里按 C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/ 前缀解析；输出与尾帧写作 runs/20261216-1700-night-store-v2/30-assets/... 是「项目根相对」，命令里按绝对路径解析。\n# 段内第 3 镜：mode=fl2v，--first-frame 逐字等于上一镜 last_frame_ref（runs/20261216-1700-night-store-v2/30-assets/frames/S3-02-last.png）；本镜尾帧抽到 runs/20261216-1700-night-store-v2/30-assets/frames/S3-03-last.png，即 S3-04 的 --first-frame。\n# 时长 4s（计费按契约 ceil(4/5)=1 × 5s 单元 × ¥2.5 = ¥2.50 估算；若通道无 4s 原生档、请求被抬到 6s，实际账单以厂商档位为准，末尾 ffmpeg 裁齐到 4s）。\n# dry_run=true 现状：以下命令一条未执行；S3-03.mp4 与 runs/20261216-1700-night-store-v2/30-assets/frames/S3-03-last.png 均不存在（status=mock，非造假）。\nif (-not $env:MINIMAX_API_KEY) { throw 'missing env MINIMAX_API_KEY（真实模式必需；dry_run=true 不执行本命令）' }\n$out = \"C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/30-assets/S3-03.mp4\"\n$frame = \"C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/30-assets/frames/S3-03-last.png\"\n$first = \"C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/30-assets/frames/S3-02-last.png\"\nnpx --yes skillhub@latest run beatra-ai-video-studio --mode first_last_frame --model \"MiniMax-H3\" --resolution 768P --aspect-ratio 9:16 --duration 4 --first-frame $first --prompt \"【bible-v1 锚点串·全片逐字锁定·locked_at 2026-12-16T09:01:06Z】人物锚：阿哲：25 岁，黑色短发，深蓝长袖工装，袖口挽到小臂，左胸工牌（编号磨得发白），右手虎口一道旧烫疤；客人：约 50 岁，灰白短发，深灰旧夹克，右肩磨白，右肩旧背包，肩头袖口鞋面永远全干；场景锚（S3）：便利店窗边高脚凳与收银台一角，冷白灯管，窗外雨夜霓虹映在玻璃上，凳面纸杯冒白汽，收银抽屉旧硬币；道具锚：黑色旧手机屏幕朝下倒扣在柜台角，S3 翻面后屏保是三年前雨棚下的合影；褪色便利店旧工牌，塑料壳发黄、字迹磨白，编号与阿哲左胸工牌完全相同；风格锚：冷调悬疑 / 冷静克制：冷白灯管、雨夜霓虹、写实电影感、手持微晃（风格帧 sf-03 = 布光帧 light；冷白灯管顶光为主光，雨夜霓虹（青蓝 + 暗红）与积水/玻璃反光作副光，人物面部低对比、边缘冷反光；35mm 环境主镜 / 50mm 中近景 / 85mm 证据特写，全片手持微晃、浅景深；轻颗粒（约 400 ISO 感），高光轻微晕开，冷调低饱和，无暖色滤镜）；统一负向锚：换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂。 cinematic extreme close-up, black old phone flipped screen-up on the convenience store counter, scuffed body and chipped bezel, screen showing a three-year-old photo (a photo inside the phone screen, not a live person): two people in the same navy long-sleeve work jacket with identical chest badge standing side by side under the store awning, the young man on the left 25 years old with short black hair and rolled-up cuffs, the man on the right about 50 years old with grey-white short hair and a grey worn-shoulder old jacket, hard edge highlight from cold white top light on the screen glass, rainy neon reflection on the phone edge, shallow depth of field, 9:16 vertical\" --negative-prompt \"换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 凳面有人, 玻璃倒影多余人物, 手机屏幕过曝, 手机品牌标识, 可读长段文字, 亮屏正面反而无照片\" --output $out\nif (-not (Test-Path $out) -or (Get-Item $out).Length -le 0) { throw 'output missing or 0 bytes' }\nffmpeg -y -i $out -t 4 -c copy \"$($out).trim.mp4\"\nMove-Item -Force \"$($out).trim.mp4\" $out\nffmpeg -y -sseof -0.15 -i $out -frames:v 1 -update 1 $frame\nif (-not (Test-Path $frame)) { throw 'last frame missing' }",
+  "review_issues": [
+    {
+      "severity": "medium",
+      "owner": "storyboard",
+      "status": "pending_upstream",
+      "issue": "合影服装自相矛盾：同句既写「同款深蓝工装+同款工牌」又给右侧「深灰旧夹克」",
+      "fix": "锁死「合影内两人均穿同款深蓝长袖工装、左胸同款工牌；右侧灰白短发者即客人、工装右肩磨白」，删掉并存的灰夹克当场描述"
+    },
+    {
+      "severity": "low",
+      "owner": "storyboard",
+      "status": "pending_upstream",
+      "issue": "合影写死「阿哲·25岁」与三年前时间线冲突",
+      "fix": "改为「年轻两三岁的阿哲（同款工装/工牌特征锚）」"
+    }
+  ],
+  "notes": "段内第 3 镜 fl2v（第 2 次尝试，rework_round=2）：--first-frame 逐字等于 S3-02 的 last_frame_ref（runs/20261216-1700-night-store-v2/30-assets/frames/S3-02-last.png），本镜尾帧抽到 runs/20261216-1700-night-store-v2/30-assets/frames/S3-03-last.png 后即 S3-04 的 --first-frame；段内串行、不许并发（尾帧是下一镜的唯一输入）。resolution 统一 768P、input_refs 已回填；model=MiniMax-H3（registry primary）。该镜遗留的提示词层问题见 review_issues。"
+}

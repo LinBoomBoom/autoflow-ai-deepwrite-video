@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pipeline/schemas/edl.schema.json",
+  "title": "35-edit/edl.json",
+  "description": "时间线（剪辑决策表）：按片段顺序铺镜头，含 in/out 与转场。v2 契约见 docs/05-v2-pipeline-spec.md §3。",
+  "type": "object",
+  "required": ["fps", "resolution", "timeline", "total_duration"],
+  "properties": {
+    "fps": { "type": "integer" },
+    "resolution": { "type": "string" },
+    "aspect": { "type": "string" },
+    "total_duration": { "type": "number" },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["segment_id", "shots", "in", "out", "transition"],
+        "properties": {
+          "segment_id": { "type": "string" },
+          "shots": { "type": "array", "items": { "type": "string" } },
+          "in": { "type": "number" },
+          "out": { "type": "number" },
+          "transition": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,222 @@
+{
+  "run_id": "20261216-1700-night-store-v2",
+  "pipeline_version": "2.0",
+  "segment_count": 3,
+  "shot_count": 15,
+  "total_duration_sec": 60,
+  "total_est_cost_cny": 34,
+  "merged_at": "2026-12-16T09:07:55.060Z",
+  "merged_by": "scripts/merge-segments.mjs",
+  "segments": [
+    {
+      "segment_id": "seg-S1",
+      "scene_id": "S1",
+      "shots": [
+        "S1-01",
+        "S1-02",
+        "S1-03",
+        "S1-04",
+        "S1-05"
+      ],
+      "duration": 22,
+      "est_cost": 13.5,
+      "chain": {
+        "first_frame": {
+          "shot_id": "S1-01",
+          "mode": "ref2v",
+          "refs": [
+            "15-bible/characters/azhe/three_quarter.png",
+            "15-bible/scenes/S1/plate.png",
+            "15-bible/style-frames/02.png"
+          ]
+        },
+        "last_frame": {
+          "shot_id": "S1-05"
+        },
+        "links": [
+          {
+            "from": "S1-01",
+            "to": "S1-02",
+            "mode": "fl2v"
+          },
+          {
+            "from": "S1-02",
+            "to": "S1-03",
+            "mode": "fl2v"
+          },
+          {
+            "from": "S1-03",
+            "to": "S1-04",
+            "mode": "fl2v"
+          },
+          {
+            "from": "S1-04",
+            "to": "S1-05",
+            "mode": "fl2v"
+          }
+        ]
+      },
+      "refs": {
+        "characters": [
+          "azhe",
+          "guest"
+        ],
+        "scene": "S1",
+        "props": [
+          "radish",
+          "paper_cup",
+          "coins",
+          "phone"
+        ],
+        "style_frames": [
+          "sf-01",
+          "sf-02",
+          "sf-03"
+        ]
+      },
+      "source": "25-segments/seg-S1.json",
+      "chain_ok": true
+    },
+    {
+      "segment_id": "seg-S2",
+      "scene_id": "S2",
+      "shots": [
+        "S2-01",
+        "S2-02",
+        "S2-03",
+        "S2-04",
+        "S2-05"
+      ],
+      "duration": 20,
+      "est_cost": 9.5,
+      "chain": {
+        "first_frame": {
+          "shot_id": "S2-01",
+          "mode": "ref2v",
+          "refs": [
+            "15-bible/scenes/S2/plate.png",
+            "15-bible/style-frames/01.png"
+          ]
+        },
+        "last_frame": {
+          "shot_id": "S2-05"
+        },
+        "links": [
+          {
+            "from": "S2-01",
+            "to": "S2-02",
+            "mode": "fl2v"
+          },
+          {
+            "from": "S2-02",
+            "to": "S2-03",
+            "mode": "fl2v"
+          },
+          {
+            "from": "S2-03",
+            "to": "S2-04",
+            "mode": "fl2v"
+          },
+          {
+            "from": "S2-04",
+            "to": "S2-05",
+            "mode": "fl2v"
+          }
+        ]
+      },
+      "refs": {
+        "characters": [
+          "azhe"
+        ],
+        "scene": "S2",
+        "props": [
+          "paper_cup",
+          "phone",
+          "rust_plaque",
+          "dry_umbrella",
+          "old_badge"
+        ],
+        "style_frames": [
+          "sf-01",
+          "sf-02",
+          "sf-03"
+        ]
+      },
+      "source": "25-segments/seg-S2.json",
+      "chain_ok": true
+    },
+    {
+      "segment_id": "seg-S3",
+      "scene_id": "S3",
+      "shots": [
+        "S3-01",
+        "S3-02",
+        "S3-03",
+        "S3-04",
+        "S3-05"
+      ],
+      "duration": 18,
+      "est_cost": 11,
+      "chain": {
+        "first_frame": {
+          "shot_id": "S3-01",
+          "mode": "ref2v",
+          "refs": [
+            "15-bible/characters/azhe/three_quarter.png",
+            "15-bible/characters/azhe/front.png",
+            "15-bible/scenes/S3/plate.png",
+            "15-bible/props/dry_umbrella/ref.png",
+            "15-bible/props/old_badge/ref.png"
+          ]
+        },
+        "last_frame": {
+          "shot_id": "S3-05"
+        },
+        "links": [
+          {
+            "from": "S3-01",
+            "to": "S3-02",
+            "mode": "fl2v"
+          },
+          {
+            "from": "S3-02",
+            "to": "S3-03",
+            "mode": "fl2v"
+          },
+          {
+            "from": "S3-03",
+            "to": "S3-04",
+            "mode": "fl2v"
+          },
+          {
+            "from": "S3-04",
+            "to": "S3-05",
+            "mode": "fl2v"
+          }
+        ]
+      },
+      "refs": {
+        "characters": [
+          "azhe",
+          "guest"
+        ],
+        "scene": "S3",
+        "props": [
+          "paper_cup",
+          "old_badge",
+          "phone",
+          "coins",
+          "dry_umbrella",
+          "radish"
+        ],
+        "style_frames": [
+          "sf-01",
+          "sf-02",
+          "sf-03"
+        ]
+      },
+      "source": "25-segments/seg-S3.json",
+      "chain_ok": true
+    }
+  ]
+}

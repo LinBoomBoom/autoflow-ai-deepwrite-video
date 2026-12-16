@@ -1,0 +1,157 @@
+{
+  "scene_id": "S3",
+  "segment_id": "seg-S3",
+  "scene_notes": "本场按剧本 18s 拆 5 镜（4+3+4+4+3=18，偏差 0%）；不可破规则：凳面实拍始终无人、纸杯白汽变淡、客人只出现在玻璃倒影（S3-03 屏保合影为手机屏幕内的照片，非现场人物）。链：S3-01 ref2v 起帧（azhe 三视图 + S3 场布板）→ S3-02/03/04/05 逐镜 fl2v 接上一镜尾帧。",
+  "shots": [
+    {
+      "shot_id": "S3-01",
+      "segment_id": "seg-S3",
+      "order": 1,
+      "duration_sec": 4,
+      "shot_size": "中近景",
+      "camera": "低机位缓推，手持微晃",
+      "prompt_zh": "深夜便利店收银台一角，冷白灯管顶光，窗外雨夜霓虹映在玻璃上；关东煮台边搁着一把深色旧伞，伞面干透无水滴，伞柄系一块褪色便利店旧工牌（塑料壳发黄、字迹磨白）；阿哲·25岁·黑色短发·深蓝长袖工装·袖口挽到小臂·左胸工牌编号磨得发白，右手拉开收银抽屉，抽屉格里旧版一元硬币叠成一摞、最上面一枚边缘发黑，与刚收的三枚并排，画面右侧留出玻璃窗与高脚凳下半截",
+      "prompt_en": "cinematic close-medium shot, night convenience store counter corner, cold white fluorescent top light, rainy neon reflected on window glass, a dark old umbrella bone-dry without water drops with a faded badge tied to its handle, 25-year-old man short black hair, navy long-sleeve work jacket with rolled-up cuffs, worn chest badge, right hand pulling open the cash drawer, stack of old one-yuan coins with the top coin's rim blackened, three coins just taken lined up beside them, empty space for window glass on the right, shallow depth of field, handheld slight shake, 9:16 vertical",
+      "negative_prompt": "换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 凳面有人, 玻璃倒影多余人物, 纸杯变形, 杯内萝卜被咬过, 勺柄被拆开, 湿伞滴水, 新版硬币",
+      "first_frame": {
+        "required": true,
+        "prompt": "首帧：柜台一角中近景，关东煮台边一把干透的深色旧伞与一块褪色旧工牌，收银抽屉闭合，阿哲右手搭在抽屉把手上，左胸工牌在冷白灯下反光，画面右侧留玻璃窗（ref2v 起帧，参考 azhe 三视图 + S3 场布板）"
+      },
+      "last_frame": {
+        "required": true,
+        "prompt": "尾帧：抽屉拉开一半，旧版一元硬币叠在抽屉格里、最上面一枚边缘发黑，阿哲的手停在把手上，雨夜霓虹倒影占画面右侧（供 S3-02 fl2v 起帧）"
+      },
+      "refs": {
+        "characters": ["azhe"],
+        "scene": "S3",
+        "props": ["dry_umbrella", "old_badge", "coins"],
+        "style_frame": "sf-02"
+      },
+      "dialogue": "",
+      "sfx": "抽屉滑轨声、冰柜嗡鸣、灯管电流声、雨声",
+      "bgm_mood": "低频悬疑氛围，音量压在音效之下",
+      "model_hint": "primary",
+      "est_cost_cny": 2.5
+    },
+    {
+      "shot_id": "S3-02",
+      "segment_id": "seg-S3",
+      "order": 2,
+      "duration_sec": 3,
+      "shot_size": "空镜中景",
+      "camera": "固定机位，轻微手持呼吸感",
+      "prompt_zh": "深夜便利店窗边高脚凳空镜，冷白灯管顶光，窗外雨夜霓虹映在玻璃上形成倒影；凳面放一只白色关东煮纸杯，杯口白汽已经变淡，杯内一串竹签白萝卜表皮微透、一口没动，勺柄始终没拆；凳面没有人，凳脚边的地砖是干的，画面下方留出地砖反光与凳脚",
+      "prompt_en": "cinematic empty shot, night convenience store window-side bar stool, cold white fluorescent top light, rainy neon reflected in the window glass, a white oden paper cup on the seat, steam faint, one skewered white radish untouched inside, spoon still unopened, seat empty with no person, dry tile floor beside the stool legs, reflective floor in the lower frame, static handheld breathing frame, 9:16 vertical",
+      "negative_prompt": "换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 凳面有人, 玻璃倒影多余人物, 纸杯变形, 杯内萝卜被咬过, 勺柄被拆开, 湿凳面, 地砖积水",
+      "first_frame": {
+        "required": true,
+        "prompt": "首帧：窗边高脚凳空镜中景，凳面白色纸杯冒淡白汽，杯内一串没动过的竹签白萝卜，凳面无人，凳脚边地砖干燥，窗外雨夜霓虹反射在玻璃上（承接 S3-01 尾帧）"
+      },
+      "last_frame": {
+        "required": true,
+        "prompt": "尾帧：机位不动的同一空凳，白汽再淡一档，玻璃倒影中雨痕更明显，画面右下角露出柜台边角（供 S3-03 fl2v 起帧）"
+      },
+      "refs": {
+        "characters": [],
+        "scene": "S3",
+        "props": ["paper_cup", "radish"],
+        "style_frame": "sf-01"
+      },
+      "dialogue": "",
+      "sfx": "雨声、灯管电流声、汤锅咕嘟声、冰柜嗡鸣",
+      "bgm_mood": "低频弦乐单音，留白为主",
+      "model_hint": "cheap",
+      "est_cost_cny": 1.0
+    },
+    {
+      "shot_id": "S3-03",
+      "segment_id": "seg-S3",
+      "order": 3,
+      "duration_sec": 4,
+      "shot_size": "特写",
+      "camera": "俯拍微距，缓慢推近",
+      "prompt_zh": "便利店收银台边，一只黑色旧手机被翻成屏幕朝上，机身有磨痕、边框掉漆；屏幕亮起一张三年前的合影（手机屏幕内的照片，不是现场人物）：两个穿同款深蓝长袖工装、左胸同款工牌的人并排站在便利店门口雨棚下，左边那人阿哲·25岁·黑色短发、工装袖口挽到小臂，右边那人约50岁、灰白短发、深灰旧夹克右肩磨白；冷白灯管顶光在屏幕玻璃上打出一道硬边高光，玻璃窗外雨夜霓虹反光落在机身边缘",
+      "prompt_en": "cinematic extreme close-up, black old phone flipped screen-up on the convenience store counter, scuffed body and chipped bezel, screen showing a three-year-old photo (a photo inside the phone screen, not a live person): two people in the same navy long-sleeve work jacket with identical chest badge standing side by side under the store awning, the young man on the left 25 years old with short black hair and rolled-up cuffs, the man on the right about 50 years old with grey-white short hair and a grey worn-shoulder old jacket, hard edge highlight from cold white top light on the screen glass, rainy neon reflection on the phone edge, shallow depth of field, 9:16 vertical",
+      "negative_prompt": "换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 凳面有人, 玻璃倒影多余人物, 手机屏幕过曝, 手机品牌标识, 可读长段文字, 亮屏正面反而无照片",
+      "first_frame": {
+        "required": true,
+        "prompt": "首帧：俯拍柜台边一只屏幕朝上的黑色旧手机，屏幕刚亮、照片尚未完全显影，冷白顶光在屏幕上留一道高光（承接 S3-02 尾帧）"
+      },
+      "last_frame": {
+        "required": true,
+        "prompt": "尾帧：手机屏保合影完全亮起，两个同款工装人并排清晰，右边灰白短发那人的工牌位置被顶光打亮；画面下缘露出阿哲工装袖口一角（供 S3-04 fl2v 起帧）"
+      },
+      "refs": {
+        "characters": ["azhe", "guest"],
+        "scene": "S3",
+        "props": ["phone", "old_badge"],
+        "style_frame": "sf-03"
+      },
+      "dialogue": "",
+      "sfx": "手机解锁轻响、冰柜嗡鸣、雨声",
+      "bgm_mood": "低频弦乐渐起，弦上留半拍停顿",
+      "model_hint": "primary",
+      "est_cost_cny": 2.5
+    },
+    {
+      "shot_id": "S3-04",
+      "segment_id": "seg-S3",
+      "order": 4,
+      "duration_sec": 4,
+      "shot_size": "近景",
+      "camera": "手持轻推，先俯后抬",
+      "prompt_zh": "阿哲·25岁·黑色短发·深蓝长袖工装·袖口挽到小臂·左胸工牌编号磨得发白，低头把自己左胸工牌与手里那块褪色旧工牌（塑料壳发黄、字迹磨白）并排对在一起，两块工牌编号位置完全相同；他抬头，玻璃窗上的雨夜霓虹倒影里，窗边高脚凳上坐着客人——约50岁、灰白短发、深灰旧夹克右肩磨白、肩头袖口全干，正把白色纸杯（杯内一串竹签白萝卜、勺柄没拆）朝画面这边推过来；冷白灯管顶光在两块工牌上打出硬边高光",
+      "prompt_en": "cinematic medium close-up, 25-year-old man short black hair, navy long-sleeve work jacket with rolled-up cuffs, worn chest badge, head down holding his chest badge next to a faded old badge with yellowed plastic shell and rubbed-off lettering, identical number position on both badges, then head lifted toward the window; in the rainy neon reflection on the glass, the guest (about 50, grey-white short hair, grey worn-shoulder old jacket, shoulders cuffs and shoes completely dry) sits on the window bar stool pushing a white oden paper cup with one skewered white radish toward the camera, hard edge highlight on both badges from cold white top light, shallow depth of field, handheld slight push, 9:16 vertical",
+      "negative_prompt": "换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 凳面有人, 实拍凳面出现客人, 玻璃倒影多余人物, 纸杯变形, 杯内萝卜被咬过, 勺柄被拆开, 客人肩头湿透, 雨伞, 两块编号不同, 全新工牌",
+      "first_frame": {
+        "required": true,
+        "prompt": "首帧：近景俯拍，阿哲双手把新旧两块工牌并排对在胸前，冷白顶光在工牌上打出硬边高光，背景玻璃窗带雨痕（承接 S3-03 尾帧）"
+      },
+      "last_frame": {
+        "required": true,
+        "prompt": "尾帧：机位抬起，阿哲半侧身面向玻璃窗，雨夜霓虹倒影里高脚凳上坐着灰白短发的客人、正把纸杯朝这边推，凳面实拍仍为空（供 S3-05 fl2v 起帧）"
+      },
+      "refs": {
+        "characters": ["azhe", "guest"],
+        "scene": "S3",
+        "props": ["old_badge", "paper_cup", "radish"],
+        "style_frame": "sf-03"
+      },
+      "dialogue": "该交班了。",
+      "sfx": "雨声、灯管电流声、纸杯轻碰凳面的闷响、冰柜嗡鸣",
+      "bgm_mood": "低频弦乐推上一层，鼓点缺失",
+      "model_hint": "primary",
+      "est_cost_cny": 2.5
+    },
+    {
+      "shot_id": "S3-05",
+      "segment_id": "seg-S3",
+      "order": 5,
+      "duration_sec": 3,
+      "shot_size": "中景",
+      "camera": "缓慢横移（左至右），手持微晃",
+      "prompt_zh": "阿哲·25岁·黑色短发·深蓝长袖工装·袖口挽到小臂·左胸工牌编号磨得发白，在关东煮锅前夹起锅里那唯一一串竹签白萝卜，汤面泛油光、白汽升起；他把这串萝卜插进新的白色纸杯（勺柄没拆），放到窗边高脚凳前的地砖上，顺手把凳面上那只旧纸杯收走、捏扁塞进围裙口袋，桌面只剩这一只新杯；关东煮锅盖留一条缝；门铃响一声，门口没有人，他没回头；窗边高脚凳凳面始终没有人，凳脚边地砖是干的，冷白灯管顶光，窗外雨夜霓虹映在玻璃上",
+      "prompt_en": "cinematic medium shot, 25-year-old man short black hair, navy long-sleeve work jacket with rolled-up cuffs, worn chest badge, picking up the only skewered white radish from the oden pot, oily broth surface and rising steam, inserting the radish into a fresh white paper cup with unopened spoon, placing the cup on the dry floor in front of the window bar stool, taking away the old paper cup from the stool seat and crumpling it into his apron pocket, only one cup remains on the floor, leaving the pot lid ajar, door chime rings once with nobody at the door, he does not turn around, the stool seat stays empty, dry tiles beside the stool legs, cold white fluorescent top light, rainy neon reflected on the window glass, handheld slight shake, 9:16 vertical",
+      "negative_prompt": "换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 凳面有人, 玻璃倒影多余人物, 门口出现人物, 纸杯变形, 杯内萝卜被咬过, 勺柄被拆开, 湿鞋印, 多串萝卜",
+      "first_frame": {
+        "required": true,
+        "prompt": "首帧：中景，阿哲站在关东煮锅前，手里竹签挑着一串白萝卜，锅面白汽升到胸口，画面右侧是高脚凳与空凳面（承接 S3-04 尾帧）"
+      },
+      "last_frame": {
+        "required": false,
+        "prompt": "片段收尾帧（不接下一镜，片段间用 cut）：一只新纸杯（插着全片唯一一串白萝卜）放在空高脚凳前的地砖上，旧纸杯已被收走，白汽升起，锅盖留一条缝，画面右下留白"
+      },
+      "refs": {
+        "characters": ["azhe"],
+        "scene": "S3",
+        "props": ["paper_cup", "radish"],
+        "style_frame": "sf-02"
+      },
+      "dialogue": "再坐会儿。趁热。最后一单，我请。",
+      "sfx": "锅汤咕嘟、门铃一声、纸杯放上地砖的轻响、雨声",
+      "bgm_mood": "低频弦乐收在单音，尾音留到片段结束",
+      "model_hint": "primary",
+      "est_cost_cny": 2.5
+    }
+  ]
+}

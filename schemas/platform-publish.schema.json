@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pipeline/schemas/platform-publish.schema.json",
+  "title": "50-publish/<platform>.json",
+  "description": "单平台发布包（抖音单条/合集 或 红果分集）。平台字段以 config/platforms.json 为准；本 schema 只约束通用结构。",
+  "type": "object",
+  "required": ["platform", "status", "checklist"],
+  "properties": {
+    "platform": { "type": "string" },
+    "status": { "type": "string", "enum": ["ready", "blocked"] },
+    "title_options": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "description": { "type": "string" },
+    "hashtags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "cover": {
+      "type": "object",
+      "required": ["prompt", "text"],
+      "properties": {
+        "prompt": { "type": "string" },
+        "text": { "type": "string" },
+        "width": { "type": "integer" },
+        "height": { "type": "integer" }
+      }
+    },
+    "drama": {
+      "type": "object",
+      "required": ["name", "total_episodes"],
+      "properties": {
+        "name": { "type": "string" },
+        "total_episodes": { "type": "integer" },
+        "genres": { "type": "array", "items": { "type": "string" } },
+        "cast": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "episode": {
+      "type": "object",
+      "required": ["index", "title", "synopsis"],
+      "properties": {
+        "index": { "type": "integer" },
+        "title": { "type": "string" },
+        "synopsis": { "type": "string" },
+        "duration_sec": { "type": "number" }
+      }
+    },
+    "best_time": { "type": "string" },
+    "duration_sec": { "type": "number" },
+    "checklist": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["item", "ok"],
+        "properties": {
+          "item": { "type": "string" },
+          "ok": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pipeline/schemas/bible.schema.json",
+  "title": "15-bible/bible.json",
+  "description": "建模定型（视觉资产定版）总表。v2 契约见 docs/05-v2-pipeline-spec.md §3.1。锁定后 S3/S4 只能引用这里的 id 与锚点串。",
+  "type": "object",
+  "required": ["version", "status", "style", "anchors", "characters", "scenes", "props", "style_frames"],
+  "properties": {
+    "version": { "type": "string" },
+    "status": { "type": "string", "enum": ["draft", "locked"] },
+    "locked_at": { "type": "string" },
+    "style": {
+      "type": "object",
+      "required": ["tone", "palette", "lens", "light", "grain"],
+      "properties": {
+        "tone": { "type": "string" },
+        "palette": { "type": "array", "items": { "type": "string" } },
+        "lens": { "type": "string" },
+        "light": { "type": "string" },
+        "grain": { "type": "string" },
+        "reference_frames": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "anchors": {
+      "type": "object",
+      "required": ["characters", "scenes", "props", "negative"],
+      "properties": {
+        "characters": { "type": "object" },
+        "scenes": { "type": "object" },
+        "props": { "type": "object" },
+        "negative": { "type": "string" }
+      }
+    },
+    "characters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "refs"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "age": { "type": "string" },
+          "wardrobe": { "type": "array", "items": { "type": "string" } },
+          "hair": { "type": "string" },
+          "features": { "type": "array", "items": { "type": "string" } },
+          "refs": {
+            "type": "object",
+            "required": ["front", "side", "three_quarter", "expression"],
+            "properties": {
+              "front": { "type": "string" },
+              "side": { "type": "string" },
+              "three_quarter": { "type": "string" },
+              "expression": { "type": "string" }
+            }
+          },
+          "prompt_zh": { "type": "string" },
+          "negative": { "type": "string" },
+          "status": { "type": "string" }
+        }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "location", "plate"],
+        "properties": {
+          "id": { "type": "string" },
+          "location": { "type": "string" },
+          "time": { "type": "string" },
+          "layout": { "type": "array", "items": { "type": "string" } },
+          "props": { "type": "array", "items": { "type": "string" } },
+          "plate": {
+            "type": "object",
+            "required": ["prompt", "refs"],
+            "properties": {
+              "prompt": { "type": "string" },
+              "refs": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "status": { "type": "string" }
+        }
+      }
+    },
+    "props": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "refs"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "desc": { "type": "string" },
+          "refs": { "type": "array", "items": { "type": "string" } },
+          "prompt": { "type": "string" },
+          "negative": { "type": "string" },
+          "status": { "type": "string" }
+        }
+      }
+    },
+    "style_frames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "purpose"],
+        "properties": {
+          "id": { "type": "string" },
+          "purpose": { "type": "string", "enum": ["tone", "lens", "light"] },
+          "prompt": { "type": "string" },
+          "refs": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

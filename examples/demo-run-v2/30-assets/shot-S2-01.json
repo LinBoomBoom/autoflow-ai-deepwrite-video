@@ -1,0 +1,17 @@
+{
+  "shot_id": "S2-01",
+  "segment_id": "seg-S2",
+  "status": "mock",
+  "model": "wan2.2-kf2v-flash",
+  "resolution": "720p",
+  "mode": "ref2v",
+  "attempts": 1,
+  "cost_cny": 0,
+  "duration_sec": 3,
+  "output_path": "runs/20261216-1700-night-store-v2/30-assets/S2-01.mp4",
+  "first_frame_ref": "15-bible/scenes/S2/plate.png",
+  "last_frame_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S2-01-last.png",
+  "prompt_used": "realistic cinematic film look, cold desaturated palette, cold white fluorescent top light, rainy-night neon reflections, handheld micro drift, light film grain, 9:16 vertical. anchor scene S2: under the awning outside a convenience store at 3 a.m. in heavy rain, vertical rain curtain, puddled concrete reflecting cold white light and broken red neon, on the wet concrete only one line of footprints walking toward the door and none walking out, faded white flowers and a rusty date plaque bound to the awning post, a dark dry umbrella hanging from a nail with no water drops. cinematic wide establishing shot outside a convenience store at 3 a.m., heavy rain curtain hanging in front of the glass door, puddled concrete reflecting cold white fluorescent light and a strip of dark red neon, one single line of wet footprints on the concrete pointing toward the door, a bunch of faded white flowers and a rusty plaque bound to the awning post, a dry dark umbrella hanging on a nail, no people in frame, splashing rain under the awning edge, 9:16 vertical, cold desaturated palette, light film grain, realistic handheld cinematography, shallow depth of field",
+  "command": "$R='C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2'; if(-not $env:DASHSCOPE_API_KEY){throw 'missing env DASHSCOPE_API_KEY'}; npx -y skillhub-install '@indiv-skill/video-master'; if(-not (Test-Path \"$R/15-bible/scenes/S2/plate.png\")){throw 'missing ref: 15-bible/scenes/S2/plate.png（bible 图未生成，禁止自己造图）'}; if(-not (Test-Path \"$R/15-bible/style-frames/01.png\")){throw 'missing ref: 15-bible/style-frames/01.png（bible 图未生成，禁止自己造图）'}; $p=(Get-Content -Raw -Encoding UTF8 \"$R/30-assets/shot-S2-01.json\"|ConvertFrom-Json).prompt_used; npx -y @indiv-skill/video-master@1.0.1 generate --model 'wan2.2-kf2v-flash' --mode ref2v --ref \"$R/15-bible/scenes/S2/plate.png\" --ref \"$R/15-bible/style-frames/01.png\" --prompt $p --negative '换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 多余路人, 湿伞滴水, 鲜花鲜艳, 可读长段文字, 店面招牌文字' --duration 3 --resolution 720P --aspect 9:16 --out \"$R/30-assets/S2-01.mp4\"; if(-not (Test-Path \"$R/30-assets/S2-01.mp4\")){throw 'output missing: S2-01.mp4'}; New-Item -ItemType Directory -Force -Path \"$R/30-assets/frames\"|Out-Null; ffmpeg -y -sseof -0.1 -i \"$R/30-assets/S2-01.mp4\" -frames:v 1 \"$R/30-assets/frames/S2-01-last.png\"; if(-not ((Get-Item \"$R/30-assets/frames/S2-01-last.png\").Length -gt 0)){throw 'last frame empty: S2-01-last.png'}",
+  "est_cost_cny": 1
+}

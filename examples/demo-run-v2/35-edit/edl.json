@@ -1,0 +1,64 @@
+{
+  "run_id": "20261216-1700-night-store-v2",
+  "pipeline_version": "2.0",
+  "rework_round": 2,
+  "fps": 30,
+  "resolution": "1080x1920",
+  "aspect": "9:16",
+  "timeline": [
+    {
+      "segment_id": "seg-S1",
+      "scene_id": "S1",
+      "shots": ["S1-01", "S1-02", "S1-03", "S1-04", "S1-05"],
+      "in": 0.0,
+      "out": 22.0,
+      "duration": 22.0,
+      "transition": "cut"
+    },
+    {
+      "segment_id": "seg-S2",
+      "scene_id": "S2",
+      "shots": ["S2-01", "S2-02", "S2-03", "S2-04", "S2-05"],
+      "in": 22.0,
+      "out": 42.0,
+      "duration": 20.0,
+      "transition": "cut"
+    },
+    {
+      "segment_id": "seg-S3",
+      "scene_id": "S3",
+      "shots": ["S3-01", "S3-02", "S3-03", "S3-04", "S3-05"],
+      "in": 42.0,
+      "out": 60.0,
+      "duration": 18.0,
+      "transition": "cut"
+    }
+  ],
+  "shot_timeline": [
+    { "shot_id": "S1-01", "segment_id": "seg-S1", "in": 0.0, "out": 4.0 },
+    { "shot_id": "S1-02", "segment_id": "seg-S1", "in": 4.0, "out": 7.0 },
+    { "shot_id": "S1-03", "segment_id": "seg-S1", "in": 7.0, "out": 12.0 },
+    { "shot_id": "S1-04", "segment_id": "seg-S1", "in": 12.0, "out": 16.0 },
+    { "shot_id": "S1-05", "segment_id": "seg-S1", "in": 16.0, "out": 22.0 },
+    { "shot_id": "S2-01", "segment_id": "seg-S2", "in": 22.0, "out": 25.0 },
+    { "shot_id": "S2-02", "segment_id": "seg-S2", "in": 25.0, "out": 29.0 },
+    { "shot_id": "S2-03", "segment_id": "seg-S2", "in": 29.0, "out": 33.0 },
+    { "shot_id": "S2-04", "segment_id": "seg-S2", "in": 33.0, "out": 37.0 },
+    { "shot_id": "S2-05", "segment_id": "seg-S2", "in": 37.0, "out": 42.0 },
+    { "shot_id": "S3-01", "segment_id": "seg-S3", "in": 42.0, "out": 46.0 },
+    { "shot_id": "S3-02", "segment_id": "seg-S3", "in": 46.0, "out": 49.0 },
+    { "shot_id": "S3-03", "segment_id": "seg-S3", "in": 49.0, "out": 53.0 },
+    { "shot_id": "S3-04", "segment_id": "seg-S3", "in": 53.0, "out": 57.0 },
+    { "shot_id": "S3-05", "segment_id": "seg-S3", "in": 57.0, "out": 60.0 }
+  ],
+  "segment_count": 3,
+  "shot_count": 15,
+  "total_duration": 60.0,
+  "source": "30-assets/manifest.json",
+  "source_segments": "25-segments.json",
+  "notes": [
+    "回灌第 2 轮：seg-S3 五个镜头已重出（rework_round=2），时长复核为 4/3/4/4/3=18s，与首轮一致；seg-S1/seg-S2 沿用首轮记录，EDL 全部重算。",
+    "timeline 覆盖 25-segments.json 全部 3 个片段、顺序一致；in/out 首尾相接 0→22→42→60，无空洞、无重叠。",
+    "transition 固定 cut（v2 不做叠化/花字），片段之间同样 cut。"
+  ]
+}

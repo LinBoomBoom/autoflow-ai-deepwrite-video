@@ -1,4 +1,4 @@
-name: ci
+﻿name: ci
 
 on:
   push:
@@ -38,6 +38,7 @@ jobs:
           node scripts/check-workflow.mjs
           node scripts/check-workflow.mjs workflows/repair.workflow.js
           node scripts/check-workflow.mjs workflows/repair2.workflow.js
+          node scripts/check-workflow.mjs workflows/resume-review.workflow.js
 
       - name: 全量 JSON 可解析
         run: |
@@ -68,7 +69,7 @@ jobs:
       - name: 脚手架可生成 + 缺件校验可失败
         run: |
           set -eux
-          node scripts/scaffold-run.mjs --brief briefs/demo-001.brief.json --out .ci-run --force
+          node scripts/scaffold-run.mjs --brief briefs/demo-002-v2.brief.json --out .ci-run --force
           test -f .ci-run/run.json
           # 空 run 必须 FAIL（退出码 1）——这是校验器按设计工作
           if node scripts/validate-run.mjs .ci-run; then
@@ -133,13 +134,25 @@ jobs:
           test "$code" = "409"
           rm -rf .ci-project
 
-      - name: 技能 frontmatter 与包内路径
+      - name: 技能 frontmatter / v2 工件与包内路径
         run: |
           set -eux
           head -n 1 SKILL.md | grep -q '^---$'
           grep -q '^name: autoflow-ai-deepwrite-video$' SKILL.md
           test -f workbench/index.html
           test -f references/workbench.md
+          test -f references/contract.md
+          test -f references/platforms.json || test -f config/platforms.json
+          test -f config/platforms.json
+          test -f briefs/demo-002-v2.brief.json
+          for s in bible segment edl master platform-publish; do test -f "schemas/$s.schema.json"; done
+          test -f workflows/resume-review.workflow.js
           test -f dsh-plugin/autoflow-workbench/install/cordis.patch.yml
+          # v2 八阶段必须出现在主流水线脚本里
+          for stage in G0_brief S1_script S2_bible S3_storyboard S4_assets S5_assembly S6_review S7_publish; do
+            grep -q "$stage" workflows/pipeline.workflow.js
+          done
           # 代码目录里不得残留开发机绝对路径（README/文档里的示例路径不算）
           ! grep -R "C:/Users/EDY" workflows scripts workbench
+
+

@@ -1,0 +1,31 @@
+{
+  "id": "sf-02",
+  "purpose": "lens",
+  "prompt": "镜头语言风格帧：35mm 手持微晃视角，隔着冒白汽的关东煮锅拍柜台，前景蒸汽虚化，人物中景，浅景深，镜头上凝着水珠，写实电影感，9:16 竖构图",
+  "refs": [
+    "15-bible/style-frames/02.png"
+  ],
+  "style": {
+    "tone": "冷调悬疑 / 冷静克制：冷白灯管、雨夜霓虹、写实电影感、手持微晃",
+    "palette": [
+      "#0B1220",
+      "#16233A",
+      "#2E5266",
+      "#7C8CA3",
+      "#D9E2F1",
+      "#E8F1F8"
+    ],
+    "lens": "35mm 环境主镜 / 50mm 中近景 / 85mm 证据特写，全片手持微晃、浅景深",
+    "light": "冷白灯管顶光为主光，雨夜霓虹（青蓝 + 暗红）与积水/玻璃反光作副光，人物面部低对比、边缘冷反光",
+    "grain": "轻颗粒（约 400 ISO 感），高光轻微晕开，冷调低饱和，无暖色滤镜",
+    "reference_frames": [
+      "15-bible/style-frames/01.json",
+      "15-bible/style-frames/02.json",
+      "15-bible/style-frames/03.json"
+    ]
+  },
+  "status": "mock",
+  "est_cost_cny": 0.3,
+  "command": "node \"$IMAGE_CLI\" gen --model \"$IMAGE_MODEL\" --prompt \"镜头语言风格帧：35mm 手持微晃视角，隔着冒白汽的关东煮锅拍柜台，前景蒸汽虚化，人物中景，浅景深，镜头上凝着水珠，写实电影感，9:16 竖构图\" --negative \"换脸, 服装变化, 廉价滤镜, 塑料感 3D 渲染, 文字水印, LOGO 水印\" --aspect 9:16 --size 1080x1920 --out \"runs/20261216-1700-night-store-v2/15-bible/style-frames/02.png\"",
+  "note": "dry_run=true：未生成风格帧，refs 为约定路径。"
+}

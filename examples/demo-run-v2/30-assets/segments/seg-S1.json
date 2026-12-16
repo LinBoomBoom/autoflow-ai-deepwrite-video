@@ -1,0 +1,68 @@
+{
+  "segment_id": "seg-S1",
+  "scene_id": "S1",
+  "status": "mock",
+  "dry_run": true,
+  "shots": [
+    "S1-01",
+    "S1-02",
+    "S1-03",
+    "S1-04",
+    "S1-05"
+  ],
+  "shot_files": [
+    "runs/20261216-1700-night-store-v2/30-assets/shot-S1-01.json",
+    "runs/20261216-1700-night-store-v2/30-assets/shot-S1-02.json",
+    "runs/20261216-1700-night-store-v2/30-assets/shot-S1-03.json",
+    "runs/20261216-1700-night-store-v2/30-assets/shot-S1-04.json",
+    "runs/20261216-1700-night-store-v2/30-assets/shot-S1-05.json"
+  ],
+  "duration": 22,
+  "duration_sec": 22,
+  "planned_duration_sec": 22,
+  "chain_ok": true,
+  "chain_errors": [],
+  "first_frame_ref": "15-bible/characters/azhe/three_quarter.png",
+  "first_frame_refs": [
+    "15-bible/characters/azhe/three_quarter.png",
+    "15-bible/scenes/S1/plate.png",
+    "15-bible/style-frames/02.png"
+  ],
+  "last_frame_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S1-05-last.png",
+  "mode_chain": [
+    {
+      "shot_id": "S1-01",
+      "mode": "ref2v",
+      "input_ref": "15-bible/characters/azhe/three_quarter.png"
+    },
+    {
+      "shot_id": "S1-02",
+      "mode": "fl2v",
+      "input_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S1-01-last.png"
+    },
+    {
+      "shot_id": "S1-03",
+      "mode": "fl2v",
+      "input_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S1-02-last.png"
+    },
+    {
+      "shot_id": "S1-04",
+      "mode": "fl2v",
+      "input_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S1-03-last.png"
+    },
+    {
+      "shot_id": "S1-05",
+      "mode": "fl2v",
+      "input_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S1-04-last.png"
+    }
+  ],
+  "cost": 0,
+  "cost_cny": 0,
+  "est_cost_cny": 13.5,
+  "planned_est_cost": 13.5,
+  "attempts": 1,
+  "max_attempts": 2,
+  "error": null,
+  "notes": "dry_run=true：全片段 5 镜均 mock、cost=0，未调用任何付费 API、未生成 mp4/png；command 为真实可执行命令（密钥用环境变量占位）。段内串行：首镜 ref2v（bible 定版图 azhe/three_quarter + S1/plate + style-frames/02）→ S1-02..S1-05 逐镜 fl2v 接上一镜尾帧，不跨段、不用 t2v 顶替。工件路径写相对项目根（runs/<runId>/... 与 15-bible/...），命令内使用绝对路径保证可直接执行；30-assets/frames/<shotId>-last.png 为尾帧约定抽取路径（真实模式由命令末尾 ffmpeg 落盘）。成本口径：ceil(dur/5) × registry 单价（primary ¥2.5/5s、cheap ¥1.0/5s），与片段计划 est_cost ¥13.5 一致，dry_run 下 cost_cny 记 0。",
+  "updated_at": "2026-12-16T17:08:36+08:00"
+}

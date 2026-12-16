@@ -1,0 +1,110 @@
+{
+  "run_id": "20261216-1700-night-store-v2",
+  "pipeline_version": "2.0",
+  "rework_round": 2,
+  "dry_run": true,
+  "resolution": "1080x1920",
+  "aspect": "9:16",
+  "duration": 60.0,
+  "codec": "h264",
+  "fps": 30,
+  "bitrate_kbps": "8000-12000",
+  "audio": {
+    "loudness": "-14 LUFS",
+    "loudness_lufs": -14,
+    "true_peak_db": -1.5,
+    "lra": 11,
+    "channels": 2,
+    "sample_rate": 48000,
+    "bgm": "已授权曲库（低频悬疑氛围垫，无旋律；片尾淡出，含授权口径）",
+    "note": "双平台同口径 loudnorm=I=-14:TP=-1.5:LRA=11"
+  },
+  "platforms": {
+    "douyin": {
+      "name": "抖音",
+      "kind": "single_or_collection",
+      "resolution": "1080x1920",
+      "aspect": "9:16",
+      "duration": 60.0,
+      "duration_range_sec": [15, 180],
+      "container": "mp4",
+      "fps": 30,
+      "codec": "h264",
+      "bitrate": "8-12Mbps",
+      "cover": { "aspect": "3:4", "size": "1080x1440" },
+      "spec": "1080x1920 / 9:16 / 15–180s / 30fps / h264 8-12Mbps / 响度 -14 LUFS / 封面 1080x1440(3:4)",
+      "path": "35-master/master-douyin.mp4",
+      "ok": true
+    },
+    "hongguo": {
+      "name": "红果短剧",
+      "kind": "episodic",
+      "resolution": "1080x1920",
+      "aspect": "9:16",
+      "duration": 60.0,
+      "duration_range_sec": [60, 180],
+      "container": "mp4",
+      "fps": 30,
+      "codec": "h264",
+      "bitrate": "8-12Mbps",
+      "cover": { "aspect": "3:4", "size": "1080x1440" },
+      "episode": {
+        "series_name": "夜班便利店",
+        "index": 1,
+        "title": "第一集：关东煮",
+        "total_planned": 3
+      },
+      "spec": "1080x1920 / 9:16 / 60–180s 单集 / 30fps / h264 8-12Mbps / 响度 -14 LUFS / 封面 1080x1440(3:4)",
+      "path": "35-master/master-hongguo.mp4",
+      "ok": true
+    }
+  },
+  "subtitles": {
+    "path": "35-edit/subtitles.srt",
+    "entries": 12,
+    "dialogue_shots": 7,
+    "burn_in": true,
+    "language": "zh",
+    "safe_area": "底部 MarginV=96px（约 5% 高）留白，避开抖音/红果底部与右侧 UI；单条 ≤2 行、单行 ≤18 字"
+  },
+  "source": "30-assets/manifest.json",
+  "source_spec": "config/platforms.json",
+  "preflight": {
+    "segments": 3,
+    "shots": 15,
+    "shots_ok": 0,
+    "shots_mock": 15,
+    "shots_failed": 0,
+    "segments_chain_ok": 3,
+    "edl_total_duration": 60.0,
+    "brief_duration_sec": 60,
+    "deviation_pct": 0,
+    "edl_segments_covered": 3,
+    "srt_entries": 12,
+    "srt_entries_in_shot_window": 12
+  },
+  "notes": [
+    "回灌第 2 轮：seg-S3 五镜重出（manifest.rework.round=2），EDL/字幕/母版全部按 manifest 当前时长重算；S1/S2 沿用首轮记录。",
+    "红果单集 60.0s 正好落在 config/platforms.json 的 60–180s 区间下沿，达标，无需「首集特例」；若后续重链使时长 <60s，publisher 必须在 publish.md 写明「首集特例提交」。",
+    "dry_run=true：master-douyin.mp4 / master-hongguo.mp4 均未生成，path 只是约定路径；commands 一条未执行，ok=true 表示规格自检通过，不代表文件已存在。",
+    "15 镜全为 mock（dry_run），无 failed；3 个片段 chain_ok=true，EDL 覆盖全部片段、in/out 首尾相接（0→22→42→60），总时长 60.0s 与 brief 偏差 0%。",
+    "字幕 12 条，覆盖 7 个有台词镜头（S1-03/S1-04/S1-05/S2-04/S2-05/S3-04/S3-05）；多台词镜头按句切分，每句一条，时间码均落在所属镜头区间内、互不重叠。",
+    "转场固定 cut（v2 不做叠化/花字）；片段之间同样 cut。",
+    "剧情演绎声明与 BGM 授权口径由 publisher 放进发布包，不烧进母版画面。",
+    "字幕在 1080x1920 下烧制，字号/边距以 1080 宽为基准；发布端如需更大字号，改同一条 subtitles 滤镜的 FontSize 即可，无需重排时间轴。"
+  ],
+  "commands": [
+    "# 0) 工作目录固定为项目根 C:/Users/EDY/Desktop/剧本V1；dry_run 下全部待执行，未产生任何 mp4。",
+    "$R='runs/20261216-1700-night-store-v2'; $m=(Get-Content -Raw -Encoding UTF8 \"$R/30-assets/manifest.json\"|ConvertFrom-Json); ($m.shots | ForEach-Object { \"file '$($_.output_path)'\" }) | Set-Content -Encoding UTF8 \"$R/35-edit/concat.txt\"",
+    "$R='runs/20261216-1700-night-store-v2'; ffmpeg -y -f concat -safe 0 -i \"$R/35-edit/concat.txt\" -vf \"scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30\" -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -ar 48000 \"$R/35-master/master-video-nosub.mp4\"",
+    "$R='runs/20261216-1700-night-store-v2'; ffmpeg -y -i \"$R/35-master/master-video-nosub.mp4\" -vf \"subtitles=$R/35-edit/subtitles.srt:force_style='FontName=Source Han Sans SC,FontSize=18,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,Outline=2,Shadow=0,MarginV=96,Alignment=2'\" -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -c:a copy \"$R/35-master/master-subbed.mp4\"",
+    "$R='runs/20261216-1700-night-store-v2'; ffmpeg -y -i \"$R/35-master/master-subbed.mp4\" -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:v copy -c:a aac -b:a 192k -ar 48000 -movflags +faststart \"$R/35-master/master-douyin.mp4\"",
+    "$R='runs/20261216-1700-night-store-v2'; ffmpeg -y -i \"$R/35-master/master-subbed.mp4\" -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:v libx264 -preset slow -crf 20 -maxrate 12M -bufsize 24M -r 30 -pix_fmt yuv420p -c:a aac -b:a 192k -ar 48000 -movflags +faststart \"$R/35-master/master-hongguo.mp4\"",
+    "$R='runs/20261216-1700-night-store-v2'; ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration,bit_rate -of json \"$R/35-master/master-douyin.mp4\"",
+    "$R='runs/20261216-1700-night-store-v2'; ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration,bit_rate -of json \"$R/35-master/master-hongguo.mp4\""
+  ],
+  "known_limits": [
+    "35-master/*.mp4 未生成（dry_run）：真实模式下须先让 asset-director 出齐 15 个分片 mp4，再执行 commands；当前 concat 会因缺文件失败，这是预期行为。",
+    "ffmpeg 需带 libass（subtitles 滤镜）与 libx264；Windows 下 Source Han Sans SC 需已安装或改用本机中文字体名，否则字幕样式回落到默认字体。"
+  ]
+}

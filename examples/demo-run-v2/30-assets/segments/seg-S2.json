@@ -1,0 +1,52 @@
+{
+  "segment_id": "seg-S2",
+  "scene_id": "S2",
+  "shots": [
+    "S2-01",
+    "S2-02",
+    "S2-03",
+    "S2-04",
+    "S2-05"
+  ],
+  "status": "mock",
+  "chain_ok": true,
+  "mode_chain": [
+    {
+      "shot_id": "S2-01",
+      "mode": "ref2v",
+      "input_ref": "15-bible/scenes/S2/plate.png"
+    },
+    {
+      "shot_id": "S2-02",
+      "mode": "fl2v",
+      "input_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S2-01-last.png"
+    },
+    {
+      "shot_id": "S2-03",
+      "mode": "fl2v",
+      "input_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S2-02-last.png"
+    },
+    {
+      "shot_id": "S2-04",
+      "mode": "fl2v",
+      "input_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S2-03-last.png"
+    },
+    {
+      "shot_id": "S2-05",
+      "mode": "fl2v",
+      "input_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S2-04-last.png"
+    }
+  ],
+  "first_frame_ref": "15-bible/scenes/S2/plate.png",
+  "last_frame_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S2-05-last.png",
+  "duration": 20,
+  "duration_sec": 20,
+  "shot_count": 5,
+  "dry_run": true,
+  "cost": 0,
+  "cost_cny": 0,
+  "est_cost_cny": 9.5,
+  "attempts": 1,
+  "error": null,
+  "notes": "dry_run=true：5 镜全部 status=mock、cost_cny=0，未调用任何付费 API，30-assets/ 下不存在 mp4/png。首镜 S2-01 走 ref2v（--ref = bible 场布板 15-bible/scenes/S2/plate.png + 风格帧 01.png），S2-02~05 走 fl2v 且 first_frame_ref 逐字等于上一镜 last_frame_ref。model 按分镜 model_hint 取 registry：primary=MiniMax-H3(768P ¥2.5/5s) / cheap=wan2.2-kf2v-flash(720P ¥1.0/5s)，真实预估 ¥9.50（≈25-segments est_cost ¥9.5）。S2-05 的 last_frame.required=false（片段末镜，跨段是 cut），尾帧仅落盘作落点/抽检，不作跨段链。两点待首次真跑回填：① cheap 档 registry 未列 ref2v（仅 multi_image_ref），S2-01 若首跑不通按 cheap_to_primary 切 primary 同参数重跑、不改链；② H3 原生档若只给 6s，按 v1 口径 6s 出片后 ffmpeg -t 裁到目标秒。命令里的部件名/参数按 registry 最小可靠参数线给出，首次接入前用 --help 核对。"
+}

@@ -1,0 +1,30 @@
+{
+  "shot_id": "S1-01",
+  "segment_id": "seg-S1",
+  "scene_id": "S1",
+  "order": 1,
+  "status": "mock",
+  "model": "MiniMax-H3",
+  "model_slot": "primary",
+  "resolution": "720p",
+  "duration_sec": 4,
+  "attempts": 1,
+  "cost_cny": 0,
+  "est_cost_cny": 2.5,
+  "unit_price_cny_per_5s": 2.5,
+  "billing_units": 1,
+  "mode": "ref2v",
+  "input_refs": [
+    "15-bible/characters/azhe/three_quarter.png",
+    "15-bible/scenes/S1/plate.png",
+    "15-bible/style-frames/02.png"
+  ],
+  "first_frame_ref": null,
+  "last_frame_ref": "runs/20261216-1700-night-store-v2/30-assets/frames/S1-01-last.png",
+  "output_path": "runs/20261216-1700-night-store-v2/30-assets/S1-01.mp4",
+  "prompt_used": "【bible-v1 锚点串·全片逐字锁定·locked_at 2026-12-16T09:01:06Z】人物锚：阿哲：25 岁，黑色短发，深蓝长袖工装，袖口挽到小臂，左胸工牌（编号磨得发白），右手虎口一道旧烫疤；场景锚（S1）：便利店收银台与关东煮台，冷白灯管顶光，雨夜玻璃门霓虹反射，关东煮锅白汽，墙钟 2:58；道具锚：唯一一串白萝卜，竹签串起，浮在关东煮汤面，表皮微透、汤面泛油光；风格锚：冷调悬疑 / 冷静克制：冷白灯管、雨夜霓虹、写实电影感、手持微晃；统一负向锚：换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂。\ncinematic extreme close-up, handheld macro shot on a stainless steel oden pot at a night convenience store counter at 2:58 AM, the pot lid lifted a slit, thick white steam bursting into the lens and filling the upper foreground, the only radish skewer floating on the broth with translucent skin and oily sheen; the forearm of a 25-year-old male clerk with short black hair in a dark navy long-sleeve work uniform with cuffs rolled to the forearm enters from the lower right, a worn name badge on his left chest catching hard cold white fluorescent light, an old scald scar on the back of his right hand; blurred counter edge and rain-streaked glass door with neon reflection behind, cold blue desaturated grade, light film grain, shallow depth of field, 9:16 vertical",
+  "negative_prompt": "换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 多余路人, 多串萝卜, 串错物料, 蒸汽过曝成白屏, 手部变形, 卡通感",
+  "command": "# 溯源：registry primary = @beatra-ai/beatra-ai-video-studio（底层 MiniMax-H3，草稿 768P/720p ¥2.5/5s）；技能内部 CLI/HTTP 端点未公开，出片走同底座 MiniMax-H3 出片接口，密钥一律环境变量占位。\n# 路径基准：bible 参考图写作 15-bible/... 是「run 根相对」，命令里按 runs/20261216-1700-night-store-v2/ 前缀解析；输出与尾帧写作 runs/<runId>/30-assets/... 是「项目根相对」，命令里按绝对路径解析。\n# 段内第 1 镜：mode=ref2v，--ref 指向 bible 定版图（15-bible/characters/azhe/three_quarter.png / 15-bible/scenes/S1/plate.png / 15-bible/style-frames/02.png）；本镜尾帧抽到 runs/20261216-1700-night-store-v2/30-assets/frames/S1-01-last.png 后即 S1-02 的 --first-frame。\n# 时长 4s（计费按契约 ceil(4/5)=1 × 5s 单元 × ¥2.5 = ¥2.50 估算；若模型无 4s 原生档、请求被抬到 6s，实际账单以厂商档位为准，末尾 ffmpeg 裁齐到 4s）。\n# dry_run=true 现状：以下命令一条未执行；S1-01.mp4 与 frames/S1-01-last.png 均未生成（status=mock，非造假）。\nif (-not $env:MINIMAX_API_KEY) { throw 'missing env MINIMAX_API_KEY（真实模式必需，dry_run 不执行）' }\n$out = \"C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/30-assets/S1-01.mp4\"\n$ref0 = \"C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/15-bible/characters/azhe/three_quarter.png\"\n$ref1 = \"C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/15-bible/scenes/S1/plate.png\"\n$ref2 = \"C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/15-bible/style-frames/02.png\"\nnpx --yes skillhub@latest run beatra-ai-video-studio --mode ref2v --model \"MiniMax-H3\" --resolution 720p --aspect-ratio 9:16 --duration 4 --ref $ref0 --ref $ref1 --ref $ref2 --prompt \"【bible-v1 锚点串·全片逐字锁定·locked_at 2026-12-16T09:01:06Z】人物锚：阿哲：25 岁，黑色短发，深蓝长袖工装，袖口挽到小臂，左胸工牌（编号磨得发白），右手虎口一道旧烫疤；场景锚（S1）：便利店收银台与关东煮台，冷白灯管顶光，雨夜玻璃门霓虹反射，关东煮锅白汽，墙钟 2:58；道具锚：唯一一串白萝卜，竹签串起，浮在关东煮汤面，表皮微透、汤面泛油光；风格锚：冷调悬疑 / 冷静克制：冷白灯管、雨夜霓虹、写实电影感、手持微晃；统一负向锚：换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂。 cinematic extreme close-up, handheld macro shot on a stainless steel oden pot at a night convenience store counter at 2:58 AM, the pot lid lifted a slit, thick white steam bursting into the lens and filling the upper foreground, the only radish skewer floating on the broth with translucent skin and oily sheen; the forearm of a 25-year-old male clerk with short black hair in a dark navy long-sleeve work uniform with cuffs rolled to the forearm enters from the lower right, a worn name badge on his left chest catching hard cold white fluorescent light, an old scald scar on the back of his right hand; blurred counter edge and rain-streaked glass door with neon reflection behind, cold blue desaturated grade, light film grain, shallow depth of field, 9:16 vertical\" --negative-prompt \"换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 多余路人, 多串萝卜, 串错物料, 蒸汽过曝成白屏, 手部变形, 卡通感\" --output $out\nif (-not (Test-Path $out) -or (Get-Item $out).Length -le 0) { throw 'output missing or 0 bytes' }\nffmpeg -y -i $out -t 4 -c copy \"$out.cut.mp4\"; if (Test-Path \"$out.cut.mp4\") { Move-Item -Force \"$out.cut.mp4\" $out }\nffmpeg -y -sseof -0.15 -i $out -frames:v 1 -update 1 \"C:/Users/EDY/Desktop/剧本V1/runs/20261216-1700-night-store-v2/30-assets/frames/S1-01-last.png\"",
+  "dry_run": true,
+  "notes": "段内首镜 ref2v：参考 bible 角色三视图（azhe/three_quarter）+ 场布板（scenes/S1/plate）+ 镜头语言风格帧（style-frames/02）；dry_run 下不生成 mp4/png，last_frame_ref 为尾帧约定抽取路径。"
+}

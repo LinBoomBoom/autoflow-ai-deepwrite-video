@@ -1,0 +1,157 @@
+{
+  "scene_id": "S1",
+  "segment_id": "seg-S1",
+  "scene_notes": "S1 便利店收银台与关东煮台，剧本 est_sec=22s；5 镜 4+3+5+4+6=22s（偏差 0%，片段 22s∈8–25s）。0–3 秒不设空镜：S1-01 由锅盖白汽 + 阿哲手臂 + 唯一一串白萝卜开场。证据链逐镜加码：白汽萝卜 → 墙钟 2:58 空镜建立 → 客人进门全干 → 纸杯与三枚硬币 → 鞋边水印对客人脚下干地（价值转变落点）。cheap 仅 1 镜（S1-02 空镜，3s），其余为人物/道具/反转镜头走 primary；本场人物与道具占绝大多数，cheap 无法占多数，成本 13.5 仍在预算线内。",
+  "shots": [
+    {
+      "shot_id": "S1-01",
+      "segment_id": "seg-S1",
+      "order": 1,
+      "duration_sec": 4,
+      "shot_size": "特写（大特写）",
+      "camera": "手持贴近锅面，随白汽上升极缓上摇，机身微晃",
+      "prompt_zh": "大特写：深夜便利店收银台上的不锈钢关东煮锅，锅盖被掀起一条缝，白色蒸汽直冲镜头、糊满前景；蒸汽散开处，锅内汤面上只剩唯一一串白萝卜，竹签串起，表皮微透、汤面泛油光；阿哲（25 岁，黑色短发）的手臂从画面右下横入，深蓝色长袖工装、袖口挽到小臂，左胸工牌在冷白灯管顶光下反光，右手虎口一道旧烫疤；背景虚化，是收银台一角与带雨痕的玻璃门霓虹反射，地砖有冷反光。",
+      "prompt_en": "cinematic extreme close-up, handheld macro shot on a stainless steel oden pot at a night convenience store counter at 2:58 AM, the pot lid lifted a slit, thick white steam bursting into the lens and filling the upper foreground, the only radish skewer floating on the broth with translucent skin and oily sheen; the forearm of a 25-year-old male clerk with short black hair in a dark navy long-sleeve work uniform with cuffs rolled to the forearm enters from the lower right, a worn name badge on his left chest catching hard cold white fluorescent light, an old scald scar on the back of his right hand; blurred counter edge and rain-streaked glass door with neon reflection behind, cold blue desaturated grade, light film grain, shallow depth of field, 9:16 vertical",
+      "negative_prompt": "换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 多余路人, 多串萝卜, 串错物料, 蒸汽过曝成白屏, 手部变形, 卡通感",
+      "first_frame": {
+        "required": true,
+        "prompt": "首帧（ref2v 起帧，参考 15-bible/characters/azhe/three_quarter.png 与 15-bible/scenes/S1/plate.png）：平视锅面的大特写，不锈钢锅盖刚被掀起一条缝，白汽从缝里冲出、模糊画面上半部；锅内汤面只露出一串竹签白萝卜的边缘，表皮微透；画面右下角横入一只手臂，深蓝色长袖工装、袖口挽到小臂，右手虎口一道旧烫疤；左胸工牌在冷白灯管顶光下反光；背景收银台与雨痕玻璃门虚化，9:16 竖构图。"
+      },
+      "last_frame": {
+        "required": true,
+        "prompt": "尾帧：同一锅面机位原地不动，白汽散薄、锅盖半开，锅内唯一一串竹签白萝卜清晰可见，表皮微透、汤面泛油光；阿哲的手停在画面右下、指尖朝右侧纸杯方向，左胸工牌仍反光；背景带入收银台一角与屏幕朝下倒扣的黑色旧手机边缘，冷白灯管顶光不变（供 S1-02 全景起帧）。"
+      },
+      "dialogue": "",
+      "sfx": "金属锅盖轻响、汤汁轻沸咕嘟、灯管电流嗡鸣、蒸汽冲向麦克风的细响",
+      "bgm_mood": "极低频氛围垫，无旋律",
+      "refs": {
+        "characters": ["azhe"],
+        "scene": "S1",
+        "props": ["radish"],
+        "style_frame": "sf-02"
+      },
+      "model_hint": "primary",
+      "est_cost_cny": 2.5
+    },
+    {
+      "shot_id": "S1-02",
+      "segment_id": "seg-S1",
+      "order": 2,
+      "duration_sec": 3,
+      "shot_size": "全景",
+      "camera": "固定机位，轻微手持呼吸感，无推拉",
+      "prompt_zh": "全景空镜：凌晨两点五十八的便利店收银台与关东煮台，画面内无人；冷白灯管顶光，画面左侧收银机与半开的抽屉，柜台角一部屏幕朝下倒扣的黑色旧手机；画面右侧不锈钢关东煮锅锅盖半开、白汽缓慢上升，锅内只剩一串竹签白萝卜；背景墙上挂钟指针停在 2:58，右侧玻璃门上雨水竖着往下流，雨夜青蓝与暗红霓虹在门上反光；地砖有一层冷反光。",
+      "prompt_en": "cinematic wide establishing shot, empty night convenience store checkout counter and oden station at 2:58 AM with no people in frame, hard cold white fluorescent ceiling light, cash register and a half-open drawer at frame left, a black old phone lying face down on the counter corner, stainless steel oden pot with its lid half open at frame right and slow white steam rising, only one radish skewer left in the pot, a wall clock stopped at 2:58 in the background, vertical rain running down the glass door with cyan and dim red neon reflections, glossy tiled floor, cool desaturated palette, light film grain, static camera with faint handheld breathing, 9:16 vertical, shallow depth of field",
+      "negative_prompt": "换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 多余路人, 人物入画, 墙钟读数错误, 多串萝卜, 地面积水, 过曝, 卡通感",
+      "first_frame": {
+        "required": true,
+        "prompt": "首帧（承接 S1-01 尾帧，机位后拉成全景）：收银台与关东煮台全貌，冷白灯管顶光；画面左侧收银机与半开抽屉，柜台角屏幕朝下倒扣的黑色旧手机；画面右侧关东煮锅锅盖半开、白汽缓慢上升，锅内一串竹签白萝卜；背景墙钟 2:58，玻璃门雨痕与青蓝、暗红霓虹反射；地砖冷反光；画面内无人，9:16 竖构图。"
+      },
+      "last_frame": {
+        "required": true,
+        "prompt": "尾帧：同一全景机位不动，白汽略淡；右侧玻璃门被推开一条缝，门上挂的门铃挂件轻晃，冷白灯管在门玻璃上的反射拉长，门外仍是垂落的雨帘与虚化霓虹；画面内仍然无人（供 S1-03 中景起帧）。"
+      },
+      "dialogue": "",
+      "sfx": "冰柜低鸣、雨点敲玻璃、灯管电流声、远处车流压过积水",
+      "bgm_mood": "低频悬疑氛围，单音拉长",
+      "refs": {
+        "characters": [],
+        "scene": "S1",
+        "props": ["radish", "phone"],
+        "style_frame": "sf-01"
+      },
+      "model_hint": "cheap",
+      "est_cost_cny": 1.0
+    },
+    {
+      "shot_id": "S1-03",
+      "segment_id": "seg-S1",
+      "order": 3,
+      "duration_sec": 5,
+      "shot_size": "中景",
+      "camera": "手持中景，随人物入画向右轻移半步",
+      "prompt_zh": "中景：收银台后，阿哲（25 岁，黑色短发，深蓝色长袖工装、袖口挽到小臂，左胸磨白的工牌）抬头看一眼墙上的挂钟 2:58，右手把柜台角那部屏幕朝下倒扣的黑色旧手机往旁边挪两指；门铃轻响，客人（约 50 岁，灰白短发，深灰色旧夹克、右肩布料磨白、右肩挎旧背包）站到柜台前，肩头、袖口、鞋面全干，没有一点水痕；身后玻璃门外雨帘竖流、霓虹虚化，冷白灯管顶光在两人脸上打出硬边。",
+      "prompt_en": "cinematic medium shot behind the counter, Azhe, a 25-year-old male clerk with short black hair in a dark navy long-sleeve work uniform with cuffs rolled to the forearm and a worn pale name badge on his left chest, lifts his eyes to the wall clock at 2:58 and nudges a face-down black old phone aside with his right hand; the door chime rings, a guest about 50 years old with short grey-white hair, a worn dark grey jacket with a faded right shoulder and an old backpack on his right shoulder, steps up to the counter, his shoulders, cuffs and shoes completely dry with no water marks; vertical rain and blurred neon behind the glass door, hard cold white key light on both faces, cool desaturated grade, handheld micro shake with a slight lateral move, shallow depth of field, 9:16 vertical, light film grain",
+      "negative_prompt": "换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 多余路人, 肩头湿透, 鞋面水渍, 雨伞, 多人入画, 带文字的店招",
+      "first_frame": {
+        "required": true,
+        "prompt": "首帧（承接 S1-02 尾帧，切到柜台后中景）：阿哲（25 岁，黑色短发，深蓝色长袖工装、袖口挽到小臂，左胸磨白工牌）站在收银台后抬头看向墙上的挂钟 2:58，右手搭在柜台角那部屏幕朝下倒扣的黑色旧手机上；画面右缘带进玻璃门与门铃挂件，冷白灯管顶光，9:16 竖构图。"
+      },
+      "last_frame": {
+        "required": true,
+        "prompt": "尾帧：中景机位不动，门铃刚停；客人（约 50 岁，灰白短发，深灰色旧夹克、右肩磨白、右肩旧背包）已在柜台前站定，肩头、袖口、鞋面干燥无水痕；阿哲的手停在台面纸杯旁，手机已被挪到画面左缘；背景雨帘与虚化霓虹不变，冷白顶光不变（供 S1-04 特写起帧）。"
+      },
+      "dialogue": "客人：老样子。",
+      "sfx": "门铃一响、雨声灌入后闷住、手机壳摩擦台面、冰柜低鸣",
+      "bgm_mood": "低频悬疑氛围，缓慢心跳感",
+      "refs": {
+        "characters": ["azhe", "guest"],
+        "scene": "S1",
+        "props": ["phone"],
+        "style_frame": "sf-03"
+      },
+      "model_hint": "primary",
+      "est_cost_cny": 2.5
+    },
+    {
+      "shot_id": "S1-04",
+      "segment_id": "seg-S1",
+      "order": 4,
+      "duration_sec": 4,
+      "shot_size": "特写",
+      "camera": "手持近距俯拍，随手上动作轻微下压",
+      "prompt_zh": "俯拍特写：冷白灯管顶光下的收银台台面；白色关东煮纸杯停在台面，勺柄没拆，杯口冒白汽，杯内一串竹签白萝卜，表皮微透；阿哲（25 岁，黑色短发，深蓝色长袖工装、袖口挽到小臂，右手虎口旧烫疤）的手把竹签插进纸杯，把杯子推到画面右侧；客人（约 50 岁，灰白短发，深灰色旧夹克）的手在台面中央放下三枚旧版一元硬币，叠在一起，最上面一枚边缘发黑，指尖干燥、没有水汽；台面被冷白灯拉出硬反光。",
+      "prompt_en": "cinematic close-up looking down at the checkout counter under hard cold white overhead light, a white oden paper cup resting on the counter with an unopened spoon still in it, steam rising from the rim, one radish skewer inside with translucent skin; the hand of Azhe, a 25-year-old clerk with short black hair in a dark navy long-sleeve uniform with cuffs rolled to the forearm and an old scald scar at the base of his right thumb, slides the skewer into the cup and pushes it to frame right; the dry hand of the guest, about 50 years old with short grey-white hair in a worn dark grey jacket, sets down three stacked old one-yuan coins with a blackened rim on the top one, no moisture on his fingertips; crisp reflections on the counter surface, shallow depth of field, handheld slight push down, 9:16 vertical, light film grain",
+      "negative_prompt": "换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 多余路人, 多串萝卜, 杯身文字, 塑料杯, 勺柄被拆开, 新版硬币, 纸币, 硬币散落, 手上水滴",
+      "first_frame": {
+        "required": true,
+        "prompt": "首帧（承接 S1-03 尾帧，切俯拍特写）：台面俯拍，阿哲的手正把一串竹签白萝卜往白色纸杯口里送，杯口冒白汽、勺柄没拆；台面另一侧三枚旧版一元硬币尚未落下，客人的手在画面右缘入画；冷白灯管顶光在台面拉出硬反光，9:16 竖构图。"
+      },
+      "last_frame": {
+        "required": true,
+        "prompt": "尾帧：同一俯拍特写不动，纸杯已被推到画面右侧，杯内一串白萝卜、杯口仍冒白汽；三枚旧版一元硬币叠放在台面中央，最上面一枚边缘发黑；客人的指尖停在硬币上方、干燥无水汽；阿哲的手退回画面左上角，冷白反光不变（供 S1-05 中近景起帧）。"
+      },
+      "dialogue": "阿哲：三块。",
+      "sfx": "纸杯摩擦台面、竹签轻碰杯壁、硬币落在台面、汤汁轻沸、雨声",
+      "bgm_mood": "低频悬疑氛围，弦乐单音",
+      "refs": {
+        "characters": ["azhe", "guest"],
+        "scene": "S1",
+        "props": ["radish", "paper_cup", "coins"],
+        "style_frame": "sf-02"
+      },
+      "model_hint": "primary",
+      "est_cost_cny": 2.5
+    },
+    {
+      "shot_id": "S1-05",
+      "segment_id": "seg-S1",
+      "order": 5,
+      "duration_sec": 6,
+      "shot_size": "中近景",
+      "camera": "手持中近景，机位略低于柜台，随视线轻微下摇再回正",
+      "prompt_zh": "中近景，机位略低、带到地面：阿哲（25 岁，黑色短发，深蓝色长袖工装、袖口挽到小臂，左胸磨白工牌）低头拉开收银抽屉，手在抽屉里翻找零钱；镜头下摇到地砖——他深色运动鞋鞋边一圈水印，柜台另一侧的客人（约 50 岁，灰白短发，深灰色旧夹克、右肩旧背包）脚下一片地砖干燥无水；再抬头时，客人已端着一只冒白汽的白色纸杯走向窗边高脚凳，地砖上没有一个湿印；背景玻璃门雨水竖流、霓虹反光，冷白灯管顶光。",
+      "prompt_en": "cinematic medium close shot from a slightly low angle that includes the floor, Azhe, a 25-year-old clerk with short black hair in a dark navy long-sleeve uniform with cuffs rolled to the forearm and a worn badge on his left chest, looks down and pulls open the cash drawer, his hand searching for change; the camera tilts down to the tiles, a ring of water around his wet dark sneakers while the tiles under the guest's shoes stay bone dry; the guest, about 50 years old with short grey-white hair, a worn dark grey jacket and an old backpack, is already walking away with a steaming white paper cup toward the window stool, leaving no wet footprints; vertical rain and neon reflections on the glass door behind, hard cold white top light, cool desaturated grade, handheld micro shake, shallow depth of field, 9:16 vertical, light film grain",
+      "negative_prompt": "换脸, 年龄不符, 服装变化, 发型变化, 五官变形, 多余人物, 塑料感 3D 渲染, 过度磨皮, 廉价滤镜, 畸形手指, 文字水印, LOGO 水印, 画面撕裂, 多余路人, 湿鞋印拖痕, 客人鞋面水渍, 雨伞, 地面多行脚印, 地面积水",
+      "first_frame": {
+        "required": true,
+        "prompt": "首帧（承接 S1-04 尾帧，切中近景略低机位）：阿哲（25 岁，黑色短发，深蓝色长袖工装、袖口挽到小臂）低头拉开收银抽屉，手伸进抽屉；台面右缘白色纸杯冒白汽、杯内一串白萝卜，三枚旧版一元硬币叠放在台面中央；冷白灯管顶光在左胸工牌上反光；地砖尚未下摇，画面右缘带客人深灰旧夹克的一角，9:16 竖构图。"
+      },
+      "last_frame": {
+        "required": false,
+        "prompt": ""
+      },
+      "dialogue": "阿哲：伞呢？／客人：忘店里了。／阿哲：外面下着呢。／客人：不远。",
+      "sfx": "收银抽屉滑轨声、硬币轻碰、雨声、客人脚步渐远后消失",
+      "bgm_mood": "低频悬疑氛围，贴近的低鸣收尾",
+      "refs": {
+        "characters": ["azhe", "guest"],
+        "scene": "S1",
+        "props": ["paper_cup"],
+        "style_frame": "sf-01"
+      },
+      "model_hint": "primary",
+      "est_cost_cny": 5.0
+    }
+  ]
+}

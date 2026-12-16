@@ -1,0 +1,73 @@
+{
+  "schema": "platforms/2.0",
+  "updated": "2026-12-16",
+  "description": "制片台 v2 发布平台规格：抖音（单条/合集）与红果短剧（分集）。publish 阶段与 validate-run 的 G7 门禁按本文件校验。",
+  "platforms": {
+    "douyin": {
+      "name": "抖音",
+      "kind": "single_or_collection",
+      "video": {
+        "aspect": "9:16",
+        "width": 1080,
+        "height": 1920,
+        "duration_sec": { "min": 15, "max": 180 },
+        "fps": 30,
+        "codec": "h264",
+        "bitrate": "8-12Mbps"
+      },
+      "cover": { "aspect": "3:4", "width": 1080, "height": 1440, "text_max_chars": 8 },
+      "copy": {
+        "title_max_chars": 20,
+        "description_max_chars": 80,
+        "hashtags": { "min": 3, "max": 5 }
+      },
+      "required_fields": ["title_options", "description", "hashtags", "cover", "checklist", "status"],
+      "checklist": [
+        "竖屏 9:16",
+        "开头 3 秒有钩子",
+        "字幕安全区（底部/右侧 UI 留白）",
+        "无违规词",
+        "BGM 有授权口径",
+        "封面可读不剧透"
+      ]
+    },
+    "hongguo": {
+      "name": "红果短剧",
+      "kind": "episodic",
+      "video": {
+        "aspect": "9:16",
+        "width": 1080,
+        "height": 1920,
+        "duration_sec": { "min": 60, "max": 180 },
+        "fps": 30,
+        "codec": "h264",
+        "bitrate": "8-12Mbps"
+      },
+      "cover": { "aspect": "3:4", "width": 1080, "height": 1440, "text_max_chars": 10 },
+      "copy": {
+        "drama_name_max_chars": 30,
+        "synopsis_max_chars": 120,
+        "episode_title_max_chars": 20
+      },
+      "drama_required_fields": [
+        "name",
+        "total_episodes",
+        "episode_index",
+        "episode_title",
+        "synopsis",
+        "cover",
+        "cast",
+        "genres"
+      ],
+      "required_fields": ["drama", "episode", "cover", "checklist", "status"],
+      "checklist": [
+        "分集信息齐全（剧名/集数/本集序号/本集标题/简介/封面/演员/题材）",
+        "单集时长达标（60–180s）",
+        "每集有钩子与下集引导",
+        "封面标题不剧透",
+        "字幕合规",
+        "无版权风险音乐"
+      ]
+    }
+  }
+}

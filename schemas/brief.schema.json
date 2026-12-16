@@ -2,19 +2,9 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "pipeline/schemas/brief.schema.json",
   "title": "00-brief.json",
-  "description": "一次 run 的输入 brief。契约 docs/00-contract.md 第 4.1 节。",
+  "description": "一次 run 的输入 brief。v2 增加 platforms/primary_platform/episode 可选字段（v1 brief 仍合法）。",
   "type": "object",
-  "required": [
-    "runId",
-    "title",
-    "topic",
-    "duration_sec",
-    "aspect",
-    "platform",
-    "language",
-    "budget_cny",
-    "dry_run"
-  ],
+  "required": ["runId", "title", "topic", "duration_sec", "aspect", "language", "budget_cny", "dry_run"],
   "properties": {
     "runId": { "type": "string" },
     "title": { "type": "string" },
@@ -23,6 +13,21 @@
     "duration_sec": { "type": "number" },
     "aspect": { "type": "string" },
     "platform": { "type": "string" },
+    "platforms": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "primary_platform": { "type": "string" },
+    "episode": {
+      "type": "object",
+      "required": ["series_name", "index", "title", "total_planned"],
+      "properties": {
+        "series_name": { "type": "string" },
+        "index": { "type": "integer" },
+        "title": { "type": "string" },
+        "total_planned": { "type": "integer" }
+      }
+    },
     "language": { "type": "string" },
     "style": { "type": "string" },
     "audience": { "type": "string" },

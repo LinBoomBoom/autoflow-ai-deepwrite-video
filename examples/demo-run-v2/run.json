@@ -1,0 +1,88 @@
+{
+  "run_id": "20261216-1700-night-store-v2",
+  "pipeline_version": "2.0",
+  "mode": "workflow",
+  "dry_run": true,
+  "started_at": "2026-12-16T08:50:50.798Z",
+  "finished_at": "2026-12-16T17:42:26+08:00",
+  "stages": [
+    {
+      "id": "G0_brief",
+      "status": "done",
+      "agent": "producer",
+      "artifact": "00-brief.json",
+      "detail": "runId=20261216-1700-night-store-v2 / 夜班便利店的最后一单 / 60s / 预算 ¥60 / dry_run=true / platforms=douyin,hongguo / scene_target=3"
+    },
+    {
+      "id": "S1_script",
+      "status": "done",
+      "agent": "screenwriter",
+      "artifact": "10-script.json",
+      "detail": "3 场 / 60s"
+    },
+    {
+      "id": "S2_bible",
+      "status": "done",
+      "agent": "art-director",
+      "artifact": "15-bible/bible.json",
+      "detail": "角色 2 / 场景 3 / 道具 7 / 风格帧 3"
+    },
+    {
+      "id": "S3_storyboard",
+      "status": "done",
+      "agent": "storyboard",
+      "artifact": "25-segments.json",
+      "detail": "3 场 / 15 镜 / 3 片段 / 60s"
+    },
+    {
+      "id": "S4_assets",
+      "status": "done",
+      "agent": "asset-director",
+      "artifact": "30-assets/manifest.json",
+      "detail": "3 片段 / 15 镜：ok=0 mock=15 failed=0；chain_all_ok=true；成本 ¥0/48"
+    },
+    {
+      "id": "S5_assembly",
+      "status": "done",
+      "agent": "editor",
+      "artifact": "35-edit/edl.json",
+      "detail": "EDL=true 字幕=51 字符 母版=true 总时长 60s"
+    },
+    {
+      "id": "S6_review",
+      "status": "failed",
+      "agent": "qc-reviewer",
+      "artifact": "40-review/review.json",
+      "detail": "第 2 轮 verdict=revise / story=8 visual=6 compliance=7 publish_ready=6",
+      "note": "未过 G6：存在 1 条 severity=high（S3-05 道具数量与 anchors.props.radish「唯一一串」互斥）；regen_shots=[S3-05]、regen_segments=[seg-S3] 尚未回灌，转 CS3 人工"
+    },
+    {
+      "id": "S7_publish",
+      "status": "skipped",
+      "agent": "publisher",
+      "artifact": "50-publish/",
+      "detail": "G6 未通过（revise），发布阶段不执行",
+      "note": "G7_publish 记 fail（blocked_by_G6_revise，非发布失败）；50-publish/ 目录未生成"
+    }
+  ],
+  "budget": {
+    "cap_cny": 60,
+    "spent_cny": 0,
+    "est_cny": 34
+  },
+  "gate": {
+    "G1_script": "pass",
+    "G2_bible": "pass",
+    "G3_storyboard": "pass",
+    "G4_assets": "pass",
+    "G5_assembly": "pass",
+    "G6_review": "revise",
+    "G7_publish": "fail"
+  },
+  "checkstops": {
+    "CS1_script": "pending",
+    "CS2_bible": "pending",
+    "CS3_master": "pending",
+    "CS4_publish": "skipped"
+  }
+}

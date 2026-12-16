@@ -1,0 +1,26 @@
+{
+  "runId": "20261216-1700-night-store-v2",
+  "title": "夜班便利店的最后一单",
+  "topic": "悬疑反转 / 都市孤独",
+  "logline_hint": "夜班店员发现每天凌晨三点来买同一种关东煮的客人，其实早在三年前就死在这家店门口",
+  "duration_sec": 60,
+  "aspect": "9:16",
+  "platforms": [
+    "douyin",
+    "hongguo"
+  ],
+  "primary_platform": "douyin",
+  "episode": {
+    "series_name": "夜班便利店",
+    "index": 1,
+    "title": "第一集：关东煮",
+    "total_planned": 3
+  },
+  "language": "zh",
+  "style": "写实电影感，冷色调，手持微晃，霓虹反射",
+  "audience": "18-30 岁短视频与短剧用户",
+  "budget_cny": 60,
+  "dry_run": true,
+  "allow_regenerate": 1,
+  "scaffolded_at": "2026-12-16T08:50:50.798Z"
+}
