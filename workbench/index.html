@@ -26,6 +26,7 @@
       </div>
 
       <div class="topbar-right">
+        <div id="topbar-ops" class="topbar-ops"></div>
         <div id="topbar-metrics" class="topbar-metrics"></div>
         <button id="refresh-btn" class="ghost-btn" type="button" title="立即刷新（页面每 3 秒自动刷新）">↻ 刷新</button>
         <span id="refresh-time" class="refresh-time">—</span>
@@ -62,6 +63,7 @@
       <main class="main">
         <nav class="tabs" id="tabs" aria-label="制片台页签">
           <button class="tab-btn" type="button" data-tab="overview" role="tab">▤ 概览</button>
+          <button class="tab-btn" type="button" data-tab="script" role="tab">✍ 剧本</button>
           <button class="tab-btn" type="button" data-tab="shots" role="tab">🎞 分镜预览</button>
           <button class="tab-btn" type="button" data-tab="bible" role="tab">🎨 定版资产</button>
           <button class="tab-btn" type="button" data-tab="review" role="tab">📊 自检</button>
@@ -85,6 +87,69 @@
         <span id="footer-poll">轮询 3s</span>
       </span>
     </footer>
+
+
+    <div id="jobs-drawer" class="jobs-drawer hidden" aria-hidden="true">
+      <div class="jobs-drawer-head">
+        <h3>任务面板</h3>
+        <button id="jobs-close" class="ghost-btn small-btn" type="button">关闭</button>
+      </div>
+      <div id="jobs-list" class="jobs-list"></div>
+    </div>
+
+    <div id="project-modal-backdrop" class="modal-backdrop hidden" aria-hidden="true">
+      <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+        <h3 id="project-modal-title">＋ 新建批次</h3>
+        <form id="project-form" autocomplete="off">
+          <div class="field-grid">
+            <label class="field"><span>标题</span><input id="project-title" type="text" maxlength="80" placeholder="例如：夜班便利店的最后一单" /></label>
+            <label class="field"><span>题材</span><input id="project-topic" type="text" maxlength="60" placeholder="悬疑反转 / 都市孤独" /></label>
+          </div>
+          <label class="field"><span>一句话灵感</span><textarea id="project-logline" rows="2" maxlength="300" placeholder="夜班店员发现每天凌晨三点来的客人，其实三年前就死了"></textarea></label>
+          <div class="field-grid">
+            <label class="field"><span>时长（15-180 秒）</span><input id="project-duration" type="number" min="15" max="180" value="60" /></label>
+            <label class="field"><span>画幅</span><input id="project-aspect" type="text" value="9:16" readonly /></label>
+            <label class="field"><span>预算（元）</span><input id="project-budget" type="number" min="1" value="60" /></label>
+          </div>
+          <div class="field">
+            <span>发布平台</span>
+            <label class="checkbox-field"><input id="project-platform-douyin" type="checkbox" checked /> 抖音</label>
+            <label class="checkbox-field"><input id="project-platform-hongguo" type="checkbox" checked /> 红果短剧</label>
+          </div>
+          <div id="project-episode-fields" class="field-grid">
+            <label class="field"><span>剧名</span><input id="project-series-name" type="text" value="夜班便利店" /></label>
+            <label class="field"><span>本集序号</span><input id="project-episode-index" type="number" min="1" value="1" /></label>
+            <label class="field"><span>本集标题</span><input id="project-episode-title" type="text" value="第一集" /></label>
+            <label class="field"><span>计划总集数</span><input id="project-total-planned" type="number" min="1" value="1" /></label>
+          </div>
+          <label class="checkbox-field"><input id="project-dry-run" type="checkbox" checked /> 试运行（dry_run：不调用付费 API，素材全 mock）</label>
+          <div id="project-real-fields" class="field-grid hidden">
+            <label class="checkbox-field"><input id="project-real-confirm" type="checkbox" /> 我确认真实调用付费 API</label>
+            <label class="field"><span>确认预算（需 ≥ 预算上限）</span><input id="project-confirm-budget" type="number" min="1" value="60" /></label>
+          </div>
+          <div class="modal-hint">创建后会写入 <code>briefs/&lt;runId&gt;.brief.json</code> 并生成 <code>runs/&lt;runId&gt;/</code> 骨架；下一步点「AI 写剧本」。</div>
+          <div class="modal-actions">
+            <button type="button" id="project-cancel" class="ghost-btn">取消</button>
+            <button type="submit" class="primary-btn">创建批次</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="real-modal-backdrop" class="modal-backdrop hidden" aria-hidden="true">
+      <div class="modal" role="dialog" aria-modal="true">
+        <h3>真实出片确认</h3>
+        <p id="real-modal-info" class="modal-hint"></p>
+        <form id="real-call-form">
+          <label class="checkbox-field"><input id="real-confirm" type="checkbox" /> 我确认真实调用付费 API</label>
+          <label class="field"><span>确认预算（需 ≥ 批次预算上限）</span><input id="real-confirm-budget" type="number" min="1" /></label>
+          <div class="modal-actions">
+            <button type="button" id="real-cancel" class="ghost-btn">取消</button>
+            <button type="submit" class="danger-btn">确认真实执行</button>
+          </div>
+        </form>
+      </div>
+    </div>
 
     <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="false"></div>
 

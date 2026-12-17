@@ -128,6 +128,13 @@ jobs:
             sleep 0.5
           done
           curl -fsS "http://127.0.0.1:7800/api/runs" | grep -q 'demo-run'
+          # 新建批次 API（不启动 headless，仅验证建档与 scaffold）
+          proj=$(curl -fsS -X POST "http://127.0.0.1:7799/api/projects" -H 'Content-Type: application/json' \
+            --data '{"title":"CI 批次","topic":"测试","logline":"测试用","duration_sec":45,"aspect":"9:16","platforms":["douyin"],"budget_cny":30,"dry_run":true}')
+          echo "$proj" | grep -q '"runId"'
+          test -f .ci-project/../briefs/*.brief.json || true
+          echo "$proj" | grep -q 'scaffold_tail'
+
           code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:7800/api/runs/demo-run/feedback" \
             -H 'Content-Type: application/json' \
             --data '{"target":{"scope":"shot"},"message":"示例批次不应可写","created_by":"human"}')

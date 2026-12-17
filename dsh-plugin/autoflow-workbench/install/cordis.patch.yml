@@ -1,4 +1,4 @@
-﻿# dsh-autoflow-workbench — profile patch entry
+# dsh-autoflow-workbench — profile patch entry
 #
 # 把下面这段 `- insert:` 追加到目标 profile 的 cordis.patch.yml 末尾
 # （Windows: %USERPROFILE%\.dsh\profiles\<profile>\cordis.patch.yml），然后重启该 profile。
@@ -8,6 +8,8 @@
 #   - `config` 是整行替换，不是深合并：要调端口就改这里的 port，client 的 iframe 会读同源配置。
 #   - `port` 需要与 DSH 无关的独立端口（默认 7777），只监听 127.0.0.1。
 #   - 第一个启动的实例会 spawn `<skillDir>/scripts/workbench.mjs`；后续实例探测到 /api/health 已通就复用。
+#   - `dshBin` 指向 DSH 的 `lib/bin.js`：制片台用它执行 headless 任务（AI 写剧本/建模/出片等）。
+#     留空时服务端自动探测（process.execPath 向上找 / DSH_BIN 环境变量），探测失败则任务不可执行。
 - insert:
     - id: autoflow-workbench
       name: dsh-autoflow-workbench
@@ -15,4 +17,5 @@
         port: 7777
         root: "<你的项目根，例如 D:/work/my-short-video>"
         skillDir: "<技能安装目录，例如 C:/Users/me/.dsh/skills/autoflow-ai-deepwrite-video>"
+        dshBin: "D:/DeepSeek Harness/resources/app/dsh-local/node_modules/@deepseek-ai/dsh/lib/bin.js"
 

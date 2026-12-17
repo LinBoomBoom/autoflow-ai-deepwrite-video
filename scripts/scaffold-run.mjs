@@ -140,10 +140,10 @@ function main() {
     finished_at: null,
     stages: STAGES.map((stage) => ({
       id: stage.id,
-      status: 'pending',
+      status: stage.id === 'G0_brief' ? 'done' : 'pending',
       agent: stage.agent,
       artifact: stage.artifact,
-      detail: '',
+      detail: stage.id === 'G0_brief' ? '批次需求已建档（脚手架生成）' : '',
     })),
     budget: { cap_cny: brief.budget_cny, spent_cny: 0, est_cny: 0 },
     gate: {

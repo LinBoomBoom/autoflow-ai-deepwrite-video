@@ -17,7 +17,7 @@
 
   const POLL_MS = 3000;
   const LIST_POLL_MS = 15000;
-  const TABS = ['overview', 'bible', 'shots', 'segments', 'review', 'proposals', 'publish', 'log'];
+  const TABS = ['overview', 'script', 'bible', 'shots', 'segments', 'review', 'proposals', 'publish', 'log'];
 
   /* ---------------------------------------------------------------- 中文词表（原始值只进 title） */
 
@@ -221,6 +221,15 @@
     health: null,
     healthError: false,
     lastRefresh: null,
+    jobs: [],
+    jobsError: null,
+    jobsOpen: false,
+    scriptMd: null,
+    scriptJsonExists: false,
+    scriptLoadedFor: null,
+    scriptLoading: false,
+    projectModalOpen: false,
+    pendingRealJob: null,
     modalOpen: false,
     busy: false,
     pollTimer: null,
@@ -499,6 +508,7 @@
       state.lastRefresh = new Date();
       state.fallbackTried = false;
       renderAll({ skipContent: isEditingField() });
+      loadJobsForRun({ silent: true });
     } catch (error) {
       if (token !== viewToken) return;
       state.viewError = error.message;
@@ -595,6 +605,7 @@
     metrics.appendChild(metricItem('镜头', numZh(shots)));
     metrics.appendChild(metricItem('预算', `${cnyZh(budget.spent_cny)} / ${cnyZh(budget.cap_cny)}`));
     metrics.appendChild(metricItem('读取时间', state.lastRefresh ? fmtClock(state.lastRefresh) : '—'));
+    renderOpsBar();
 
     const refresh = $('#refresh-time');
     if (refresh) refresh.textContent = state.lastRefresh ? `上次读取 ${fmtClock(state.lastRefresh)}` : '—';
@@ -674,6 +685,20 @@
       .sort((a, b) => (stageOrder.has(a.key) ? stageOrder.get(a.key) : 1000 + a.index) - (stageOrder.has(b.key) ? stageOrder.get(b.key) : 1000 + b.index));
   }
 
+  function stepActionButton(stage, status) {
+    const kind = STAGE_KIND[stage.id];
+    if (!kind) return el('span', { class: 'step-action', attrs: { title: '该阶段无对应任务' }, text: '—' });
+    if (status === 'running') return el('button', { class: 'step-action', attrs: { type: 'button', disabled: true }, text: '⏸ 进行中' });
+    if (findRunningJob()) return el('button', { class: 'step-action', attrs: { type: 'button', disabled: true }, text: '… 任务中' });
+    const label = status === 'pending' ? '▶ 开始' : '↻ 重跑';
+    return el('button', {
+      class: 'step-action',
+      attrs: { type: 'button', disabled: isReadonly() },
+      text: label,
+      onclick: () => startJob(kind, '阶段 ' + (STAGE_LABELS[stage.id] || stage.id) + ' 手动执行'),
+    });
+  }
+
   function renderStepper() {
     const list = clear($('#stage-stepper'));
     const stages = currentStages();
@@ -687,6 +712,7 @@
             el('span', { class: 'step-dot', attrs: { 'aria-hidden': 'true' } }),
             el('span', { class: 'step-label', text: STAGE_LABELS[stage.id] || stage.id }),
             el('span', { class: 'step-status', text: zh(STAGE_STATUS, status) }),
+            stepActionButton(stage, status),
           ),
         );
       }
@@ -815,6 +841,7 @@
     renderQueueMini();
     renderTabs();
     renderFooter();
+    renderJobsDrawer();
     if (!skipContent) renderContent();
     updateTitle();
   }
@@ -840,6 +867,7 @@
     if (isReadonly()) box.appendChild(readonlyBanner());
     const renderers = {
       overview: renderOverview,
+      script: renderScript,
       bible: renderBible,
       shots: renderShots,
       segments: renderSegments,
@@ -1619,6 +1647,341 @@
   }
 
 
+  /* ---------------------------------------------------------------- 可操作化：任务 / 新建批次 / 剧本 */
+
+  const STAGE_KIND = {
+    S1_script: 'write_script',
+    S2_bible: 'bible',
+    S3_storyboard: 'storyboard',
+    S4_assets: 'assets',
+    S5_assembly: 'assembly',
+    S6_review: 'review',
+    S7_publish: 'publish',
+    S2_storyboard: 'storyboard',
+    S3_assets: 'assets',
+    S4_review: 'review',
+    S5_publish: 'publish',
+  };
+  const JOB_KIND_LABEL = {
+    run_pipeline: '跑全流程',
+    write_script: 'AI 写剧本',
+    bible: '建模定型',
+    storyboard: '分镜+分片',
+    assets: '分片产出',
+    assembly: '组装',
+    review: '内容自检',
+    publish: '双平台发布',
+    resume_review: '从自检续跑',
+  };
+  const JOB_STATUS = { running: '进行中', done: '已完成', failed: '失败' };
+  const SPEND_KINDS = ['assets', 'publish', 'run_pipeline'];
+
+  function jobTone(status) {
+    return status === 'done' ? 'ok' : status === 'failed' ? 'err' : 'info';
+  }
+
+  function currentRunIsDry() {
+    const brief = state.view && state.view.brief;
+    return !brief || brief.dry_run !== false;
+  }
+
+  function findRunningJob() {
+    return (state.jobs || []).find((job) => job.status === 'running') || null;
+  }
+
+  async function loadJobsForRun({ silent = true } = {}) {
+    if (!state.currentId) return;
+    try {
+      const data = await api(`/api/runs/${encodeURIComponent(state.currentId)}/jobs`);
+      state.jobs = Array.isArray(data.jobs) ? data.jobs : [];
+      state.jobsError = null;
+    } catch (error) {
+      state.jobsError = error.message;
+      if (!silent) toast(`读取任务失败：${error.message}`, 'err');
+    }
+    renderOpsBar();
+    renderJobsDrawer();
+    renderStepper();
+  }
+
+  async function startJob(kind, note) {
+    if (!state.currentId) return;
+    if (isReadonly()) {
+      toast('示例批次只读，不能执行任务', 'warn');
+      return;
+    }
+    if (!currentRunIsDry() && SPEND_KINDS.includes(kind)) {
+      openRealCallModal(kind, note);
+      return;
+    }
+    await postJob(kind, note, false);
+  }
+
+  async function postJob(kind, note, confirmRealCall) {
+    try {
+      const job = await api(`/api/runs/${encodeURIComponent(state.currentId)}/jobs`, {
+        method: 'POST',
+        body: { kind, note: note || null, ...(confirmRealCall ? { confirm_real_call: true } : {}) },
+      });
+      toast(`任务已启动：${JOB_KIND_LABEL[kind] || kind}（${job.id}）`, 'ok', 4000);
+      state.jobsOpen = true;
+      await loadJobsForRun();
+      await loadView({ silent: true });
+    } catch (error) {
+      toast(`任务启动失败：${error.message}`, 'err', 6000);
+    }
+  }
+
+  async function stopJob(jobId) {
+    try {
+      await api(`/api/runs/${encodeURIComponent(state.currentId)}/jobs/${encodeURIComponent(jobId)}/stop`, { method: 'POST', body: {} });
+      toast('已停止该任务', 'warn');
+      await loadJobsForRun();
+      await loadView({ silent: true });
+    } catch (error) {
+      toast(`停止失败：${error.message}`, 'err');
+    }
+  }
+
+  function renderOpsBar() {
+    const box = $('#topbar-ops');
+    if (!box) return;
+    clear(box);
+    const readonly = isReadonly();
+    const running = findRunningJob();
+    if (running) {
+      box.appendChild(badge(`任务进行中：${JOB_KIND_LABEL[running.kind] || running.kind}`, 'info'));
+      box.appendChild(el('button', { class: 'danger-btn small-btn', attrs: { type: 'button' }, text: '⏹ 停止', onclick: () => stopJob(running.id) }));
+    } else {
+      box.appendChild(el('button', { class: 'ghost-btn small-btn', attrs: { type: 'button', disabled: readonly }, text: '＋ 新建批次', onclick: openProjectModal }));
+      box.appendChild(el('button', { class: 'primary-btn small-btn', attrs: { type: 'button', disabled: readonly || !state.currentId }, text: '▶ 跑全流程', onclick: () => startJob('run_pipeline', '从当前工作台启动完整流水线') }));
+      box.appendChild(el('button', { class: 'ghost-btn small-btn', attrs: { type: 'button', disabled: readonly || !state.currentId }, text: '↻ 从自检续跑', onclick: () => startJob('resume_review', '自检后继续发布') }));
+    }
+    box.appendChild(el('button', { class: running ? 'ghost-btn small-btn' : 'ghost-btn small-btn', attrs: { type: 'button' }, text: `任务（${(state.jobs || []).length}）`, onclick: () => { state.jobsOpen = !state.jobsOpen; renderJobsDrawer(); } }));
+  }
+
+  function renderJobsDrawer() {
+    const drawer = $('#jobs-drawer');
+    if (!drawer) return;
+    drawer.classList.toggle('hidden', !state.jobsOpen);
+    if (!state.jobsOpen) return;
+    const list = clear($('#jobs-list'));
+    const jobs = state.jobs || [];
+    if (jobs.length === 0) {
+      list.appendChild(el('div', { class: 'empty small-empty' }, el('p', { class: 'empty-hint', text: '当前批次还没有任务。点阶段步进器上的「▶ 开始」或「跑全流程」发起。' })));
+      return;
+    }
+    for (const job of jobs) {
+      const duration = job.started_at && job.finished_at ? Math.max(1, Math.round((new Date(job.finished_at) - new Date(job.started_at)) / 1000)) : null;
+      const line = el('div', { class: 'job-head' },
+        badge(JOB_STATUS[job.status] || job.status, jobTone(job.status), `原始值：${job.status}`),
+        el('span', { class: 'job-kind', text: JOB_KIND_LABEL[job.kind] || job.kind }),
+        el('span', { class: 'muted small', text: [job.id, duration !== null ? `${duration}s` : null, job.exit_code !== null && job.exit_code !== undefined ? `exit ${job.exit_code}` : null].filter(Boolean).join(' · ') }),
+        job.status === 'running'
+          ? el('button', { class: 'danger-btn small-btn', attrs: { type: 'button' }, text: '停止', onclick: () => stopJob(job.id) })
+          : el('button', { class: 'link-btn', attrs: { type: 'button' }, text: '刷新', onclick: () => loadJobsForRun() }),
+      );
+      const errorLine = job.error ? el('div', { class: 'job-error', text: `错误摘要：${String(job.error).slice(0, 400)}` }) : null;
+      const log = el('details', { class: 'job-log' },
+        el('summary', { text: '查看日志（尾部 200 行）' }),
+        el('pre', { class: 'code-block', text: String(job.log_tail || '（暂无日志）').slice(-20000) }),
+      );
+      list.appendChild(el('div', { class: 'job-card', dataset: { jobId: job.id } }, line, errorLine, log));
+    }
+  }
+
+  function openProjectModal() {
+    const backdrop = $('#project-modal-backdrop');
+    if (!backdrop) return;
+    const form = $('#project-form');
+    if (form) form.reset();
+    const dry = $('#project-dry-run');
+    if (dry) dry.checked = true;
+    const real = $('#project-real-confirm');
+    if (real) real.checked = false;
+    const realWrap = $('#project-real-fields');
+    if (realWrap) realWrap.classList.add('hidden');
+    const hongguo = $('#project-platform-hongguo');
+    if (hongguo) hongguo.checked = true;
+    const epWrap = $('#project-episode-fields');
+    if (epWrap) epWrap.classList.remove('hidden');
+    const douyin = $('#project-platform-douyin');
+    if (douyin) douyin.checked = true;
+    backdrop.classList.remove('hidden');
+    document.body.classList.add('modal-open');
+    state.projectModalOpen = true;
+    const title = $('#project-title');
+    if (title) setTimeout(() => title.focus(), 30);
+  }
+
+  function closeProjectModal() {
+    const backdrop = $('#project-modal-backdrop');
+    if (!backdrop) return;
+    backdrop.classList.add('hidden');
+    document.body.classList.remove('modal-open');
+    state.projectModalOpen = false;
+  }
+
+  async function submitProject(event) {
+    event.preventDefault();
+    const title = String($('#project-title')?.value || '').trim();
+    const topic = String($('#project-topic')?.value || '').trim();
+    const logline = String($('#project-logline')?.value || '').trim();
+    const duration = Number($('#project-duration')?.value);
+    const budget = Number($('#project-budget')?.value);
+    const platforms = [];
+    if ($('#project-platform-douyin')?.checked) platforms.push('douyin');
+    if ($('#project-platform-hongguo')?.checked) platforms.push('hongguo');
+    const dryRun = $('#project-dry-run')?.checked !== false;
+    const realConfirm = $('#project-real-confirm')?.checked === true;
+    const confirmBudget = Number($('#project-confirm-budget')?.value);
+    if (!title) return toast('请填写标题', 'warn');
+    if (!(duration >= 15 && duration <= 180)) return toast('时长需在 15-180 秒', 'warn');
+    if (!(budget > 0)) return toast('预算需为正数', 'warn');
+    if (platforms.length === 0) return toast('至少选择一个平台', 'warn');
+    if (!dryRun && (!realConfirm || !(confirmBudget >= budget))) {
+      return toast('真实出片需勾选确认，且确认预算不得低于预算上限', 'err');
+    }
+    const episode = platforms.includes('hongguo')
+      ? {
+        series_name: String($('#project-series-name')?.value || '').trim(),
+        index: Number($('#project-episode-index')?.value) || 1,
+        title: String($('#project-episode-title')?.value || '').trim(),
+        total_planned: Number($('#project-total-planned')?.value) || 1,
+      }
+      : undefined;
+    const submit = $('#project-form button[type="submit"]');
+    if (submit) submit.disabled = true;
+    try {
+      const created = await api('/api/projects', {
+        method: 'POST',
+        body: { title, topic, logline, duration_sec: duration, platforms, budget_cny: budget, dry_run: dryRun, episode },
+      });
+      closeProjectModal();
+      toast(`批次已创建：${created.runId}。下一步：点「AI 写剧本」`, 'ok', 6000);
+      await refreshRuns({ silent: true });
+      await selectRun(created.runId, { initial: true });
+      state.tab = 'script';
+      writeUrl();
+      renderTabs();
+      renderContent();
+    } catch (error) {
+      toast(`新建批次失败：${error.message}`, 'err', 6000);
+    } finally {
+      if (submit) submit.disabled = false;
+    }
+  }
+
+  function openRealCallModal(kind, note) {
+    const backdrop = $('#real-modal-backdrop');
+    if (!backdrop) return;
+    state.pendingRealJob = { kind, note };
+    const info = $('#real-modal-info');
+    if (info) info.textContent = `即将执行「${JOB_KIND_LABEL[kind] || kind}」，本批次 dry_run=false，会真实调用付费 API。`;
+    const confirm = $('#real-confirm');
+    if (confirm) confirm.checked = false;
+    const budgetInput = $('#real-confirm-budget');
+    if (budgetInput) budgetInput.value = '';
+    backdrop.classList.remove('hidden');
+    document.body.classList.add('modal-open');
+  }
+
+  function closeRealCallModal() {
+    const backdrop = $('#real-modal-backdrop');
+    if (!backdrop) return;
+    backdrop.classList.add('hidden');
+    document.body.classList.remove('modal-open');
+    state.pendingRealJob = null;
+  }
+
+  async function submitRealCall(event) {
+    event.preventDefault();
+    const confirm = $('#real-confirm')?.checked === true;
+    const budget = Number($('#real-confirm-budget')?.value);
+    const cap = Number(state.view?.brief?.budget_cny);
+    if (!confirm) return toast('请先勾选确认真实调用付费 API', 'warn');
+    if (!(budget >= cap)) return toast(`确认预算不得低于预算上限 ¥${cap}`, 'warn');
+    const pending = state.pendingRealJob;
+    closeRealCallModal();
+    if (pending) await postJob(pending.kind, pending.note, true);
+  }
+
+  /* ---------------------------------------------------------------- 剧本页签 */
+
+  async function loadScript({ force = false } = {}) {
+    if (!state.currentId) return;
+    if (!force && state.scriptLoadedFor === state.currentId && state.scriptMd !== null) return;
+    try {
+      const data = await api(`/api/runs/${encodeURIComponent(state.currentId)}/script`);
+      state.scriptMd = typeof data.md === 'string' ? data.md : '';
+      state.scriptJsonExists = data.json_exists === true;
+      state.scriptLoadedFor = state.currentId;
+      renderScript();
+    } catch (error) {
+      toast(`读取剧本失败：${error.message}`, 'err');
+    }
+  }
+
+  function renderScript() {
+    const view = state.view;
+    if (state.currentId && state.scriptLoadedFor !== state.currentId) {
+      if (!state.scriptLoading) {
+        state.scriptLoading = true;
+        loadScript().finally(() => { state.scriptLoading = false; });
+      }
+      return el('div', { class: 'tab-body' }, el('div', { class: 'loading-card', text: '正在读取剧本…' }));
+    }
+    const wrap = el('div', { class: 'tab-body' });
+    const readonly = isReadonly();
+    const running = findRunningJob();
+    const textarea = el('textarea', {
+      id: 'script-editor',
+      class: 'script-editor',
+      attrs: { spellcheck: 'false', placeholder: '还没有剧本。点「AI 写剧本」，或在这里手写 Markdown 剧本后保存。' },
+      disabled: readonly,
+    });
+    textarea.value = state.scriptMd === null || state.scriptMd === undefined ? '' : String(state.scriptMd);
+    textarea.addEventListener('input', () => { state.scriptMd = textarea.value; });
+
+    const toolbarInfo = el('div', { class: 'toolbar-info' });
+    if (readonly) toolbarInfo.appendChild(badge('示例批次 · 只读', 'warn'));
+    else {
+      toolbarInfo.appendChild(el('button', { class: 'primary-btn small-btn', attrs: { type: 'button', disabled: Boolean(running) }, text: running ? '任务进行中…' : '✍ AI 写剧本', onclick: () => startJob('write_script', '在剧本页签发起 AI 写剧本') }));
+      toolbarInfo.appendChild(el('button', { class: 'ghost-btn small-btn', attrs: { type: 'button', disabled: Boolean(running) }, text: '🩺 AI 诊断', onclick: () => startJob('review', 'AI 诊断剧本与工件一致性（S6 自检）') }));
+      toolbarInfo.appendChild(el('button', { class: 'ghost-btn small-btn', attrs: { type: 'button', disabled: Boolean(running) }, text: '💾 保存', onclick: saveScript }));
+    }
+    wrap.appendChild(el('div', { class: 'toolbar' },
+      el('div', { class: 'toolbar-group' },
+        el('span', { class: 'toolbar-label', text: '剧本 10-script.md' }),
+        badge(state.scriptJsonExists ? '结构化剧本：存在' : '结构化剧本：待生成（点「AI 写剧本」）', state.scriptJsonExists ? 'ok' : 'warn'),
+        el('span', { class: 'muted small', text: `${(state.scriptMd || '').length} 字` }),
+      ),
+      toolbarInfo,
+    ));
+    wrap.appendChild(textarea);
+    wrap.appendChild(el('div', { class: 'panel-links' },
+      fileLink('10-script.json', '10-script.json'),
+      fileLink('10-script.md', '10-script.md'),
+      el('span', { class: 'muted small', text: '提示：手动保存只写 .md；结构化 10-script.json 由「AI 写剧本」重建。' }),
+    ));
+    return wrap;
+  }
+
+  async function saveScript() {
+    if (isReadonly()) return toast('示例批次只读，不能保存', 'warn');
+    if (!state.currentId) return;
+    const editor = $('#script-editor');
+    const md = editor ? editor.value : state.scriptMd;
+    try {
+      const result = await api(`/api/runs/${encodeURIComponent(state.currentId)}/script`, { method: 'PUT', body: { md } });
+      state.scriptMd = md;
+      toast(`已保存 10-script.md（${result.bytes} 字节）`, 'ok');
+    } catch (error) {
+      toast(`保存失败：${error.message}`, 'err');
+    }
+  }
+
+
   /* ---------------------------------------------------------------- Tab：自检 */
 
   function renderReview() {
@@ -2144,8 +2507,29 @@
     const form = $('#suggestion-form');
     if (form) form.addEventListener('submit', submitSuggestion);
 
+    const projectForm = $('#project-form');
+    if (projectForm) projectForm.addEventListener('submit', submitProject);
+    const projectCancel = $('#project-cancel');
+    if (projectCancel) projectCancel.addEventListener('click', closeProjectModal);
+    const projectBackdrop = $('#project-modal-backdrop');
+    if (projectBackdrop) projectBackdrop.addEventListener('click', (event) => { if (event.target === projectBackdrop) closeProjectModal(); });
+    const dryToggle = $('#project-dry-run');
+    if (dryToggle) dryToggle.addEventListener('change', () => { const wrap = $('#project-real-fields'); if (wrap) wrap.classList.toggle('hidden', dryToggle.checked); });
+    const hongguoToggle = $('#project-platform-hongguo');
+    if (hongguoToggle) hongguoToggle.addEventListener('change', () => { const wrap = $('#project-episode-fields'); if (wrap) wrap.classList.toggle('hidden', !hongguoToggle.checked); });
+
+    const realForm = $('#real-call-form');
+    if (realForm) realForm.addEventListener('submit', submitRealCall);
+    const realCancel = $('#real-cancel');
+    if (realCancel) realCancel.addEventListener('click', closeRealCallModal);
+    const realBackdrop = $('#real-modal-backdrop');
+    if (realBackdrop) realBackdrop.addEventListener('click', (event) => { if (event.target === realBackdrop) closeRealCallModal(); });
+    const jobsClose = $('#jobs-close');
+    if (jobsClose) jobsClose.addEventListener('click', () => { state.jobsOpen = false; renderJobsDrawer(); });
+
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && state.modalOpen) closeSuggestion();
+      if (event.key === 'Escape' && state.projectModalOpen) closeProjectModal();
     });
 
     window.addEventListener('popstate', () => {
@@ -2173,6 +2557,7 @@
     renderAll();
     loadHealth();
     refreshRuns({ initial: true, preferredRun: url.run });
+    loadJobsForRun({ silent: true });
     state.pollTimer = setInterval(pollTick, POLL_MS);
     state.listPollTimer = setInterval(() => refreshRuns({ silent: true }), LIST_POLL_MS);
   }

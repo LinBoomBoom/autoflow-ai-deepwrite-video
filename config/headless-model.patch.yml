@@ -1,0 +1,30 @@
+# 制片台 headless 执行器模型路由补丁
+# 用途：workbench.mjs 以 `dsh --profile headless --patch <本文件>` 方式启动一次性 Agent，
+#       强制使用 dxxc-token-hub 的 deepseek-v4.1-flash-1017（与 web profile 同一路模型），
+#       避免 headless 默认走 deepseek-official 而命中无效的 DEEPSEEK_API_KEY。
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      dxxc-token-hub:
+        displayName: 电信天翼云-星辰TokenHub
+        apiKeyEnv: DXXC_TOKEN_HUB_API_KEY
+        api: openai-completions
+        baseURL: https://ai.ctaigw.cn/v1
+        models:
+          - id: deepseek-v4.1-flash-1017
+            name: deepseek-v4.1-flash-1017
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              off: null
+              low: low
+              medium: medium
+              high: high
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: dxxc-token-hub
+    model: deepseek-v4.1-flash-1017

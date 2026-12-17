@@ -24,7 +24,8 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import os from 'node:os';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ASSET_ROOT = path.resolve(HERE, '..');
@@ -726,6 +727,8 @@ export function buildRunView(entry, context = {}) {
     edit: { edl, subtitles_chars: typeof subtitles === 'string' ? subtitles.length : null, subtitles_excerpt: typeof subtitles === 'string' ? subtitles.slice(0, 400) : null },
     master,
     platform_publish: platformPublish,
+    jobs: loadJobs(dir),
+    can_operate: entry.readonly !== true,
     review,
     publish,
     workbench: {
@@ -1145,6 +1148,607 @@ function targetLabel(target) {
 }
 
 /* ============================================================
+ * 5.5 可操作化：新建批次 / 剧本读写 / 任务执行（headless agent）
+ * ========================================================== */
+
+const JOB_TIMEOUT_MS = 45 * 60 * 1000;
+const JOB_KINDS = ['run_pipeline', 'write_script', 'bible', 'storyboard', 'assets', 'assembly', 'review', 'publish', 'resume_review'];
+const STAGE_TO_KIND = {
+  S1_script: 'write_script',
+  S2_bible: 'bible',
+  S3_storyboard: 'storyboard',
+  S4_assets: 'assets',
+  S5_assembly: 'assembly',
+  S6_review: 'review',
+  S7_publish: 'publish',
+  S2_storyboard: 'storyboard',
+  S3_assets: 'assets',
+  S4_review: 'review',
+  S5_publish: 'publish',
+};
+const CREDENTIAL_KEYS = ['DEEPSEEK_API_KEY', 'TENCENT_TOKENHUB_API_KEY', 'ZJTD_TOKEN_HUB_API_KEY', 'DXXC_TOKEN_HUB_API_KEY'];
+const RUNNING_JOBS = new Map(); // runId -> job（内存；落盘为准）
+
+function jobsDir(runDir) {
+  return path.join(runDir, '60-workbench', 'jobs');
+}
+
+function jobJsonPath(runDir, jobId) {
+  return path.join(jobsDir(runDir), `${jobId}.json`);
+}
+
+function jobLogPath(runDir, jobId) {
+  return path.join(jobsDir(runDir), `${jobId}.log`);
+}
+
+function loadJobs(runDir, limit = 50) {
+  const dir = jobsDir(runDir);
+  if (!isDir(dir)) return [];
+  let names = [];
+  try {
+    names = fs.readdirSync(dir).filter((name) => /^job-.+\.json$/.test(name));
+  } catch {
+    return [];
+  }
+  const jobs = [];
+  for (const name of names) {
+    const value = readJsonOrNull(path.join(dir, name));
+    if (!value || typeof value.id !== 'string') continue;
+    jobs.push(value);
+  }
+  jobs.sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  return jobs.slice(0, limit).map((job) => ({ ...job, log_tail: readJobLogTail(runDir, job.id, 200) }));
+}
+
+function readJobLogTail(runDir, jobId, lines = 200) {
+  try {
+    const text = fs.readFileSync(jobLogPath(runDir, jobId), 'utf8');
+    const all = text.split(/\r?\n/);
+    return all.slice(-Math.max(1, lines)).join('\n');
+  } catch {
+    return '';
+  }
+}
+
+async function persistJob(runDir, job) {
+  await writeJsonAtomic(jobJsonPath(runDir, job.id), job);
+}
+
+/** 从 <DSH_HOME>/.credentials.yaml 的 refs 段读凭据（只注入、不落盘、不回显）。 */
+let credentialsCache = null;
+function loadCredentialRefs() {
+  if (credentialsCache !== null) return credentialsCache;
+  credentialsCache = {};
+  const dshHome = process.env.DSH_HOME || path.join(os.homedir(), '.dsh');
+  const file = path.join(dshHome, '.credentials.yaml');
+  let text = '';
+  try {
+    text = fs.readFileSync(file, 'utf8');
+  } catch {
+    return credentialsCache;
+  }
+  let inRefs = false;
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trimEnd();
+    if (/^refs:\s*$/.test(line)) {
+      inRefs = true;
+      continue;
+    }
+    if (inRefs && /^[A-Za-z_]/.test(line)) {
+      inRefs = false;
+      continue;
+    }
+    if (!inRefs) continue;
+    const match = /^\s+([A-Za-z0-9_]+):\s*(.+?)\s*$/.exec(line);
+    if (!match) continue;
+    const key = match[1];
+    let value = match[2];
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1);
+    if (!CREDENTIAL_KEYS.includes(key)) continue;
+    if (value) credentialsCache[key] = value;
+  }
+  return credentialsCache;
+}
+
+/** 解析 headless 可执行入口：--dsh-bin > DSH_BIN > 自动探测 > null。 */
+function resolveDshBin(explicit) {
+  const candidates = [];
+  if (explicit) candidates.push(String(explicit));
+  if (process.env.DSH_BIN) candidates.push(process.env.DSH_BIN);
+  let dir = path.dirname(process.execPath);
+  for (let depth = 0; depth < 6; depth += 1) {
+    candidates.push(path.join(dir, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js'));
+    dir = path.dirname(dir);
+  }
+  candidates.push(path.join(os.homedir(), '.dsh', 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js'));
+  candidates.push('D:/DeepSeek Harness/resources/app/dsh-local/node_modules/@deepseek-ai/dsh/lib/bin.js');
+  for (const candidate of candidates) {
+    try {
+      if (candidate && isFile(candidate)) return path.resolve(candidate);
+    } catch {
+      /* ignore */
+    }
+  }
+  return null;
+}
+
+function buildJobPrompt({ ctx, entry, kind, runId, runDir, dryRun, note }) {
+  const assetRoot = ASSET_ROOT;
+  const universal = [
+    '你是 DeepWrite 制片台的执行 Agent。',
+    `技能目录：${assetRoot}`,
+    `项目根：${ctx.root}`,
+    `本次批次：${runId}；run 目录：${runDir}`,
+    '必读：references/contract.md（工件契约）、references/pipeline.md（v2 管线）、references/workbench.md（制片台协议）。',
+    `纪律：dry_run=${dryRun}；${dryRun ? 'dry_run 时禁止调用付费 API、不得伪造 mp4/png；' : '真实调用前确认预算；'}所有工件 UTF-8、字段按契约；每步真实落盘。`,
+    '完成标准：更新 run.json 对应阶段 status / gate，并最后用 3 行汇报写了哪些文件。',
+    '执行纪律：只读与本次任务相关的文件；最多 12 个 tool step；产出落盘后立即结束，不要继续探索或额外自检。',
+    note ? `补充说明：${note}` : '',
+  ].filter(Boolean).join('\n');
+
+  const templates = {
+    write_script: [
+      '【任务：AI 写剧本（S1）】',
+      `1. 读 ${runDir}/00-brief.json，以及 references/screenwriting/{shanyin-engine.md,screenwriter-engine.md,scorecards.md}。`,
+      `2. 产出 ${runDir}/10-script.json 与 ${runDir}/10-script.md：≥3 场，sum(est_sec) 与 brief.duration_sec 偏差 ≤15%，每场 goal/conflict/value_shift 非空，台词口语可拍。`,
+      '3. 字段严格按 references/contract.md 4.2：logline/synopsis/genre/tone/characters[]/scenes[]（scene_id/location/time/goal/conflict/value_shift/est_sec/beats[]/dialogue[]）/screenwriter_notes。',
+      `4. 更新 ${runDir}/run.json：S1_script.status="done"，gate.G1_script="pass"（其余阶段保持原值）。`,
+      '5. 只做剧本，不要写分镜/资产/发布。',
+    ].join('\n'),
+    bible: [
+      '【任务：建模定型（S2）】',
+      `1. 读 ${runDir}/00-brief.json、${runDir}/10-script.json、config/defaults.json 的 bible 段。`,
+      `2. 产出 ${runDir}/15-bible/：bible.json、anchors.md、characters/<id>.json、scenes/<id>.json、props/<id>.json、style-frames/<n>.json。`,
+      '   字段按 docs/05 规格 §3.1：每个角色 ≥3 视图（refs.front/side/three_quarter）+ 锚点串 + negative；每个场景 ≥1 场布板；风格帧 ≥2；bible.status="locked"，version 非空。',
+      `3. dry_run=${dryRun} 时图片只写路径与提示词，并把真实生图命令写到 ${runDir}/15-bible/commands.md；不得伪造 png。`,
+      `4. 更新 ${runDir}/run.json：S2_bible.status="done"，gate.G2_bible="pass"。`,
+    ].join('\n'),
+    storyboard: [
+      '【任务：分镜+分片（S3）】',
+      `1. 读 ${runDir}/15-bible/bible.json 与 ${runDir}/10-script.json。`,
+      `2. 产出 ${runDir}/20-shots/scene-<id>.json（带 refs{characters,scene,props,style_frame}）与 ${runDir}/25-segments/seg-<id>.json（每场 1 段、2–5 镜、8–25s、chain.links 连续、首镜 ref2v）。`,
+      `3. 运行 node "scripts/merge-shots.mjs" "${runDir}" 与 node "scripts/merge-segments.mjs" "${runDir}"，生成 20-shots.json / 25-segments.json。`,
+      `4. 更新 ${runDir}/run.json：S3_storyboard.status="done"，gate.G3_storyboard="pass"。`,
+    ].join('\n'),
+    assets: [
+      '【任务：分片产出（S4）】',
+      `1. 读 ${runDir}/25-segments.json、30-assets/ 现状、config/skills-registry.json。`,
+      `2. 按片段产出 ${runDir}/30-assets/shot-<id>.json 与 30-assets/segments/<segId>.json：段内首镜 ref2v、后续 fl2v 接上一镜尾帧；dry_run 全 mock、cost=0；写真实可执行命令到 commands.md。`,
+      `3. 汇总 ${runDir}/30-assets/manifest.json（含 segments[]、chain_ok、total_cost_cny）。`,
+      `4. 更新 ${runDir}/run.json：S4_assets.status="done"，gate.G4_assets="pass"。`,
+    ].join('\n'),
+    assembly: [
+      '【任务：组装（S5）】',
+      `1. 读 ${runDir}/25-segments.json、30-assets/manifest.json、config/platforms.json。`,
+      `2. 产出 ${runDir}/35-edit/edl.json（覆盖全部片段、总时长≈brief±5%）、35-edit/subtitles.srt、35-master/master.json（含 douyin/hongguo 两套规格）。`,
+      `3. 更新 ${runDir}/run.json：S5_assembly.status="done"，gate.G5_assembly="pass"。`,
+    ].join('\n'),
+    review: [
+      '【任务：三维内容自检（S6）】',
+      `1. 读 ${runDir}/10-script.json、15-bible/bible.json、25-segments.json、30-assets/manifest.json、35-master/master.json。`,
+      `2. 产出 ${runDir}/40-review/story.md、visual.md、platform.md 与 review.json（verdict/scores/blocking/issues/regen_shots/bible_anchors_checked）。visual 必须核对 bible 锚点一致性。`,
+      `3. 更新 ${runDir}/run.json：S6_review.status 与 gate.G6_review 按真实结论写（pass 或 revise）。`,
+    ].join('\n'),
+    publish: [
+      '【任务：双平台发布（S7）】',
+      `1. 先读 ${runDir}/40-review/review.json：verdict 必须为 pass 才继续；否则只输出原因并保持 S7 pending。`,
+      `2. 读 35-master/master.json、config/platforms.json（字段以它为准）、00-brief.json 的 episode。`,
+      `3. 产出 ${runDir}/50-publish/douyin.json、hongguo.json、publish.md：抖音包含 title_options/description/hashtags/cover/checklist；红果包含 drama/episode/cover/checklist。`,
+      `4. 更新 ${runDir}/run.json：S7_publish.status 与 gate.G7_publish 按真实结论写。`,
+    ].join('\n'),
+    resume_review: [
+      '【任务：从自检续跑】',
+      `1. 使用 workflow 工具执行 ${ASSET_ROOT}/workflows/resume-review.workflow.js 全文，args={root:"${ctx.root}", assetRoot:"${ASSET_ROOT}", runId:"${runId}", dryRun:${dryRun}}。`,
+      '2. 若 workflow 工具不可用，则按 S6 自检 → S7 发布顺序手工执行，并更新 run.json 的 S6/S7 与 gate。',
+    ].join('\n'),
+    run_pipeline: [
+      '【任务：跑全流程】',
+      `1. 使用 workflow 工具执行 ${ASSET_ROOT}/workflows/pipeline.workflow.js 全文，args={root:"${ctx.root}", assetRoot:"${ASSET_ROOT}", briefPath:"${runDir}/00-brief.json", dryRun:${dryRun}}。`,
+      `2. workflow 返回后核对 ${runDir}/run.json 的八阶段与 G1–G7 门禁；把真实结论写入 run.json 与 99-summary.json。`,
+      '3. 若 workflow 工具不可用，则按 G0→S7 阶段串行执行（每阶段真实落盘后再进入下一阶段）。',
+    ].join('\n'),
+  };
+
+  return `${universal}\n\n${templates[kind] || templates.write_script}`;
+}
+
+function redactSecrets(text) {
+  return String(text || '')
+    .replace(/\b(?:sk|ark)-[A-Za-z0-9_-]{8,}/g, '[已脱敏密钥]')
+    .replace(/\*{2,}\d{2,}/g, '[已脱敏]');
+}
+
+function summarizeJobError(buffer, code) {
+  const text = redactSecrets(String(buffer || '').trim());
+  if (!text) return code === 0 ? '' : `子进程退出码 ${code}（无输出）`;
+  const lines = text.split(/\r?\n/).filter((line) => line.trim());
+  const tail = lines.slice(-6).join('\n');
+  return tail.slice(-1200);
+}
+
+
+/** 生成 headless provider overlay（只写 env 变量名，不含密钥）。返回文件路径或 null。 */
+function writeHeadlessProviderOverlay(runDir, refs) {
+  const pickDxxc = Boolean(refs && refs.DXXC_TOKEN_HUB_API_KEY);
+  const pickZjtd = Boolean(refs && refs.ZJTD_TOKEN_HUB_API_KEY);
+  const pickDeepseek = Boolean(refs && refs.DEEPSEEK_API_KEY) && !String(refs.DEEPSEEK_API_KEY).startsWith('ark-');
+  let yaml = '';
+  if (pickDxxc) {
+    yaml = [
+      '- id: llm-pi-ai',
+      '  name: "@deepseek-ai/dsh-llm-pi-ai"',
+      '  config:',
+      '    providers:',
+      '      dxxc-token-hub:',
+      '        displayName: 电信天翼云-星辰TokenHub',
+      '        apiKeyEnv: DXXC_TOKEN_HUB_API_KEY',
+      '        api: openai-completions',
+      '        baseURL: https://ai.ctaigw.cn/v1',
+      '        models:',
+      '          - id: deepseek-v4.1-flash-1017',
+      '            name: deepseek-v4.1-flash',
+      '            contextWindow: 1000000',
+      '            input: [text, image]',
+      '            reasoningEfforts: { off: null, low: low, medium: medium, high: high }',
+      '- id: agent-default-model',
+      '  name: "@deepseek-ai/dsh-agent-default-model"',
+      '  config: { provider: dxxc-token-hub, model: deepseek-v4.1-flash-1017 }',
+      '',
+    ].join('\n');
+  } else if (pickZjtd) {
+    yaml = [
+      '- id: llm-pi-ai',
+      '  name: "@deepseek-ai/dsh-llm-pi-ai"',
+      '  config:',
+      '    providers:',
+      '      zjtd-token-hub:',
+      '        displayName: 字节跳动TokenHub',
+      '        apiKeyEnv: ZJTD_TOKEN_HUB_API_KEY',
+      '        api: openai-completions',
+      '        baseURL: https://ark.cn-beijing.volces.com/api/v3',
+      '        models:',
+      '          - id: deepseek-v4-1-flash-261017',
+      '            name: deepseek-v4-1-flash',
+      '            contextWindow: 1000000',
+      '            input: [text, image]',
+      '- id: agent-default-model',
+      '  name: "@deepseek-ai/dsh-agent-default-model"',
+      '  config: { provider: zjtd-token-hub, model: deepseek-v4-1-flash-261017 }',
+      '',
+    ].join('\n');
+  } else if (pickDeepseek) {
+    yaml = [
+      '- id: agent-default-model',
+      '  name: "@deepseek-ai/dsh-agent-default-model"',
+      '  config: { provider: deepseek, model: deepseek-chat }',
+      '',
+    ].join('\n');
+  }
+  if (!yaml) return null;
+  const fixed = path.join(ASSET_ROOT, 'config', 'headless-model.patch.yml');
+  if (fs.existsSync(fixed)) return fixed;
+  const dir = path.join(runDir, '60-workbench', 'jobs');
+  fs.mkdirSync(dir, { recursive: true });
+  const overlayPath = path.join(dir, 'headless-provider.patch.yml');
+  fs.writeFileSync(overlayPath, yaml, 'utf8');
+  return overlayPath;
+}
+
+async function createJob(ctx, entry, body) {
+  const kind = String(body.kind || '').trim();
+  if (!JOB_KINDS.includes(kind)) throw Object.assign(new Error(`kind 不支持：${kind}（可选：${JOB_KINDS.join('/')}）`), { status: 400 });
+  if (entry.readonly === true) throw Object.assign(new Error('示例批次只读：不能执行任务'), { status: 409 });
+
+  const running = RUNNING_JOBS.get(entry.id);
+  if (running) throw Object.assign(new Error(`该批次已有任务在运行：${running.id}（同一批次同时只允许 1 个任务）`), { status: 409, jobId: running.id });
+
+  const brief = readJsonOrNull(path.join(entry.dir, '00-brief.json')) ?? {};
+  const dryRun = brief.dry_run !== false;
+  const spendKinds = ['assets', 'publish', 'run_pipeline'];
+  if (!dryRun && spendKinds.includes(kind) && body.confirm_real_call !== true) {
+    throw Object.assign(new Error('真实出片需要显式确认：请勾选「我确认真实调用付费 API」后重试（confirm_real_call=true）'), { status: 400 });
+  }
+  const runId = typeof brief.runId === 'string' && brief.runId ? brief.runId : entry.id;
+  const runDir = entry.dir;
+  const dshBin = ctx.dshBin || resolveDshBin(null);
+  if (!dshBin) throw Object.assign(new Error('找不到 headless 执行入口：请用 --dsh-bin 指定 @deepseek-ai/dsh/lib/bin.js 路径，或设置 DSH_BIN'), { status: 500 });
+
+  const jobId = `job-${compactStamp()}-${Math.random().toString(36).slice(2, 6)}`;
+  const prompt = buildJobPrompt({ ctx, entry, kind, runId, runDir, dryRun, note: body.note });
+  await ensureDir(jobsDir(runDir));
+  const job = {
+    id: jobId,
+    run_id: runId,
+    run_dir: runDir,
+    kind,
+    status: 'running',
+    created_at: nowIso(),
+    started_at: null,
+    finished_at: null,
+    exit_code: null,
+    pid: null,
+    note: typeof body.note === 'string' ? body.note.slice(0, 500) : null,
+    dry_run: dryRun,
+    prompt_chars: prompt.length,
+    log: `60-workbench/jobs/${jobId}.log`,
+    error: null,
+  };
+  await persistJob(runDir, job);
+
+  const refs = loadCredentialRefs();
+  const childEnv = { ...process.env };
+  for (const [key, value] of Object.entries(refs)) {
+    if (key === 'DEEPSEEK_API_KEY' && String(value).startsWith('ark-')) continue; // 旧 key 无效，禁止依赖
+    if (!childEnv[key]) childEnv[key] = value;
+  }
+  childEnv.DSH_HEADLESS = '1';
+  delete childEnv.DSH_WEB_URL;
+  delete childEnv.DSH_PROFILE;
+  const overlayPath = writeHeadlessProviderOverlay(runDir, refs);
+  const spawnArgs = [dshBin, '--profile', 'headless'];
+  if (overlayPath) spawnArgs.push('--patch', overlayPath);
+  spawnArgs.push('--json', prompt);
+  const logStream = fs.createWriteStream(jobLogPath(runDir, jobId), { flags: 'a' });
+  let buffer = '';
+  let finalStatus = 'running';
+  let timer = null;
+  let child = null;
+
+  const finalize = async (code, signal, timeoutHit) => {
+    if (finalStatus !== 'running') return;
+    finalStatus = timeoutHit ? 'failed' : code === 0 ? 'done' : 'failed';
+    if (timer) clearTimeout(timer);
+    const finished = {
+      ...job,
+      status: finalStatus,
+      finished_at: nowIso(),
+      exit_code: typeof code === 'number' ? code : null,
+      signal: signal || null,
+      error: finalStatus === 'failed' ? (timeoutHit ? `任务超时（>${Math.round(JOB_TIMEOUT_MS / 60000)} 分钟）已终止` : summarizeJobError(buffer, code)) : null,
+    };
+    if (RUNNING_JOBS.get(entry.id)?.id === job.id) RUNNING_JOBS.delete(entry.id);
+    try { await persistJob(runDir, finished); } catch { /* ignore */ }
+    try {
+      if (finalStatus === 'done') logStream.write(`\n✅ [制片台] 任务完成 exit=${code}\n`);
+      else logStream.write(`\n❌ [制片台] 任务失败 exit=${code}${timeoutHit ? '（超时）' : ''}\n`);
+      logStream.end();
+    } catch { /* ignore */ }
+    try {
+      await withWriteLock(async () => {
+        await appendHistory(runDir, {
+          event: finalStatus === 'done' ? 'job_done' : 'job_failed',
+          run_id: runId,
+          job_id: jobId,
+          kind,
+          actor: 'workbench',
+          status: finalStatus,
+          detail: `${kind} ${finalStatus}${finished.error ? ` · ${String(finished.error).slice(0, 160)}` : ''}`,
+        });
+      });
+    } catch { /* ignore */ }
+  };
+
+  try {
+    child = spawn(process.execPath, spawnArgs, {
+      cwd: ctx.root,
+      env: childEnv,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
+    });
+  } catch (error) {
+    logStream.write(`❌ [制片台] 启动失败：${error?.message ?? error}\n`);
+    await finalize(1, null, false);
+    return readJsonOrNull(jobJsonPath(runDir, jobId));
+  }
+
+  job.started_at = nowIso();
+  job.pid = child.pid;
+  RUNNING_JOBS.set(entry.id, { ...job, _child: child });
+  await persistJob(runDir, job);
+  logStream.write(`\n▶ [制片台] ${nowIso()} 启动任务 ${jobId} kind=${kind} pid=${child.pid}\n`);
+  logStream.write(`   headless=${dshBin} ｜ provider overlay=${overlayPath ? path.basename(overlayPath) : '（默认配置）'}\n`);
+
+  child.stdout.on('data', (chunk) => {
+    const text = chunk.toString('utf8');
+    buffer = (buffer + text).slice(-30000);
+    logStream.write(text);
+  });
+  child.stderr.on('data', (chunk) => {
+    const text = chunk.toString('utf8');
+    buffer = (buffer + text).slice(-30000);
+    logStream.write(text);
+  });
+  child.on('error', (error) => {
+    buffer += `\n[spawn error] ${error?.message ?? error}`;
+  });
+  child.on('close', (code, signal) => {
+    finalize(code, signal, false).catch(() => {});
+  });
+
+  timer = setTimeout(() => {
+    buffer += `\n[制片台] 超时 ${JOB_TIMEOUT_MS}ms，终止任务`;
+    killChild(child);
+    finalize(null, 'SIGKILL', true).catch(() => {});
+  }, JOB_TIMEOUT_MS);
+  if (typeof timer.unref === 'function') timer.unref();
+
+  return job;
+}
+
+function killChild(child) {
+  if (!child || child.killed) return;
+  try {
+    if (process.platform === 'win32') {
+      spawnSync('taskkill.exe', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true });
+    } else {
+      child.kill('SIGTERM');
+      setTimeout(() => { try { child.kill('SIGKILL'); } catch { /* ignore */ } }, 3000);
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+async function stopJob(entry, jobId) {
+  const job = readJsonOrNull(jobJsonPath(entry.dir, jobId));
+  if (!job) throw Object.assign(new Error(`任务不存在：${jobId}`), { status: 404 });
+  const running = RUNNING_JOBS.get(entry.id);
+  if (!running || running.id !== jobId) {
+    if (job.status === 'running') {
+      job.status = 'failed';
+      job.finished_at = nowIso();
+      job.error = '任务进程不在此服务进程中（可能已随服务重启退出）';
+      await persistJob(entry.dir, job);
+      return job;
+    }
+    throw Object.assign(new Error(`任务不在运行中：${jobId}（当前 ${job.status}）`), { status: 409 });
+  }
+  const { _child, ...recordBase } = running;
+  const record = { ...recordBase, status: 'failed', finished_at: nowIso(), error: '用户手动停止' };
+  RUNNING_JOBS.delete(entry.id);
+  killChild(_child);
+  await persistJob(entry.dir, record);
+  return record;
+}
+
+/** 服务重启后，把遗留的 running 任务标记为失败（进程已不在）。 */
+async function reconcileStaleJobs(root, includeExamples) {
+  let entries = [];
+  try {
+    entries = discoverRuns(root, includeExamples);
+  } catch {
+    return;
+  }
+  for (const entry of entries) {
+    const dir = jobsDir(entry.dir);
+    if (!isDir(dir)) continue;
+    let names = [];
+    try {
+      names = fs.readdirSync(dir).filter((name) => /^job-.+\.json$/.test(name));
+    } catch {
+      continue;
+    }
+    for (const name of names) {
+      const value = readJsonOrNull(path.join(dir, name));
+      if (!value || value.status !== 'running') continue;
+      value.status = 'failed';
+      value.finished_at = nowIso();
+      value.error = '制片台重启前任务未完成（进程已不在）';
+      try { await persistJob(entry.dir, value); } catch { /* ignore */ }
+    }
+  }
+}
+
+/** POST /api/projects：新建批次（写 brief + scaffold）。 */
+async function handleCreateProject(ctx, body) {
+  const title = String(body.title ?? '').trim();
+  if (!title) throw Object.assign(new Error('title 不能为空'), { status: 400 });
+  const duration = Number(body.duration_sec);
+  if (!Number.isFinite(duration) || duration < 15 || duration > 180) throw Object.assign(new Error('duration_sec 必须在 15-180 之间'), { status: 400 });
+  const budget = Number(body.budget_cny);
+  if (!Number.isFinite(budget) || budget <= 0) throw Object.assign(new Error('budget_cny 必须是正数'), { status: 400 });
+  const platforms = Array.isArray(body.platforms) ? body.platforms.filter((item) => ['douyin', 'hongguo'].includes(item)) : [];
+  if (platforms.length === 0) throw Object.assign(new Error('platforms 至少选择 1 个（douyin / hongguo）'), { status: 400 });
+  const dryRun = body.dry_run !== false;
+  const episode = body.episode && typeof body.episode === 'object'
+    ? {
+      series_name: String(body.episode.series_name ?? '').trim(),
+      index: Number.isFinite(Number(body.episode.index)) ? Number(body.episode.index) : 1,
+      title: String(body.episode.title ?? '').trim(),
+      total_planned: Number.isFinite(Number(body.episode.total_planned)) ? Number(body.episode.total_planned) : 1,
+    }
+    : null;
+
+  const slugRaw = String(body.slug || body.topic || 'batch').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'batch';
+  let runId = `${compactStamp()}-${slugRaw}`;
+  const briefsDir = path.join(ctx.root, 'briefs');
+  let attempt = 1;
+  while (fs.existsSync(path.join(ctx.root, 'runs', runId)) || fs.existsSync(path.join(briefsDir, `${runId}.brief.json`))) {
+    attempt += 1;
+    runId = `${compactStamp()}-${slugRaw}-${attempt}`;
+  }
+
+  const brief = {
+    runId,
+    title,
+    topic: String(body.topic ?? '').trim() || '未分类',
+    logline_hint: String(body.logline ?? body.logline_hint ?? '').trim(),
+    duration_sec: duration,
+    aspect: String(body.aspect ?? '9:16'),
+    platforms,
+    primary_platform: platforms[0],
+    episode,
+    language: 'zh',
+    style: String(body.style ?? '写实电影感，冷色调').trim(),
+    audience: String(body.audience ?? '18-30 岁短视频用户').trim(),
+    budget_cny: budget,
+    dry_run: dryRun,
+    allow_regenerate: 1,
+    created_by: 'workbench',
+  };
+  await ensureDir(briefsDir);
+  const briefPath = path.join(briefsDir, `${runId}.brief.json`);
+  await writeJsonAtomic(briefPath, brief);
+
+  const runDir = path.join(ctx.root, 'runs', runId);
+  const scaffoldCmd = path.join(ASSET_ROOT, 'scripts', 'scaffold-run.mjs');
+  const result = spawnSync(process.execPath, [scaffoldCmd, '--brief', briefPath, '--out', runDir], { cwd: ctx.root, encoding: 'utf8', windowsHide: true, timeout: 60000 });
+  if (result.status !== 0) {
+    throw Object.assign(new Error(`scaffold 失败：${(result.stderr || result.stdout || '').slice(-800) || '未知错误'}`), { status: 500 });
+  }
+  return {
+    ok: true,
+    runId,
+    runDir,
+    briefPath,
+    dry_run: dryRun,
+    platforms,
+    note: '批次已创建，下一步：在「剧本」页签点「AI 写剧本」',
+    scaffold_tail: String(result.stdout || '').trim().split(/\r?\n/).slice(-4).join('\n'),
+  };
+}
+
+/** GET/PUT /api/runs/:id/script */
+function handleGetScript(entry) {
+  const mdPath = path.join(entry.dir, '10-script.md');
+  const jsonPath = path.join(entry.dir, '10-script.json');
+  let md = '';
+  try {
+    md = fs.readFileSync(mdPath, 'utf8');
+  } catch {
+    md = '';
+  }
+  return {
+    ok: true,
+    run_id: entry.id,
+    md,
+    exists: md.length > 0,
+    json_exists: fs.existsSync(jsonPath),
+    bytes: Buffer.byteLength(md, 'utf8'),
+    readonly: entry.readonly === true,
+  };
+}
+
+async function handlePutScript(entry, body) {
+  if (entry.readonly === true) throw Object.assign(new Error('示例批次只读：不能保存剧本'), { status: 409 });
+  const md = typeof body.md === 'string' ? body.md : null;
+  if (md === null) throw Object.assign(new Error('body 需要 { md: string }'), { status: 400 });
+  if (md.length > 200 * 1024) throw Object.assign(new Error('剧本内容超过 200KB'), { status: 400 });
+  const mdPath = path.join(entry.dir, '10-script.md');
+  await withWriteLock(async () => {
+    await writeFileAtomic(mdPath, md.endsWith('\n') ? md : `${md}\n`);
+    await appendHistory(entry.dir, {
+      event: 'script_saved',
+      run_id: entry.id,
+      actor: 'human',
+      detail: `手动保存 10-script.md（${md.length} 字；10-script.json 需「AI 写剧本」重建）`,
+    });
+  });
+  return { ok: true, bytes: Buffer.byteLength(md, 'utf8'), note: '已保存 10-script.md；结构化 10-script.json 需点「AI 写剧本」重建' };
+}
+
+
+/* ============================================================
  * 6. 请求路由
  * ========================================================== */
 
@@ -1214,6 +1818,8 @@ async function handleRequest(req, res, ctx) {
         last_event_at: lastEventAt,
         poll_interval_ms: 3000,
         remaining_ms: remaining,
+        dsh_bin: ctx.dshBin || null,
+        jobs_running: RUNNING_JOBS.size,
       });
       return;
     }
@@ -1254,6 +1860,26 @@ async function handleRequest(req, res, ctx) {
         sendJson(res, 200, { ok: true, run_id: entry.id, count: events.length, events });
         return;
       }
+      if (rest === '/script') {
+        sendJson(res, 200, handleGetScript(entry));
+        return;
+      }
+      if (rest === '/jobs') {
+        const jobs = loadJobs(entry.dir);
+        sendJson(res, 200, { ok: true, run_id: entry.id, count: jobs.length, jobs, running: RUNNING_JOBS.has(entry.id), readonly: entry.readonly === true });
+        return;
+      }
+      const jobLogMatch = /^\/jobs\/([^/]+)\/log$/.exec(rest);
+      if (jobLogMatch) {
+        const jobId = decodeURIComponent(jobLogMatch[1]);
+        const tail = Math.min(2000, Math.max(1, Number(url.searchParams.get('tail') ?? 200) || 200));
+        if (!fs.existsSync(jobJsonPath(entry.dir, jobId))) {
+          sendJson(res, 404, { ok: false, error: `任务不存在：${jobId}` });
+          return;
+        }
+        sendJson(res, 200, { ok: true, run_id: entry.id, job_id: jobId, lines: tail, log: readJobLogTail(entry.dir, jobId, tail) });
+        return;
+      }
       sendJson(res, 404, { ok: false, error: `未知接口：GET ${pathname}` });
       return;
     }
@@ -1263,6 +1889,23 @@ async function handleRequest(req, res, ctx) {
   }
 
   if (method === 'POST') {
+    if (pathname === '/api/projects') {
+      let body = {};
+      try {
+        body = await readJsonBody(req);
+      } catch (err) {
+        if (err?.tooLarge) res.setHeader('Connection', 'close');
+        sendJson(res, err.status ?? 400, { ok: false, error: err.message });
+        return;
+      }
+      try {
+        const created = await handleCreateProject(ctx, body);
+        sendJson(res, 200, created);
+      } catch (err) {
+        sendJson(res, err.status ?? 500, { ok: false, error: err?.message ?? String(err) });
+      }
+      return;
+    }
     const runMatch = /^\/api\/runs\/([^/]+)(\/.*)$/.exec(pathname);
     if (!runMatch) {
       sendJson(res, 404, { ok: false, error: `未知路由：${method} ${pathname}` });
@@ -1294,11 +1937,14 @@ async function handleRequest(req, res, ctx) {
       if (rest === '/feedback') result = await handleFeedback(ctx, entry, body);
       else if (rest === '/ai-review') result = await handleAiReview(ctx, entry, body);
       else if (rest === '/proposals') result = await handleCreateProposals(ctx, entry, body);
+      else if (rest === '/jobs') result = await createJob(ctx, entry, body);
       else {
         const decisionMatch = /^\/proposals\/([^/]+)\/decision$/.exec(rest);
         const actionMatch = /^\/queue\/([^/]+)\/(claim|done|fail)$/.exec(rest);
+        const stopMatch = /^\/jobs\/([^/]+)\/stop$/.exec(rest);
         if (decisionMatch) result = await handleProposalDecision(ctx, entry, decodeURIComponent(decisionMatch[1]), body);
         else if (actionMatch) result = await handleActionTransition(ctx, entry, decodeURIComponent(actionMatch[1]), actionMatch[2], body);
+        else if (stopMatch) result = await stopJob(entry, decodeURIComponent(stopMatch[1]));
         else {
           sendJson(res, 404, { ok: false, error: `未知写接口：POST ${pathname}` });
           return;
@@ -1312,7 +1958,35 @@ async function handleRequest(req, res, ctx) {
     return;
   }
 
-  res.writeHead(405, { 'Content-Type': 'application/json; charset=utf-8', Allow: 'GET, HEAD, POST', 'Cache-Control': 'no-store' });
+  if (method === 'PUT') {
+    const runMatch = /^\/api\/runs\/([^/]+)\/script$/.exec(pathname);
+    if (!runMatch) {
+      sendJson(res, 404, { ok: false, error: `未知路由：${method} ${pathname}` });
+      return;
+    }
+    const runId = decodeURIComponent(runMatch[1]);
+    const entry = findRun(ctx.root, runId, ctx.includeExamples);
+    if (!entry) {
+      sendJson(res, 404, { ok: false, error: `批次不存在：${runId}` });
+      return;
+    }
+    let body = {};
+    try {
+      body = await readJsonBody(req);
+    } catch (err) {
+      if (err?.tooLarge) res.setHeader('Connection', 'close');
+      sendJson(res, err.status ?? 400, { ok: false, error: err.message });
+      return;
+    }
+    try {
+      sendJson(res, 200, await handlePutScript(entry, body));
+    } catch (err) {
+      sendJson(res, err.status ?? 500, { ok: false, error: err?.message ?? String(err) });
+    }
+    return;
+  }
+
+  res.writeHead(405, { 'Content-Type': 'application/json; charset=utf-8', Allow: 'GET, HEAD, POST, PUT', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify({ ok: false, error: `不支持的请求方法：${method}` }));
 }
 
@@ -1399,6 +2073,8 @@ export function parseCliArgs(argv) {
     else if (arg.startsWith('--port=')) options.port = Number(arg.slice('--port='.length));
     else if (arg === '--open') options.open = true;
     else if (arg === '--include-examples') options.includeExamples = true;
+    else if (arg === '--dsh-bin') options.dshBin = next() ?? '';
+    else if (arg.startsWith('--dsh-bin=')) options.dshBin = arg.slice('--dsh-bin='.length);
     else if (arg === '--help' || arg === '-h') options.help = true;
     else options.unknown.push(arg);
   }
@@ -1413,6 +2089,7 @@ function usage() {
     '  --port   监听端口（默认 7777，仅 127.0.0.1；0 = 随机可用端口）',
     '  --open   启动后用系统默认浏览器打开制片台',
     '  --include-examples  额外扫描 <root>/examples/* 作为只读示例批次（默认只扫 <root>/runs/*）',
+    '  --dsh-bin  headless 执行入口（@deepseek-ai/dsh/lib/bin.js），缺省自动探测/读 DSH_BIN',
     '  --help   显示本帮助',
     '',
     '示例：node scripts/workbench.mjs --root . --port 7777 --open',
@@ -1447,10 +2124,12 @@ async function writeSessionForManagedRuns(runs, port) {
 
 export function createWorkbenchServer(options) {
   const root = path.resolve(options.root ?? process.cwd());
+  const dshBin = resolveDshBin(options.dshBin);
   const ctx = {
     root,
     port: options.port ?? DEFAULT_PORT,
     includeExamples: options.includeExamples === true,
+    dshBin,
     started_at: nowIso(),
     startedAtMs: Date.now(),
     uptimeLimitMs: 24 * 60 * 60 * 1000,
@@ -1491,7 +2170,7 @@ async function main() {
     console.warn(`⚠️  ${root} 下没有 runs/ 或 examples/，接口会返回空列表（仍可启动 UI 查看引导）。`);
   }
 
-  const { server, ctx } = createWorkbenchServer({ root, port: options.port, includeExamples: options.includeExamples });
+  const { server, ctx } = createWorkbenchServer({ root, port: options.port, includeExamples: options.includeExamples, dshBin: options.dshBin });
   server.on('error', (err) => {
     if (err?.code === 'EADDRINUSE') {
       console.error(`❌ 端口 ${options.port} 已被占用（可能已有一个制片台在跑）。`);
@@ -1511,6 +2190,11 @@ async function main() {
     } catch (err) {
       console.warn(`⚠️  写 session.json 失败（不影响使用）：${err?.message ?? err}`);
     }
+    try {
+      await reconcileStaleJobs(root, options.includeExamples);
+    } catch (err) {
+      console.warn(`⚠️  清理遗留任务失败（不影响使用）：${err?.message ?? err}`);
+    }
     const fromRuns = runs.filter((entry) => entry.source === 'runs').length;
     const fromExamples = runs.filter((entry) => entry.source === 'examples').length;
     console.log('');
@@ -1519,6 +2203,7 @@ async function main() {
     console.log(`  根目录：${root}`);
     console.log(`  批次：${runs.length} 个（真实 runs/ ${fromRuns}，示例 examples/ ${fromExamples}）${options.includeExamples ? '' : ' ｜ 示例批次未扫描（--include-examples 可开启）'}`);
     console.log(`  轮询：3s ｜ 队列：<runId>/60-workbench/queue.json`);
+    console.log(`  headless：${ctx.dshBin ? ctx.dshBin : '未找到（--dsh-bin 未配置，任务无法执行）'}`);
     console.log(`  停止：Ctrl+C`);
     console.log('');
     if (options.open) {

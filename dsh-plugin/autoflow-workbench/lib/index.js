@@ -3,7 +3,7 @@
  *
  * 职责：在 DSH web 进程启动时保证「本地制片台」服务在跑：
  *   1) 先 GET http://127.0.0.1:<port>/api/health 探测，已在跑就复用；
- *   2) 否则 spawn `<skillDir>/scripts/workbench.mjs --root <root> --port <port>`；
+ *   2) 否则 spawn `<skillDir>/scripts/workbench.mjs --root <root> --port <port> [--dsh-bin <bin>]`；
  *   3) 通过 profile 插件的 ctx.effect 在插件卸载时 kill 子进程；
  *   4) 暴露 GET /autoflow-workbench/config 给浏览器半个插件读实际端口（同源）。
  *
@@ -34,6 +34,7 @@ function normalizeConfig(raw) {
     port: Number.isInteger(port) && port >= 1 && port <= 65535 ? port : DEFAULT_PORT,
     root: text(source.root, ''),
     skillDir: text(source.skillDir, ''),
+    dshBin: text(source.dshBin, ''),
   }
 }
 
@@ -79,14 +80,16 @@ async function probeHealth(port, timeoutMs = 1500) {
 }
 
 /** 启动制片台服务；脚本不存在时只 warn，返回 null。 */
-function startServer({ ctx, port, root, skillDir }) {
+function startServer({ ctx, port, root, skillDir, dshBin }) {
   const script = join(skillDir, 'scripts', 'workbench.mjs')
   if (!existsSync(script)) {
     warn(ctx, `未找到制片台服务脚本：${script}（先安装 autoflow-ai-deepwrite-video 技能，或改 config.skillDir）`)
     return null
   }
   try {
-    const child = spawn(process.execPath, [script, '--root', root, '--port', String(port)], {
+    const args = [script, '--root', root, '--port', String(port)]
+    if (dshBin) args.push('--dsh-bin', dshBin)
+    const child = spawn(process.execPath, args, {
       stdio: 'ignore',
       windowsHide: true,
       detached: false,
@@ -130,8 +133,8 @@ export function apply(ctx, config = {}) {
       return
     }
     if (disposed) return
-    child = startServer({ ctx, port: options.port, root, skillDir })
-    if (child) info(ctx, `已启动制片台 http://127.0.0.1:${options.port}（root=${root}，pid=${child.pid}）`)
+    child = startServer({ ctx, port: options.port, root, skillDir, dshBin: options.dshBin })
+    if (child) info(ctx, `已启动制片台 http://127.0.0.1:${options.port}（root=${root}，pid=${child.pid}${options.dshBin ? `，dshBin=${options.dshBin}` : ''}）`)
   }
 
   ensureRunning().catch((error) => warn(ctx, `初始化失败：${error && error.message ? error.message : error}`))
@@ -149,7 +152,7 @@ export function apply(ctx, config = {}) {
             res.end()
             return
           }
-          sendJson(res, { ok: true, port: options.port, root, skillDir })
+          sendJson(res, { ok: true, port: options.port, root, skillDir, dsh_bin: options.dshBin || null })
         },
       })
       if (typeof ctx.effect === 'function') ctx.effect(() => () => { try { off() } catch { /* ignore */ } })
